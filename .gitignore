@@ -41,6 +41,8 @@ data_lake/kaggle_reviews_demo/
 data_lake/processed/*
 !data_lake/processed/movies.jsonl
 !data_lake/processed/reviews.jsonl
+# 角色台词采集中间产物（110KB，入库便于复现 merge；movies.jsonl 已含合并结果）
+!data_lake/processed/role_quotes.jsonl
 # interim 里 run_index 的三个 fallback 源（news / 院线热映 / 预告片合计 <1MB），
 # 缺了别人就少三块数据；其余 interim 大文件仍不入库。
 data_lake/interim/*

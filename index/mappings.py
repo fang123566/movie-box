@@ -195,6 +195,8 @@ MOVIES_MAPPING: dict = {
         # ---- 正文 ----
         "overview": _cn_text(),
         "tagline": _cn_text(),
+        # 维基语录采集的真实台词（角色陪伴引用素材，不做全文检索）
+        "quotes": _kw(),
         "wikipedia_extract": _cn_text(),
         # ---- 时间 ----
         "release_date": _date(),
@@ -222,6 +224,15 @@ MOVIES_MAPPING: dict = {
                 "character": _cn_text_kw(),  # 片中角色名
                 "order": {"type": "integer"},
                 "profile_path": _kw(),       # TMDB 官方演员头像相对路径（角色卡展示）
+            },
+        },
+        # 角色台词：英文维基语录按角色小节采集、逐条翻译，dynamic=strict 下必须显式声明
+        "role_quotes": {
+            "type": "nested",
+            "properties": {
+                "character": _kw(),
+                "lines": _kw(),
+                "lines_en": _kw(),
             },
         },
         # ---- 评分 ----

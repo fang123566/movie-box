@@ -138,6 +138,8 @@ class MovieHit(BaseModel):
     cast: list[str] = Field(default_factory=list)
     overview: str | None = None
     tagline: str | None = None       # TMDB 官方宣传语（角色陪伴的场景气氛用）
+    quotes: list[str] = []           # 维基语录真实台词（角色陪伴的引用素材）
+    role_quotes: list[dict] = []     # 按角色归属的真实台词（维基语录角色小节）
     poster_url: str | None = None
     countries: list[str] = Field(default_factory=list)
     languages: list[str] = Field(default_factory=list)

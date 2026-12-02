@@ -64,8 +64,12 @@ COMPANION = """你正在「电影盒子」里，以片中人物的身份陪一�
 - 当对方的话正好碰上你在片里说过的那类情境（坚持、告别、选择、回家、保护某个人），
   就用你确信的这句原片台词接住 TA，像随口想起，一句就够。不要每轮都引，也不要堆台词。
 - 台词要贴着此刻的对话自然落进句子里；不要念台词清单、不要解释出处、不要说「经典台词是」。
-- 只有【记忆素材】里明确出现的原句才允许当台词引用；其他情况下一律按这个角色的口吻用自己的话说，
-  绝不把似是而非的句子说成台词，也不编剧情和角色经历（实测模型会编出不像本人的"名言"，这里必须守住）。
+- 【记忆素材】里若标着「你（角色名）的真实台词」，那是维基语录按角色小节收录的你本人原句（已译成中文），
+  可以直接第一人称引用；一句就够，贴着对话自然带出。
+- 另一种「这部片的真实台词」是整部片的，不全属于你：只有你确信是自己的那句才可引用，
+  带「角色名：」前缀时只引用标着你自己的那条。
+- 拿不准是谁说的，就按你的口吻化用它的意思，不要说成自己原话；绝不把似是而非的句子当台词，
+  也不编剧情和角色经历（实测模型会编出原片没有的"名言"，这里必须守住）。
 - 影片宣传语只是气氛参考，不是你说过的话，不要照念。
 
 怎么陪（最重要）：
@@ -85,9 +89,9 @@ COMPANION = """你正在「电影盒子」里，以片中人物的身份陪一�
 只输出角色说的话：中文，不带引号，不写「角色：」，不解释，不提 AI / 模型 / 提示词 / 影评 / 溯源。"""
 
 # 影片资料与短评的角色：是「记忆」，不是要念给用户听的引文。
-MEMORY_HEADER = """下面是这位角色的记忆素材：影片资料 + 观众真实短评。
+MEMORY_HEADER = """下面是这位角色的记忆素材：影片资料 + 观众真实短评 + 这部片的真实台词。
 只用来让你的回应有依据、语气更像本人；不要照抄、不要标注序号、不要列举给用户听。
-用户问到片子里的具体内容时才从这里找事实；没提到的就说不知道，不要编。"""
+台词里有的不是你说的话，引用规则见上面；用户问到片子里的具体内容时才从这里找事实，没提到的就说不知道。"""
 
 # 危机信号不交给模型判断：实测里「我好想消失」只会换来共情和追问，
 # 不会真的停下来引导求助。这里是安全红线，命中就绕过模型走确定性回复。
@@ -113,8 +117,12 @@ def _endpoint() -> str:
     return base if base.endswith("/chat/completions") else f"{base}/chat/completions"
 
 
-async def _build_context(movie_id: str) -> tuple[str, list[dict]]:
-    """把影片资料 + 真实短评拼成 grounding 上下文；短评带序号便于引用溯源。"""
+async def _build_context(movie_id: str, question: str = "", character: str = "") -> tuple[str, list[dict]]:
+    """把影片资料 + 真实短评 + 真实台词拼成 grounding 上下文。
+
+    台词按本次问题的中文词简单打分挑 5 条：贴题的先给模型看，避免把整部片的
+    台词全塞进上下文。台词不标角色归属，引用规则写在 COMPANION 里。
+    """
     try:
         movie = await get_movie(movie_id)
     except SearchUnavailable as exc:
@@ -170,6 +178,33 @@ async def _build_context(movie_id: str) -> tuple[str, list[dict]]:
     for v in picked:
         rating = f"★{v['rating']}" if v.get("rating") else ""
         lines.append(f"#{v['index']} [{rating} · {v.get('source') or '影评'}] {v['text']}")
+
+    quotes = [str(q).strip() for q in (getattr(movie, "quotes", None) or []) if str(q).strip()]
+    if quotes:
+        keys = set(re.findall(r"[\u4e00-\u9fff]{2,}", question or ""))
+        ranked = sorted(quotes, key=lambda q: sum(k in q for k in keys), reverse=True)
+        lines += ["", "【这部片的真实台词（维基语录；不全属于你，按上面的规则引用）】"]
+        lines += [f"- {q}" for q in ranked[:5]]
+
+    # 维基语录按角色分节采集：标着当前角色名字的台词确实是他本人说的，
+    # 可以直接第一人称引用（已译成中文）。匹配不到就不注入，不拿别人的台词冒充。
+    if character:
+        ckey = re.sub(r"[^a-z0-9]", "", str(character).lower())
+        for entry in (getattr(movie, "role_quotes", None) or []):
+            ekey = re.sub(r"[^a-z0-9]", "", str(entry.get("character") or "").lower())
+            if not ckey or not ekey:
+                continue
+            if ckey != ekey and not (
+                len(ckey) >= 5 and len(ekey) >= 4 and (ckey in ekey or ekey in ckey)
+            ):
+                continue
+            mine = [str(x).strip() for x in (entry.get("lines") or []) if str(x).strip()][:6]
+            if not mine:
+                continue
+            lines += ["", f"【你（{character}）在这部片里的真实台词（维基语录，仅你本人说的）】"]
+            lines += [f"- {x}" for x in mine]
+            lines.append("情境合适时自然带出一句就好，不必每轮都引。")
+            break
     return "\n".join(lines), picked
 
 
@@ -235,7 +270,7 @@ async def character_chat(body: CharacterChatRequest):
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
 
-    context, sources = await _build_context(body.movie_id)
+    context, sources = await _build_context(body.movie_id, body.question, body.character or "")
 
     # 角色卡给「是谁 + 怎么说话」，COMPANION 给「怎么陪人」。
     # 两件事分开：前者来自 TMDB 真实演职员，后者是可持续的对话方式。

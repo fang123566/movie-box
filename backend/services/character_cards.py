@@ -73,9 +73,11 @@ def _role_card(character: str, actor: str, order: int, movie: Any,
     # 角色卡只写「怎么陪人说话」，不写角色经历 —— 疗愈感来自语气和倾听，
     # 不是靠编一段身世。事实边界仍然守住：没写进资料的就不说。
     tagline = re.sub(r"\s+", " ", str(getattr(movie, "tagline", "") or "")).strip()[:80]
+    genres = "、".join((getattr(movie, "genres_zh", None) or [])[:4])
     persona_hint = (
         f"身份线索：TMDB 演职员表里排第 {order} 位"
         f"（{'主要角色' if isinstance(order, int) and order <= 2 else '配角'}）。"
+        + (f"影片类型：{genres}——说话要贴合这类片里人物的气质：喜剧更松弛，科幻更克制，动作更直接。" if genres else "")
         + (f"这部片的宣传语是「{tagline}」——那是气氛参考，不是台词，不要照念。" if tagline else "")
     )
     personality = (
