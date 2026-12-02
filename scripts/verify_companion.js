@@ -97,17 +97,21 @@ function check(name, ok, detail = '') {
   await page.keyboard.press('Escape')
   await sleep(300)
 
-  // ---------- 年鉴：书页不受影响 ----------
+  // ---------- 影评洞察页：页面正常 + 常驻入口可用 ----------
+  // 页面形态会变（精装书 ↔ 四展厅），只断言功能不退化，不绑定具体 DOM 骨架
   await page.goto('http://127.0.0.1:8080/screen', { waitUntil: 'networkidle2', timeout: 90000 })
   await sleep(2200)
-  const book = await page.evaluate(() => ({
-    pages: document.querySelectorAll('.stf__item').length,
-    spine: document.querySelectorAll('.book__spine').length,
-    entry: document.querySelector('.book__talk-entry')?.textContent || '',
+  const screen = await page.evaluate(() => ({
+    text: (document.body.innerText || '').slice(0, 400),
+    navChat: !!document.querySelector('.btn-chat'),
+    rooms: document.querySelectorAll('[class*=room]').length,
   }))
-  check('书页未受影响', book.pages === 20 && book.spine === 1,
-    `pages=${book.pages} spine=${book.spine}`)
-  check('年鉴入口已统一', book.entry.includes('找角色聊聊'), book.entry.trim())
+  check('影评洞察页正常', screen.text.includes('影评洞察馆') && screen.rooms >= 1,
+    `rooms=${screen.rooms}`)
+  check('洞察页可打开角色抽屉', screen.navChat, screen.navChat ? '顶部常驻入口' : '入口缺失')
+  await page.click('.btn-chat')
+  await page.waitForSelector('.cc__panel', { timeout: 15000 })
+  check('洞察页抽屉可用', !!(await page.$('.cc__gallery')))
   check('0 控制台错误', errors.length === 0, errors.slice(0, 2).join(' | '))
 
   await browser.close()
