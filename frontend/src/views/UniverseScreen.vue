@@ -38,10 +38,16 @@
         :color-mode="galaxyColor"
         @hover="onGalaxyHover"
       />
-      <!-- 全球版图：Three.js 地球 + 真实主出品国与类型重合连线 -->
+      <!-- 全球版图：3D 地球 / 平面足迹（原独立足迹地图页，已并入这里） -->
       <CountryGlobe
-        v-if="galaxyMode === 'globe'"
+        v-if="galaxyMode === 'globe' && globeView === 'earth'"
         :globe="globe"
+      />
+      <FootprintMap
+        v-else-if="galaxyMode === 'globe' && globeView === 'footprint'"
+        :points="footprint?.points || []"
+        :note="footprint?.note || ''"
+        :skipped="footprint?.skipped_no_coords || 0"
       />
     </div>
 
@@ -112,6 +118,7 @@
           v-model:mode="galaxyMode"
           v-model:layout="galaxyLayout"
           v-model:color-mode="galaxyColor"
+          v-model:globe-view="globeView"
           v-sketch="{ sel:'.float-card', stagger:0.08, maxDelay:0.9 }"
           :avg-rating="avgRating"
           :sentiment="sentiment"
@@ -121,6 +128,7 @@
           :knowledge="knowledge"
           :regions="regions"
           :globe="globe"
+          :footprint="footprint"
           :hovered="hoveredMovie"
         />
 
@@ -202,6 +210,7 @@ import gsap from 'gsap'
 import { api } from '../api'
 import ParticleUniverse from '../components/screen/ParticleUniverse.vue'
 import CountryGlobe from '../components/screen/CountryGlobe.vue'
+import FootprintMap from '../components/screen/FootprintMap.vue'
 import GalaxyRoom from '../components/screen/GalaxyRoom.vue'
 import RankRoom from '../components/screen/RankRoom.vue'
 import FlowRoom from '../components/screen/FlowRoom.vue'
@@ -227,6 +236,7 @@ const story = ref(null)        // 大厅馆长洞察卡（/insights/story）
 const polarizing = ref(null)   // 观众评分分化榜（/insights/polarizing）
 const regions = ref(null)      // 国家/地区画像（/insights/regions）
 const globe = ref(null)        // 全球版图：45 合拍国 + 160 拍摄地 + 真实共现弧线（/insights/globe）
+const footprint = ref(null)    // 平面足迹：原 /map 页点位（/fun/map），并入全球版图子看法
 const hallPosters = ref([])    // 走廊挂画：按类型聚合挑出的真实代表片
 const knowledge = ref(null)    // 影人×类型知识图谱（共现 + lift）
 const correlations = ref(null) // Pearson 矩阵 / 回归 / ROI 四分位 / 类型画像
@@ -294,6 +304,8 @@ const view = ref('galaxy')
 /* 星图厅的两种看法：galaxy=3D 星系漫游（默认，星星可悬停）/ network=类型关系网。
    底层 3D 星系始终渲染，只切换上层遮罩与面板；切走展厅时保持选择。 */
 const galaxyMode = ref('galaxy')
+/* 全球版图的两种看法：earth=3D 地球 / footprint=平面足迹（原独立 /map 页） */
+const globeView = ref('earth')
 /* 粒子宇宙布局与配色：由星图厅的悬浮控件切换，传入底层 Three.js 画布 */
 const galaxyLayout = ref('sphere')
 const galaxyColor = ref('rating')
@@ -456,7 +468,14 @@ onMounted(async () => {
   gsap.from(['.top-bar'], { y: -26, opacity: 0, duration: 0.7, ease: 'power2.out' })
 
   // 深链直达展厅：/screen?room=rank（答辩演示/回归脚本用，避免每次从大厅点进去）
-  const q = new URLSearchParams(location.search).get('room')
+  const query = new URLSearchParams(location.search)
+  // 足迹地图并入星图厅后，旧 /map 入口统一跳 ?room=galaxy&mode=footprint
+  const fpDeep = query.get('mode') === 'footprint'
+  const q = fpDeep ? 'galaxy' : query.get('room')
+  if (fpDeep) {
+    galaxyMode.value = 'globe'
+    globeView.value = 'footprint'
+  }
   if (q && VIEWS.some((v) => v.key === q)) {
     view.value = q
     mode.value = 'room'
@@ -493,6 +512,7 @@ onMounted(async () => {
   api.polarizing().then((d) => { polarizing.value = d }).catch(() => {})
   api.regions().then((d) => { regions.value = d }).catch(() => {})
   api.globe().then((d) => { globe.value = d }).catch(() => {})
+  api.map().then((d) => { footprint.value = d }).catch(() => {})
   // 深度分析四路（2026-11-04）：全部 ES 实时聚合 / 现算统计，失败静默降级
   api.hallPosters().then((d) => { hallPosters.value = d?.items || [] }).catch(() => {})
   api.knowledgeGraph().then((d) => { knowledge.value = d }).catch(() => {})

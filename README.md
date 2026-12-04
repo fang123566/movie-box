@@ -116,8 +116,9 @@ movie-recommendation-system-main/
 │   └── src/
 │       ├── api/index.js      fetch 封装（token 注入 / 401 事件 / 错误透传）
 │       ├── composables/      useAuth 登录态单例 · useToast · useMovieActions · useSearchHistory · useBlindBox
-│       ├── views/            Home 首页 / Search 检索 / Movie 详情 / Mix 混搭器 / Map 足迹地图 /
-│       │                     Analytics 分析大屏 / Insights 影评洞察 / Discover 为你推荐 / Login / Me / About
+│       ├── views/            Home 首页 / Search 检索 / Movie 详情 / Mix 混搭器 /
+│       │                     UniverseScreen 影评洞察（含星图厅的 3D 地球 + 平面足迹）/ Login / Me / About
+│       │                     （原 Map 足迹地图页已并入影评洞察，/map 仅保留跳转）
 │       └── components/       search 检索族 · insights 图表族 · box 盲盒 · layout 导航页脚
 ├── scripts/                  工具脚本
 │   ├── check_env.py          环境自检
@@ -1369,6 +1370,8 @@ ES 7+ 默认只精确统计到 1 万条，影评有 4.99 万条，`hits.total` �
   `/movie/:id` 详情页 · `/me` 个人中心
 - 顶导航六项（首页/检索/混搭器/盲盒/足迹地图/分析）+ 全局搜索框 +
   固定「🎲 随便看看」按钮 + 全局盲盒弹窗（开盒动画 + 推荐理由）
+  （后续调整：足迹地图并入 `/screen?room=galaxy&mode=footprint`，`/map` 只做重定向；
+  Analytics / Insights / Discover 三个旧路由均收归于 `/screen`）
 - 原系统风格完整保留：棕灰主题、背景图（pattern.jpg / login-bg.jpg）、
   品牌 slogan、胶囊按钮、玻璃拟态登录卡、统计卡圆形渐变图标
 

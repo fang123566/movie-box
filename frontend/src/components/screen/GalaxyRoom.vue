@@ -15,6 +15,12 @@
         <button type="button" role="tab" :aria-selected="mode === 'globe'" :class="{ 'is-on': mode === 'globe' }" @click="$emit('update:mode', 'globe')">全球版图</button>
       </div>
 
+      <!-- 全球版图的两种看法：3D 地球 / 平面足迹（原独立 /map 页收进这里） -->
+      <div v-if="mode === 'globe'" class="gm__globe-sub" role="tablist" aria-label="全球版图看法">
+        <button type="button" role="tab" :aria-selected="globeView === 'earth'" :class="{ 'is-on': globeView === 'earth' }" @click="$emit('update:globeView', 'earth')">3D 地球</button>
+        <button type="button" role="tab" :aria-selected="globeView === 'footprint'" :class="{ 'is-on': globeView === 'footprint' }" @click="$emit('update:globeView', 'footprint')">平面足迹</button>
+      </div>
+
       <template v-if="mode !== 'globe'">
       <header class="gm__masthead">
         <div class="gm__kicker">影评洞察 · 第一章</div>
@@ -51,7 +57,34 @@
       </section>
       </template>
 
-      <!-- ===== 全球版图专属左栏：拍摄地画像（真实接口现算） ===== -->
+      <!-- ===== 平面足迹专属左栏：原 /map 页的真实点位画像 ===== -->
+      <template v-else-if="globeView === 'footprint'">
+        <header class="gm__masthead gm__masthead--globe">
+          <div class="gm__kicker">CHAPTER III · FOOTPRINTS</div>
+          <h2 class="gm__title">电影<br />走过的地方</h2>
+          <p class="gm__lead">一颗点是一处真实的取景地或故事发生地。点开地图上的点，看在这里拍过的片子。</p>
+        </header>
+        <div class="gm__globe-stats">
+          <div class="gm__gstat"><b>{{ fpTotal }}</b><span>真实地点</span></div>
+          <div class="gm__gstat"><b>{{ fpFilming }}</b><span>拍摄地</span></div>
+          <div class="gm__gstat"><b>{{ fpNarrative }}</b><span>故事发生地</span></div>
+          <div class="gm__gstat"><b>{{ fpCountry }}</b><span>制作国家</span></div>
+        </div>
+        <section class="gm__region-list">
+          <div class="gm__sec-head">最常出现的地方</div>
+          <div v-for="(r, i) in fpTop" :key="r.name + r.kind" class="gm__region-row">
+            <i>{{ i + 1 }}</i>
+            <span class="gm__region-flag" aria-hidden="true">{{ fpIcon(r.kind) }}</span>
+            <span class="gm__region-body">
+              <b>{{ r.name }}</b>
+              <small>{{ r.movies }} 部 · {{ fpKind(r.kind) }}</small>
+              <span class="gm__region-track"><em :style="{ width: (r.movies / (fpTop[0]?.movies || 1) * 100) + '%' }" /></span>
+            </span>
+          </div>
+        </section>
+      </template>
+
+      <!-- ===== 3D 地球专属左栏：拍摄地画像（真实接口现算） ===== -->
       <template v-else>
         <header class="gm__masthead gm__masthead--globe">
           <div class="gm__kicker">CHAPTER III · GLOBAL CINEMA</div>
@@ -109,16 +142,21 @@
     </div>
 
     <!-- ===== 类型关系：大幅 Sigma 关系网（深蓝衬底遮住底层星点，避免两套星点叠一起） ===== -->
-    <!-- ===== 全球版图：3D 地球 + 真实主出品国 ===== -->
+    <!-- ===== 全球版图：3D 地球 / 平面足迹的读图说明 ===== -->
     <div v-else-if="mode === 'globe'" class="gm__globe-guide">
-      <div class="gm__gg-head">{{ globeLead }}</div>
-      <div class="gm__globe-legend">
+      <div class="gm__gg-head">{{ globeView === 'footprint' ? fpLead : globeLead }}</div>
+      <div v-if="globeView === 'footprint'" class="gm__globe-legend">
+        <span><i class="gl gl--film" />拍摄地</span>
+        <span><i class="gl gl--story" />故事发生地</span>
+        <span><i class="gl gl--country" />制作国家</span>
+      </div>
+      <div v-else class="gm__globe-legend">
         <span><i class="gl gl--high" />高产拍摄地</span>
         <span><i class="gl gl--mid" />中产拍摄地</span>
         <span><i class="gl gl--low" />新拍摄地</span>
         <span><i class="gl gl--arc" />合拍关系连线</span>
       </div>
-      <div class="gm__gg-tip">拖动旋转 · 滚轮缩放 · 悬停看真实数字</div>
+      <div class="gm__gg-tip">{{ globeView === 'footprint' ? '拖动平移 · 滚轮缩放 · 点标记看影片' : '拖动旋转 · 滚轮缩放 · 悬停看真实数字' }}</div>
     </div>
 
     <section v-else-if="mode === 'network'" class="gm__network">
@@ -169,8 +207,10 @@ const props = defineProps({
   colorMode: { type: String, default: 'rating' },
   regions: { type: Object, default: null },
   globe: { type: Object, default: null },
+  globeView: { type: String, default: 'earth' },
+  footprint: { type: Object, default: null },
 })
-defineEmits(['update:mode', 'update:layout', 'update:colorMode'])
+defineEmits(['update:mode', 'update:layout', 'update:colorMode', 'update:globeView'])
 
 const layouts = [
   { id: 'sphere', zh: '球面' },
@@ -244,6 +284,19 @@ const globeLead = computed(() => {
   return `${globeCountryCount.value} 个合拍国家、${globePlaceCount.value} 处真实拍摄地，${globeArcs.value} 组两地共同出品的影片连线。`
 })
 
+/* 平面足迹：点位与影片数都来自 /fun/map，左栏只做归纳，不另造数据 */
+const fpPoints = computed(() => props.footprint?.points || [])
+const fpFilming = computed(() => fpPoints.value.filter((p) => p.kind === 'filming').length)
+const fpNarrative = computed(() => fpPoints.value.filter((p) => p.kind === 'narrative').length)
+const fpCountry = computed(() => fpPoints.value.filter((p) => p.kind === 'country').length)
+const fpTotal = computed(() => fpPoints.value.length)
+const fpTop = computed(() => [...fpPoints.value].sort((a, b) => (b.movies || 0) - (a.movies || 0)).slice(0, 4))
+const fpKind = (k) => ({ filming: '拍摄地', narrative: '故事发生地', country: '制作国家' }[k] || '地点')
+const fpIcon = (k) => ({ filming: '🎬', narrative: '📖', country: '🏳️' }[k] || '📍')
+const fpLead = computed(() => fpTotal.value
+  ? `${fpTotal.value} 处真实地点已上图，点标记就能看到在那里拍过的影片。`
+  : '足迹点位正在整理中')
+
 /* ---------- 关系网：三句真实结论（现算，不硬编码） ---------- */
 const graphInsights = computed(() => {
   const k = props.knowledge
@@ -299,6 +352,18 @@ const graphLead = computed(() => {
   background: linear-gradient(120deg, #F2C66B, #E8B65A 70%, #D99A3A);
   border-color: transparent;
   box-shadow: 0 0 18px rgba(232, 182, 90, 0.32);
+}
+/* 全球版图子看法：3D 地球 / 平面足迹（原 /map 页并入） */
+.gm__globe-sub { display: flex; gap: 5px; padding: 0 0 0 16px; flex: none; pointer-events: auto; }
+.gm__globe-sub button {
+  padding: 4px 11px; font-size: 9.5px; letter-spacing: .08em; cursor: pointer;
+  color: rgba(246, 239, 227, .78); background: rgba(7, 12, 25, .56);
+  border: 1px solid rgba(148, 226, 213, .34); border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px;
+}
+.gm__globe-sub button:hover { color: #FFF3D5; border-color: #94E2D5; }
+.gm__globe-sub button.is-on {
+  color: #11202A; background: linear-gradient(120deg, #CFF3E8, #94E2D5 70%, #6DC7BC);
+  border-color: transparent;
 }
 
 /* ---------- 左侧编辑式栏目（无框） ---------- */
@@ -444,6 +509,9 @@ const graphLead = computed(() => {
 .gl--mid { width: 8px; height: 8px; background: #94E2D5; box-shadow: 0 0 8px #94E2D5; }
 .gl--low { width: 8px; height: 8px; background: #89DCEB; box-shadow: 0 0 8px #89DCEB; }
 .gl--arc { width: 16px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, #94E2D5, #CBA6F7); }
+.gl--film { width: 8px; height: 8px; background: #F2A55A; box-shadow: 0 0 8px #F2A55A; }
+.gl--story { width: 8px; height: 8px; background: #7FC8F8; box-shadow: 0 0 8px #7FC8F8; }
+.gl--country { width: 8px; height: 8px; background: #C9BBA0; box-shadow: 0 0 8px #C9BBA0; }
 
 /* ---------- 右侧大幅关系网 ---------- */
 .gm__network {

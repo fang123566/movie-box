@@ -42,7 +42,7 @@ async function shot(page, name) {
   await go('/mix', 1500)
   await shot(page, 'pg-03-mix.png')
 
-  await go('/map', 3000)
+  await go('/screen?room=galaxy&mode=footprint', 3500)
   await shot(page, 'pg-04-map.png')
 
   await go('/screen', 3500)

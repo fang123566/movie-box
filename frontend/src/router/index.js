@@ -34,10 +34,9 @@ const routes = [
     meta: { title: '类型混搭' },
   },
   {
+    // 足迹地图已并入影评洞察「全球版图 → 平面足迹」；旧书签仍可达。
     path: '/map',
-    name: 'map',
-    component: () => import('../views/MapView.vue'),
-    meta: { title: '足迹地图' },
+    redirect: '/screen?room=galaxy&mode=footprint',
   },
   {
     // 院线热映榜 Top 10 在首页；点卡片进「站内采集档案」详情页。
