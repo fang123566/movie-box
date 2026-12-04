@@ -1,7 +1,12 @@
 <template>
-  <!-- 全球版图：发光经纬网 + 光柱脉冲 + 流动弧线，数字全部来自真实接口 -->
-  <div ref="host" class="cg__host">
-    <div v-if="items.length" class="cg__controls" aria-label="地球控制">
+  <!--
+    全球版图：基于开源 globe.gl（MIT，Three.js 封装）。
+    球面用 NASA Blue Marble 本地贴图，国界来自 Natural Earth / world-atlas，
+    光柱=真实拍摄地，弧线=真实合拍共现，数字全部来自 /insights/globe。
+  -->
+  <div class="cg__wrap" @mousemove="onMouseMove">
+    <div ref="host" class="cg__host"></div>
+    <div v-if="countries.length" class="cg__controls" aria-label="地球控制">
       <button type="button" class="cg__ctl" :aria-pressed="!rotating" @click="toggleRotate">
         <span aria-hidden="true">{{ rotating ? 'Ⅱ' : '▶' }}</span>{{ rotating ? '暂停旋转' : '继续旋转' }}
       </button>
@@ -13,12 +18,12 @@
     <div v-show="tip.on" class="cg__tip" :style="{ left: tip.x + 'px', top: tip.y + 'px' }">
       <div class="cg__tip-head">
         <span class="cg__tip-flag" aria-hidden="true">{{ tip.flag }}</span>
-        <span class="cg__tip-title"><b>{{ tip.name }}</b><small>拍摄地画像</small></span>
+        <span class="cg__tip-title"><b>{{ tip.name }}</b><small>{{ tip.kind === 'place' ? '真实拍摄地' : '合拍出品地' }}</small></span>
       </div>
       <div class="cg__tip-row"><span>收录影片</span><b>{{ tip.count }} 部</b></div>
-      <div class="cg__tip-row"><span>平均评分</span><b>{{ tip.rating }} 分</b></div>
-      <div class="cg__tip-row"><span>真实票数</span><b>{{ tip.votes }}</b></div>
-      <div class="cg__tip-genres"><span v-for="g in tip.genres" :key="g">{{ g }}</span></div>
+      <div v-if="tip.kind !== 'place'" class="cg__tip-row"><span>平均评分</span><b>{{ tip.rating }} 分</b></div>
+      <div v-if="tip.kind !== 'place'" class="cg__tip-row"><span>真实票数</span><b>{{ tip.votes }}</b></div>
+      <div v-if="tip.kind === 'place'" class="cg__tip-row"><span>所在位置</span><b>{{ tip.coord }}</b></div>
     </div>
   </div>
 </template>
@@ -26,286 +31,209 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import * as THREE from 'three'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import Globe from 'globe.gl'
+import { feature } from 'topojson-client'
+import worldTopo from 'world-atlas/countries-110m.json'
+import earthTexture from '../../assets/earth-blue-marble.jpg'
+import { countryByEn, geoOf, tierColor, fmtVotes } from './countryGeo'
 
 const props = defineProps({
-  regions: { type: Object, default: null },
-  movies: { type: Array, default: () => [] },
+  globe: { type: Object, default: null },
 })
+
 const host = ref(null)
 const rotating = ref(true)
 const arcsOn = ref(true)
-const tip = reactive({ on: false, x: 0, y: 0, name: '', count: 0, rating: '—', votes: '—', flag: '🎬', genres: [] })
+const tip = reactive({ on: false, x: 0, y: 0, name: '', count: 0, rating: '—', votes: '—', flag: '🎬', kind: '', coord: '' })
 
-/* 地理中心点只用于定位；所有数字来自接口 */
-const CENTROID = {
-  美国: [39, -98], 中国: [35, 104], 日本: [36, 138], 法国: [46, 2], 英国: [54, -2],
-  韩国: [36, 128], 德国: [51, 10], 加拿大: [56, -106], 意大利: [42, 12], 西班牙: [40, -4],
-  印度: [22, 79], 澳大利亚: [-25, 134], 巴西: [-10, -52], 墨西哥: [23, -102],
-  阿根廷: [-38, -64], 俄罗斯: [61, 105], 中国香港: [22.3, 114.2], 中国台湾: [23.7, 121],
-  泰国: [15, 101], 伊朗: [32, 54], 波兰: [52, 19], 瑞典: [62, 15], 荷兰: [52, 5],
-  新西兰: [-41, 174], 新加坡: [1.3, 103.8], 爱尔兰: [53, -8], 比利时: [51, 4],
-}
-const FLAG = {
-  美国: '🇺🇸', 中国: '🇨🇳', 日本: '🇯🇵', 法国: '🇫🇷', 英国: '🇬🇧', 韩国: '🇰🇷', 德国: '🇩🇪',
-  加拿大: '🇨🇦', 意大利: '🇮🇹', 西班牙: '🇪🇸', 印度: '🇮🇳', 澳大利亚: '🇦🇺', 巴西: '🇧🇷',
-  墨西哥: '🇲🇽', 阿根廷: '🇦🇷', 俄罗斯: '🇷🇺', 中国香港: '🇭🇰', 中国台湾: '🇹🇼',
-  泰国: '🇹🇭', 伊朗: '🇮🇷', 波兰: '🇵🇱', 瑞典: '🇸🇪', 荷兰: '🇳🇱', 新西兰: '🇳🇿',
-  新加坡: '🇸🇬', 爱尔兰: '🇮🇪', 比利时: '🇧🇪',
-}
-const TIER_COLORS = [0xF9E2AF, 0x94E2D5, 0x89DCEB]
-const ARC_COLORS = [0xF9E2AF, 0x94E2D5, 0xCBA6F7, 0xF38BA8, 0x89DCEB]
-const R = 42
+/* 世界边界：Natural Earth 110m，177 个国家多边形，离线打包不依赖 CDN */
+const WORLD = feature(worldTopo, worldTopo.objects.countries).features
 
-const items = computed(() => (props.regions?.items || [])
-  .filter((it) => CENTROID[it.country] && (it.movies || 0) > 0)
-  .sort((a, b) => (b.movies || 0) - (a.movies || 0)).slice(0, 14))
-const tierOf = (n) => (n > 100 ? 0 : n >= 30 ? 1 : 2)
-const fmtVotes = (n) => {
-  const v = Number(n) || 0
-  return v >= 10000 ? `${(v / 10000).toFixed(1)} 万` : v.toLocaleString('zh-CN')
+const countries = computed(() => props.globe?.countries || [])
+const locations = computed(() => props.globe?.locations || [])
+const arcs = computed(() => props.globe?.arcs || [])
+
+const countryByName = new Map() // 中文名 → 统计（每次数据到达刷新）
+const CAP_COLORS = {
+  hi: 'rgba(249, 201, 123, 0.62)',
+  mid: 'rgba(148, 226, 213, 0.52)',
+  low: 'rgba(137, 220, 235, 0.42)',
 }
 
-let scene, camera, renderer, controls, ro, globe, raf
-let markerGroup, arcGroup
-const markers = [], pulsars = [], flows = [], disposables = []
-
-function latLng(lat, lng, r) {
-  const phi = (90 - lat) * Math.PI / 180
-  const theta = (lng + 180) * Math.PI / 180
-  return new THREE.Vector3(
-    -r * Math.sin(phi) * Math.cos(theta),
-    r * Math.cos(phi),
-    r * Math.sin(phi) * Math.sin(theta),
-  )
+function statOf(poly) {
+  const zh = countryByEn(poly?.properties?.name)
+  return zh ? countryByName.get(zh) : null
 }
-function clearGroup(group) {
-  if (!group) return
-  for (const child of [...group.children]) {
-    group.remove(child)
-    child.geometry?.dispose()
-    if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose())
-    else child.material?.dispose()
-  }
+function capOf(poly) {
+  const c = statOf(poly)
+  if (!c) return 'rgba(0, 0, 0, 0)'
+  return c.movies >= 50 ? CAP_COLORS.hi : c.movies >= 10 ? CAP_COLORS.mid : CAP_COLORS.low
 }
-function addGraticule() {
-  const mat = new THREE.LineBasicMaterial({ color: 0xE8B65A, transparent: true, opacity: 0.16, depthWrite: false })
-  disposables.push(mat)
-  for (let lng = -180; lng < 180; lng += 30) {
-    const pts = []
-    for (let lat = -88; lat <= 88; lat += 4) pts.push(latLng(lat, lng, R + 0.08))
-    const geo = new THREE.BufferGeometry().setFromPoints(pts)
-    globe.add(new THREE.Line(geo, mat)); disposables.push(geo)
-  }
-  for (const lat of [-60, -30, 0, 30, 60]) {
-    const pts = []
-    for (let lng = -180; lng < 180; lng += 5) pts.push(latLng(lat, lng, R + 0.09))
-    const geo = new THREE.BufferGeometry().setFromPoints(pts)
-    globe.add(new THREE.LineLoop(geo, mat)); disposables.push(geo)
-  }
+function altitudeOf(poly) {
+  const c = statOf(poly)
+  return c ? 0.006 + Math.min(c.movies / 354, 1) * 0.035 : 0
 }
-function addStarField() {
-  const geo = new THREE.BufferGeometry(), arr = []
-  for (let i = 0; i < 1400; i++) {
-    const r = 260 + Math.random() * 420, a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1)
-    arr.push(r * Math.sin(b) * Math.cos(a), r * Math.cos(b), r * Math.sin(b) * Math.sin(a))
-  }
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3))
-  const mat = new THREE.PointsMaterial({ color: 0xFFE7B4, size: 1.1, transparent: true, opacity: 0.72 })
-  scene.add(new THREE.Points(geo, mat)); disposables.push(geo, mat)
-}
-
-function build() {
-  if (!scene || !globe) return
-  clearGroup(markerGroup); clearGroup(arcGroup)
-  markers.length = 0; pulsars.length = 0; flows.length = 0
-  const list = items.value
-  if (!list.length) return
-  const max = Math.max(...list.map((i) => i.movies || 0))
-
-  const genreByCountry = new Map()
-  for (const it of list) genreByCountry.set(it.country, new Set())
-  for (const m of props.movies || []) {
-    const c = (m.countries || [])[0]
-    if (!genreByCountry.has(c)) continue
-    const g = (m.genres_zh || [])[0]
-    if (g) genreByCountry.get(c).add(g)
-  }
-
-  list.forEach((it, idx) => {
-    const pos = latLng(...CENTROID[it.country], R + 0.2)
-    const ratio = (it.movies || 0) / max
-    const size = 0.75 + ratio * 2.2
-    const color = TIER_COLORS[tierOf(it.movies || 0)]
-    const dir = pos.clone().normalize()
-
-    const core = new THREE.Mesh(new THREE.SphereGeometry(size, 16, 16), new THREE.MeshBasicMaterial({ color }))
-    core.position.copy(pos); core.userData = { item: it }
-    markerGroup.add(core); markers.push(core)
-
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(size * 1.8, 14, 14),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, depthWrite: false }))
-    glow.position.copy(pos); markerGroup.add(glow)
-
-    const pulse = new THREE.Mesh(new THREE.SphereGeometry(size * 2.5, 14, 14),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending }))
-    pulse.position.copy(pos); markerGroup.add(pulse)
-    pulsars.push({ mesh: pulse, phase: idx * 0.73 })
-
-    const h = 1.5 + ratio * 5.5
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, h, 8),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.52, depthWrite: false }))
-    pillar.position.copy(pos).addScaledVector(dir, h / 2)
-    pillar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir)
-    markerGroup.add(pillar)
-  })
-
-  let drawn = 0
-  for (let i = 0; i < list.length && drawn < 20; i++) {
-    for (let j = i + 1; j < list.length && drawn < 20; j++) {
-      const a = genreByCountry.get(list[i].country) || new Set()
-      const b = genreByCountry.get(list[j].country) || new Set()
-      const shared = [...a].filter((g) => b.has(g))
-      if (shared.length < 2) continue
-      const start = latLng(...CENTROID[list[i].country], R + 0.2)
-      const end = latLng(...CENTROID[list[j].country], R + 0.2)
-      const mid = start.clone().add(end).multiplyScalar(0.5).normalize()
-        .multiplyScalar(R + 10 + shared.length * 2.2)
-      const curve = new THREE.QuadraticBezierCurve3(start, mid, end)
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.09 + shared.length * 0.035, 6, false),
-        new THREE.MeshBasicMaterial({ color: ARC_COLORS[drawn % ARC_COLORS.length], transparent: true, opacity: 0.5, depthWrite: false }))
-      arcGroup.add(tube)
-      for (let k = 0; k < 2; k++) {
-        const p = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 8),
-          new THREE.MeshBasicMaterial({ color: 0xFFF1C9, transparent: true, opacity: 0.95, depthWrite: false }))
-        arcGroup.add(p)
-        flows.push({ mesh: p, curve, offset: k * 0.5 + drawn * 0.07, speed: 0.7 + shared.length * 0.08 })
-      }
-      drawn++
-    }
-  }
-  arcGroup.visible = arcsOn.value
-  renderOnce()
-}
-function renderOnce() { if (renderer && scene && camera) renderer.render(scene, camera) }
-
-function onPointerMove(e) {
-  const rect = host.value?.getBoundingClientRect()
-  if (!rect || !camera) return
-  const mouse = new THREE.Vector2(
-    ((e.clientX - rect.left) / rect.width) * 2 - 1,
-    -((e.clientY - rect.top) / rect.height) * 2 + 1,
-  )
-  const ray = new THREE.Raycaster()
-  ray.setFromCamera(mouse, camera)
-  const hits = ray.intersectObjects(markers, false)
-  if (!hits.length) { tip.on = false; host.value.style.cursor = 'grab'; return }
-  const it = hits[0].object.userData.item
-  const gs = new Map()
-  let votes = 0
-  for (const m of props.movies || []) {
-    if (!(m.countries || []).includes(it.country)) continue
-    votes += Number(m.votes) || 0
-    const g = (m.genres_zh || [])[0]
-    if (g) gs.set(g, (gs.get(g) || 0) + 1)
-  }
-  tip.name = it.country
-  tip.count = it.movies || 0
-  tip.rating = (Number(it.avg_rating) || 0).toFixed(1)
-  tip.votes = votes ? fmtVotes(votes) : '—'
-  tip.genres = [...gs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g, n]) => `${g} ${n} 部`)
-  if (!tip.genres.length) tip.genres = ['类型暂无标注']
-  tip.flag = FLAG[it.country] || '🎬'
-  tip.x = Math.min(e.clientX - rect.left + 18, rect.width - 236)
-  tip.y = Math.min(Math.max(e.clientY - rect.top - 40, 8), rect.height - 190)
+function showTip() {
+  if (!host.value) return
+  const rect = host.value.getBoundingClientRect()
+  const x = mouseX - rect.left + 18
+  const y = mouseY - rect.top + 18
+  tip.x = x > rect.width - 236 ? x - 258 : x
+  tip.y = y > rect.height - 170 ? y - 188 : y
   tip.on = true
-  host.value.style.cursor = 'pointer'
 }
-function resize() {
-  if (!renderer || !host.value) return
-  camera.aspect = (host.value.clientWidth || 1) / (host.value.clientHeight || 1)
-  camera.updateProjectionMatrix()
-  renderer.setSize(host.value.clientWidth || 1, host.value.clientHeight || 1, false)
-  renderOnce()
+
+let g = null
+let ro = null
+let mouseX = 0
+let mouseY = 0
+
+function renderData() {
+  if (!g) return
+  countryByName.clear()
+  for (const c of countries.value) countryByName.set(c.name, c)
+
+  const places = locations.value.slice(0, 160)
+  const links = arcs.value.slice(0, 16).map((a) => {
+    const s = geoOf(a.source), t = geoOf(a.target)
+    return s && t ? { ...a, sx: s.lon, sy: s.lat, tx: t.lon, ty: t.lat } : null
+  }).filter(Boolean)
+
+  g.polygonsData(WORLD)
+    .polygonCapColor(capOf)
+    .polygonAltitude(altitudeOf)
+    .polygonSideColor(() => 'rgba(255, 255, 255, 0.05)')
+    .polygonStrokeColor(() => 'rgba(246, 239, 227, 0.24)')
+
+  g.pointsData(places)
+    .pointLat('lat')
+    .pointLng('lon')
+    .pointAltitude((d) => 0.022 + Math.min((d.movies || 1) / 33, 1) * 0.13)
+    .pointRadius((d) => 0.18 + Math.min((d.movies || 1) / 33, 1) * 0.42)
+    .pointColor((d) => tierColor(d.movies))
+    .pointsMerge(false)
+
+  g.ringsData(places.slice(0, 44))
+    .ringLat('lat')
+    .ringLng('lon')
+    .ringColor(() => (t) => `rgba(255, 226, 160, ${0.85 * (1 - t)})`)
+    .ringMaxRadius((d) => 1.4 + Math.min((d.movies || 1) / 33, 1) * 2.2)
+    .ringPropagationSpeed(1.4)
+    .ringRepeatPeriod(1300)
+
+  g.arcsData(arcsOn.value ? links : [])
+    .arcStartLat('sy')
+    .arcStartLng('sx')
+    .arcEndLat('ty')
+    .arcEndLng('tx')
+    .arcColor((d) => ['rgba(255, 233, 184, 0.62)', 'rgba(148, 226, 213, 0.5)'])
+    .arcAltitudeAutoScale(0.4)
+    .arcStroke((d) => 0.2 + Math.min(d.weight / 74, 1) * 0.55)
+    .arcDashLength(0.32)
+    .arcDashGap(0.14)
+    .arcDashInitialGap(() => Math.random() * 0.6)
+    .arcDashAnimateTime(2600)
+
+  /* 合拍国也用光点标出（香港等无独立国界的地区靠它显形） */
+  g.labelsData(countries.value.filter((c) => geoOf(c.name)).slice(0, 12))
+    .labelLat((d) => geoOf(d.name).lat)
+    .labelLng((d) => geoOf(d.name).lon)
+    .labelText((d) => d.name)
+    .labelSize(0.55)
+    .labelDotRadius(0.2)
+    .labelColor(() => '#F6EFE3')
+    .labelAltitude(0.03)
 }
-function animate(t) {
-  raf = requestAnimationFrame(animate)
-  controls.update()
-  for (const p of pulsars) {
-    const s = 1 + 0.28 * (0.5 + 0.5 * Math.sin(t * 0.0022 + p.phase))
-    p.mesh.scale.setScalar(s)
-    p.mesh.material.opacity = 0.19 * (1.35 - s)
-  }
-  for (const f of flows) f.mesh.position.copy(f.curve.getPoint((t * 0.00009 * f.speed + f.offset) % 1))
-  renderer.render(scene, camera)
-}
-function toggleRotate() { rotating.value = !rotating.value; controls.autoRotate = rotating.value }
-function toggleArcs() { arcsOn.value = !arcsOn.value; if (arcGroup) arcGroup.visible = arcsOn.value }
-function resetView() { camera.position.set(0, 34, 138); controls.target.set(0, 0, 0); controls.update() }
 
 onMounted(() => {
-  scene = new THREE.Scene()
-  camera = new THREE.PerspectiveCamera(52, 1, 0.1, 900)
-  camera.position.set(0, 34, 138)
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
-  renderer.domElement.className = 'cg__canvas'
-  host.value.appendChild(renderer.domElement)
-  controls = new OrbitControls(camera, renderer.domElement)
-  controls.enableDamping = true
-  controls.dampingFactor = 0.06
-  controls.minDistance = 72
-  controls.maxDistance = 260
-  controls.enablePan = false
-  controls.autoRotate = true
-  controls.autoRotateSpeed = 0.45
+  const el = host.value
+  if (!el) return
+  g = Globe({ animateIn: false, rendererConfig: { antialias: true, alpha: true } })(el)
+  g.width(el.clientWidth || 900)
+    .height(el.clientHeight || 620)
+    .backgroundColor('rgba(0, 0, 0, 0)')
+    .globeImageUrl(earthTexture)
+    .showAtmosphere(true)
+    .atmosphereColor('#F6D9A0')
+    .atmosphereAltitude(0.17)
+    .globeMaterial(new THREE.MeshPhongMaterial({
+      color: 0xffffff,
+      shininess: 7,
+      transparent: true,
+      opacity: 0.94,
+    }))
+    .onPointHover((d) => {
+      if (!d) { tip.on = false; return }
+      tip.kind = 'place'; tip.name = d.name; tip.flag = '📍'
+      tip.count = d.movies
+      tip.coord = `${Math.abs(d.lat).toFixed(1)}°${d.lat >= 0 ? 'N' : 'S'} ${Math.abs(d.lon).toFixed(1)}°${d.lon >= 0 ? 'E' : 'W'}`
+      showTip()
+    })
+    .onPolygonHover((poly) => {
+      if (!poly) { tip.on = false; return }
+      const zh = countryByEn(poly.properties?.name)
+      const c = zh && countryByName.get(zh)
+      if (!c) { tip.on = false; return }
+      tip.kind = 'country'; tip.name = zh; tip.flag = geoOf(zh)?.flag || '🎬'
+      tip.count = c.movies
+      tip.rating = c.avg_rating ?? '—'
+      tip.votes = fmtVotes(c.avg_votes)
+      showTip()
+    })
+    .onGlobeClick(() => { tip.on = false })
 
-  const geo = new THREE.SphereGeometry(R, 64, 64)
-  const mat = new THREE.MeshPhongMaterial({
-    color: 0x16213e, emissive: 0x0c1530, emissiveIntensity: 0.85, shininess: 42,
-    transparent: true, opacity: 0.94,
+  const ctl = g.controls()
+  ctl.autoRotate = true
+  ctl.autoRotateSpeed = 0.42
+  ctl.enableDamping = true
+  ctl.dampingFactor = 0.08
+  ctl.minDistance = 110
+  ctl.maxDistance = 420
+  ctl.enablePan = false
+  g.pointOfView({ lat: 42, lng: -46, altitude: 2.6 }, 0)
+
+  ro = new ResizeObserver(() => {
+    if (!g || !el) return
+    g.width(el.clientWidth || 900).height(el.clientHeight || 620)
   })
-  globe = new THREE.Mesh(geo, mat)
-  scene.add(globe)
-  disposables.push(geo, mat)
-
-  const ag = new THREE.SphereGeometry(R * 1.06, 48, 48)
-  const am = new THREE.MeshBasicMaterial({ color: 0xE8B65A, transparent: true, opacity: 0.11, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false })
-  globe.add(new THREE.Mesh(ag, am))
-  const hg = new THREE.SphereGeometry(R * 1.1, 48, 48)
-  const hm = new THREE.MeshBasicMaterial({ color: 0x89DCEB, transparent: true, opacity: 0.028, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false })
-  globe.add(new THREE.Mesh(hg, hm))
-  disposables.push(ag, am, hg, hm)
-
-  addGraticule()
-  addStarField()
-  scene.add(new THREE.AmbientLight(0x9fb4d8, 1.7))
-  const warm = new THREE.DirectionalLight(0xFFE7B4, 1.5); warm.position.set(90, 80, 120); scene.add(warm)
-  const cool = new THREE.DirectionalLight(0x89DCEB, 0.6); cool.position.set(-90, -30, -60); scene.add(cool)
-
-  markerGroup = new THREE.Group(); arcGroup = new THREE.Group()
-  globe.add(markerGroup); globe.add(arcGroup)
-  build(); resize()
-  renderer.domElement.addEventListener('pointermove', onPointerMove)
-  renderer.domElement.addEventListener('pointerleave', () => { tip.on = false })
-  ro = new ResizeObserver(resize); ro.observe(host.value)
-  raf = requestAnimationFrame(animate)
+  ro.observe(el)
+  renderData()
 })
-watch(() => [props.regions, props.movies], build)
+
+watch(() => props.globe, renderData)
+
 onBeforeUnmount(() => {
-  cancelAnimationFrame(raf); ro?.disconnect()
-  clearGroup(markerGroup); clearGroup(arcGroup)
-  disposables.forEach((d) => d.dispose?.())
-  controls?.dispose()
-  renderer?.domElement?.removeEventListener('pointermove', onPointerMove)
-  renderer?.dispose(); renderer?.domElement?.remove()
-  scene = null
+  ro?.disconnect()
+  if (g) {
+    g.pauseAnimation()
+    try { g.renderer().dispose() } catch { /* 容器已卸载 */ }
+  }
+  g = null
 })
+
+function onMouseMove(e) { mouseX = e.clientX; mouseY = e.clientY }
+function toggleRotate() {
+  rotating.value = !rotating.value
+  if (g) g.controls().autoRotate = rotating.value
+}
+function toggleArcs() {
+  arcsOn.value = !arcsOn.value
+  renderData()
+}
+function resetView() {
+  if (!g) return
+  g.camera().position.set(0, 90, 320)
+  const c = g.controls()
+  c.target.set(0, 0, 0)
+  c.update()
+}
 </script>
 
 <style scoped>
+.cg__wrap { position: absolute; inset: 0; }
+/* globe.gl 初始化会清空挂载元素的子节点，画布必须独占 host，浮层作兄弟节点 */
 .cg__host { position: absolute; inset: 0; }
-.cg__host :deep(.cg__canvas) { display: block; width: 100%; height: 100%; cursor: grab; }
+.cg__host :deep(canvas) { display: block; cursor: grab; }
 .cg__controls { position: absolute; left: 364px; bottom: 160px; z-index: 3; display: flex; gap: 8px; pointer-events: none; }
 .cg__ctl {
   pointer-events: auto; display: inline-flex; align-items: center; gap: 7px;
@@ -329,8 +257,6 @@ onBeforeUnmount(() => {
 .cg__tip-title small { font-size: 9px; letter-spacing: 1.5px; color: #9A8264; }
 .cg__tip-row { display: flex; justify-content: space-between; gap: 8px; margin: 5px 0; font-size: 10.5px; color: #7D6B52; }
 .cg__tip-row b { font-family: Georgia, serif; font-weight: 600; color: #8B4513; }
-.cg__tip-genres { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(139, 115, 85, .2); }
-.cg__tip-genres span { padding: 3px 7px; font-size: 9.5px; color: #5C4326; background: rgba(232, 182, 90, .2); border-radius: 10px; }
 @media (max-width: 1180px) { .cg__controls { left: 300px; bottom: 124px; } }
 @media (max-width: 900px) { .cg__controls { left: 22px; bottom: 132px; flex-wrap: wrap; } .cg__ctl { padding: 6px 10px; font-size: 10px; } }
 </style>

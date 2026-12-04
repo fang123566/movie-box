@@ -7,7 +7,7 @@
   -->
   <div class="galaxy-float">
     <!-- ===== 左侧：报名 + 数字 + 结论 + 看法开关 ===== -->
-    <div class="gm__left">
+    <div class="gm__left" :class="{ 'is-globe': mode === 'globe' }">
       <!-- 两种看法切换：常驻，随时把星系叫回来 -->
       <div class="gm__modes" role="tablist" aria-label="星图看法">
         <button type="button" role="tab" :aria-selected="mode === 'galaxy'" :class="{ 'is-on': mode === 'galaxy' }" @click="$emit('update:mode', 'galaxy')">星系漫游</button>
@@ -56,23 +56,29 @@
         <header class="gm__masthead gm__masthead--globe">
           <div class="gm__kicker">CHAPTER III · GLOBAL CINEMA</div>
           <h2 class="gm__title">电影<br />全球版图</h2>
-          <p class="gm__lead">一颗光点是一处拍摄地。柱子越高、光圈越大，那里拍过的片就越多。</p>
+          <p class="gm__lead">一颗光点是一处真实拍摄地，高亮的国土是影片的合拍出品地。柱子越高，那里拍过的片越多。</p>
         </header>
         <div class="gm__globe-stats">
-          <div class="gm__gstat"><b>{{ globeTotal }}</b><span>收录影片</span></div>
-          <div class="gm__gstat"><b>{{ globeItems.length }}</b><span>拍摄地</span></div>
+          <div class="gm__gstat"><b>{{ globeCountryCount }}</b><span>合拍国家</span></div>
+          <div class="gm__gstat"><b>{{ globePlaceCount }}</b><span>拍摄地点</span></div>
+          <div class="gm__gstat"><b>{{ globeArcs }}</b><span>合拍关系</span></div>
           <div class="gm__gstat"><b>{{ globeAvg }}</b><span>平均评分</span></div>
-          <div class="gm__gstat"><b>{{ globeArcs }}</b><span>类型共通连线</span></div>
+        </div>
+        <div class="gm__globe-foot">
+          <span>合拍最多</span>
+          <b v-for="(r, i) in globeCountries.slice(0, 3)" :key="r.name">
+            {{ globeFlag(r.name) }} {{ r.name }} <em>{{ r.movies }}</em><i v-if="i < 2">·</i>
+          </b>
         </div>
         <section class="gm__region-list">
-          <div class="gm__sec-head">拍得最多的地方</div>
-          <div v-for="(r, i) in globeItems.slice(0, 4)" :key="r.country" class="gm__region-row">
+          <div class="gm__sec-head">取景最多的地方</div>
+          <div v-for="(r, i) in globePlaces.slice(0, 3)" :key="r.name" class="gm__region-row">
             <i>{{ i + 1 }}</i>
-            <span class="gm__region-flag" aria-hidden="true">{{ globeFlag(r.country) }}</span>
+            <span class="gm__region-flag" aria-hidden="true">📍</span>
             <span class="gm__region-body">
-              <b>{{ r.country }}</b>
-              <small>{{ r.movies }} 部 · {{ Number(r.avg_rating || 0).toFixed(1) }} 分</small>
-              <span class="gm__region-track"><em :style="{ width: (r.movies / (globeItems[0]?.movies || 1) * 100) + '%' }" /></span>
+              <b>{{ r.name }}</b>
+              <small>{{ r.movies }} 部影片</small>
+              <span class="gm__region-track"><em :style="{ width: (r.movies / (globePlaces[0]?.movies || 1) * 100) + '%' }" /></span>
             </span>
           </div>
         </section>
@@ -110,7 +116,7 @@
         <span><i class="gl gl--high" />高产拍摄地</span>
         <span><i class="gl gl--mid" />中产拍摄地</span>
         <span><i class="gl gl--low" />新拍摄地</span>
-        <span><i class="gl gl--arc" />共通类型连线</span>
+        <span><i class="gl gl--arc" />合拍关系连线</span>
       </div>
       <div class="gm__gg-tip">拖动旋转 · 滚轮缩放 · 悬停看真实数字</div>
     </div>
@@ -147,6 +153,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { geoOf } from './countryGeo'
 import SigmaGraph from './SigmaGraph.vue'
 import { toZh } from '../../utils/wordZhMap'
 
@@ -161,6 +168,7 @@ const props = defineProps({
   layout: { type: String, default: 'sphere' },
   colorMode: { type: String, default: 'rating' },
   regions: { type: Object, default: null },
+  globe: { type: Object, default: null },
 })
 defineEmits(['update:mode', 'update:layout', 'update:colorMode'])
 
@@ -214,48 +222,26 @@ const words = computed(() => {
   return out.slice(0, 6)
 })
 
-/* ---------- 全球版图：全部数字来自 /insights/regions 与真实影片库 ---------- */
-const GLOBE_FLAG = {
-  美国: '🇺🇸', 中国: '🇨🇳', 日本: '🇯🇵', 法国: '🇫🇷', 英国: '🇬🇧', 韩国: '🇰🇷', 德国: '🇩🇪',
-  加拿大: '🇨🇦', 意大利: '🇮🇹', 西班牙: '🇪🇸', 印度: '🇮🇳', 澳大利亚: '🇦🇺', 巴西: '🇧🇷',
-  墨西哥: '🇲🇽', 阿根廷: '🇦🇷', 俄罗斯: '🇷🇺', 中国香港: '🇭🇰', 中国台湾: '🇹🇼',
-}
-const globeFlag = (name) => GLOBE_FLAG[name] || '🎬'
-const globeItems = computed(() => [...(props.regions?.items || [])]
+/* ---------- 全球版图：全部数字来自 /insights/globe（合拍国/拍摄地/共现） ---------- */
+const globeCountries = computed(() => [...(props.globe?.countries || [])]
   .filter((i) => (i.movies || 0) > 0)
   .sort((a, b) => (b.movies || 0) - (a.movies || 0)))
-const globeTotal = computed(() => globeItems.value.reduce((s, i) => s + (i.movies || 0), 0))
+const globePlaces = computed(() => [...(props.globe?.locations || [])]
+  .filter((i) => (i.movies || 0) > 0)
+  .sort((a, b) => (b.movies || 0) - (a.movies || 0)))
+const globeCountryCount = computed(() => globeCountries.value.length)
+const globePlaceCount = computed(() => globePlaces.value.length)
+const globeArcs = computed(() => props.globe?.arcs?.length || 0)
+const globeFlag = (name) => geoOf(name)?.flag || '🎬'
 const globeAvg = computed(() => {
-  const items = globeItems.value
+  const items = globeCountries.value
   const total = items.reduce((s, i) => s + (i.movies || 0), 0)
   if (!total) return '—'
   return (items.reduce((s, i) => s + Number(i.avg_rating || 0) * (i.movies || 0), 0) / total).toFixed(1)
 })
-/* 弧线数 = 两地共同热门类型 >=2 的真实配对数（与地球画布同一口径） */
-const globeArcs = computed(() => {
-  const items = globeItems.value.slice(0, 14)
-  const genres = new Map()
-  for (const it of items) genres.set(it.country, new Set())
-  for (const m of props.movies || []) {
-    const c = (m.countries || [])[0]
-    if (!genres.has(c)) continue
-    const g = (m.genres_zh || [])[0]
-    if (g) genres.get(c).add(g)
-  }
-  let n = 0
-  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
-    const a = genres.get(items[i].country) || new Set()
-    const b = genres.get(items[j].country) || new Set()
-    if ([...a].filter((g) => b.has(g)).length >= 2) n++
-  }
-  return n
-})
 const globeLead = computed(() => {
-  const items = globeItems.value
-  if (!items.length) return '全球版图正在整理中'
-  const top = items.slice(0, 3)
-  const total = globeTotal.value
-  return `${items.length} 个拍摄地里，${top.map((i) => i.country).join('、')} 拍得最多，合计 ${top.reduce((s, i) => s + (i.movies || 0), 0)} 部（共 ${total} 部）。`
+  if (!globePlaces.value.length) return '全球版图正在整理中'
+  return `${globeCountryCount.value} 个合拍国家、${globePlaceCount.value} 处真实拍摄地，${globeArcs.value} 组两地共同出品的影片连线。`
 })
 
 /* ---------- 关系网：三句真实结论（现算，不硬编码） ---------- */
@@ -432,6 +418,17 @@ const graphLead = computed(() => {
 .gm__gstat b { font-family: var(--u-font-tech); font-size: 20px; color: var(--gold); line-height: 1; }
 .gm__gstat span { font-size: 9.5px; color: var(--muted); }
 .gm__region-list { margin-top: auto; padding: 14px 16px 16px; background: linear-gradient(180deg, rgba(7,12,25,0), rgba(7,12,25,.7) 20%, rgba(7,12,25,.86)); border-top: 1px solid rgba(232,182,90,.28); }
+/* 全球版图左栏：两组真实榜单完整可滚动，滚动条隐藏保持纸面干净 */
+.gm__left.is-globe { overflow-y: auto; scrollbar-width: none; }
+.gm__left.is-globe::-webkit-scrollbar { display: none; }
+.gm__left.is-globe .gm__region-list { margin-top: 8px; padding: 8px 16px 10px; }
+.gm__left.is-globe .gm__region-row { margin-top: 6px; }
+.gm__left.is-globe .gm__region-row small { font-size: 9px; }
+.gm__globe-foot { margin-top: 8px; padding: 9px 16px 12px; border-top: 1px solid rgba(232,182,90,.24); background: rgba(7,12,25,.72); }
+.gm__globe-foot > span { display: block; margin-bottom: 5px; font-size: 9px; letter-spacing: 2px; color: var(--gold); }
+.gm__globe-foot b { font-weight: 400; font-size: 10px; color: var(--cream); }
+.gm__globe-foot em { font-family: Georgia, serif; font-style: normal; color: var(--gold); }
+.gm__globe-foot i { margin: 0 5px; font-style: normal; color: #6b5a42; }
 .gm__region-row { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
 .gm__region-row > i { width: 14px; font-family: Georgia, serif; font-style: normal; font-size: 13px; color: var(--gold); }
 .gm__region-flag { font-size: 18px; line-height: 1; }

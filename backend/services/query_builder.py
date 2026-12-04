@@ -676,6 +676,40 @@ def build_random_query(seed: int, filters: list[dict] | None = None, size: int =
     }
 
 
+def build_globe_aggs(country_size: int = 100, location_size: int = 160) -> dict:
+    """全球版图聚合：合拍国家（production_countries 全列表）+ 真实拍摄地经纬度。
+
+    和 build_regions 的区别：regions 用 primary_country 单一主出品国（只有 11 桶），
+    这里用多值字段的全部国家（45 桶），并把 nested 拍摄地一并返回，
+    让地球上的点、面、线都来自同一份真实检索库。
+    """
+    return {
+        "size": 0,
+        "track_total_hits": False,
+        "aggs": {
+            "countries": {
+                "terms": {"field": "production_countries", "size": country_size, "min_doc_count": 1},
+                "aggs": {
+                    "avg_rating": {"avg": {"field": "vote_average"}},
+                    "avg_votes": {"avg": {"field": "vote_count"}},
+                },
+            },
+            "locations": {
+                "nested": {"path": "filming_locations"},
+                "aggs": {
+                    "by_name": {
+                        "terms": {"field": "filming_locations.name.kw", "size": location_size},
+                        "aggs": {
+                            "lat": {"max": {"field": "filming_locations.lat"}},
+                            "lon": {"max": {"field": "filming_locations.lon"}},
+                        },
+                    }
+                },
+            },
+        },
+    }
+
+
 def build_locations_aggs(path: str = "filming_locations", size: int = 60) -> dict:
     """足迹地图聚合：nested terms 按地名分组，max(lat/lon) 取坐标。
 

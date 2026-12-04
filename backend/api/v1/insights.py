@@ -56,6 +56,10 @@ from backend.schemas.insights import (
     PolarizingItem,
     PolarizingResponse,
     Quote,
+    GlobeArc,
+    GlobeCountry,
+    GlobeLocation,
+    GlobeResponse,
     RegionItem,
     RegionsResponse,
     RegressionInfo,
@@ -87,6 +91,7 @@ from backend.services.query_builder import (
     build_decade_aggs,
     build_flow_layers,
     build_genre_decade_matrix,
+    build_globe_aggs,
     build_hall_posters,
     build_knowledge_graph,
     build_polarizing,
@@ -952,6 +957,83 @@ async def regions() -> RegionsResponse:
 
     try:
         return await cache.get_or_set("insights:regions", _produce)
+    except SearchUnavailable as exc:
+        raise _guard(exc) from exc
+
+
+@router.get("/globe", response_model=GlobeResponse, summary="全球版图：合拍国、拍摄地与共现关系")
+async def globe() -> GlobeResponse:
+    """全球版图数据源。
+
+    和 /regions 的区别：这里用 production_countries 多值字段（45 国，而非 11 个
+    主出品国），并把 filming_locations 的真实经纬度一并返回；弧线由全库
+    "同一部片同时在两地出品" 的共现现算得出，不是预设的假合作。
+    """
+    from collections import Counter
+
+    async def _scan_arcs(es, min_weight: int = 3, limit: int = 70) -> list[GlobeArc]:
+        """扫全库合拍数组算共现；每部片最多取 10 国，有界内存。"""
+        counter: Counter[tuple[str, str]] = Counter()
+        after = None
+        while True:
+            body: dict[str, Any] = {
+                "size": 1000,
+                "_source": ["production_countries"],
+                "sort": [{"movie_id": "asc"}],
+                "query": {"exists": {"field": "production_countries"}},
+            }
+            if after:
+                body["search_after"] = after
+            resp = await es.search(index=settings.es_index_movies, body=body)
+            hits = resp["hits"]["hits"]
+            if not hits:
+                break
+            for hit in hits:
+                names = sorted({c for c in (hit["_source"].get("production_countries") or []) if c})[:10]
+                for i in range(len(names)):
+                    for j in range(i + 1, len(names)):
+                        counter[(names[i], names[j])] += 1
+            after = hits[-1].get("sort")
+            if len(hits) < 1000:
+                break
+        return [
+            GlobeArc(source=a, target=b, weight=w)
+            for (a, b), w in counter.most_common(limit) if w >= min_weight
+        ]
+
+    async def _produce() -> GlobeResponse:
+        es = get_es().options(request_timeout=30)
+        try:
+            resp = await es.search(index=settings.es_index_movies, **build_globe_aggs())
+            countries = [
+                GlobeCountry(
+                    name=str(b["key"]),
+                    movies=int(b["doc_count"]),
+                    avg_rating=(round(b["avg_rating"]["value"], 2)
+                                if b.get("avg_rating", {}).get("value") is not None else None),
+                    avg_votes=(int(b["avg_votes"]["value"])
+                               if b.get("avg_votes", {}).get("value") is not None else None),
+                )
+                for b in resp.get("aggregations", {}).get("countries", {}).get("buckets", [])
+            ]
+            countries.sort(key=lambda c: -c.movies)
+            locations = []
+            for b in resp.get("aggregations", {}).get("locations", {}).get("by_name", {}).get("buckets", []):
+                lat, lon = b.get("lat", {}).get("value"), b.get("lon", {}).get("value")
+                if lat is None or lon is None:
+                    continue
+                locations.append(GlobeLocation(
+                    name=str(b["key"]), lat=round(lat, 4), lon=round(lon, 4),
+                    movies=int(b["doc_count"]),
+                ))
+            locations.sort(key=lambda l: -l.movies)
+            arcs = await _scan_arcs(es)
+        except Exception as exc:  # noqa: BLE001
+            raise _guard(SearchUnavailable(f"{type(exc).__name__}: {exc}")) from exc
+        return GlobeResponse(countries=countries, locations=locations, arcs=arcs)
+
+    try:
+        return await cache.get_or_set("insights:globe", _produce)
     except SearchUnavailable as exc:
         raise _guard(exc) from exc
 

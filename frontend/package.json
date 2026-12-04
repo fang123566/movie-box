@@ -20,6 +20,7 @@
     "d3-shape": "^3.2.0",
     "echarts": "^5.6.0",
     "echarts-wordcloud": "^2.1.0",
+    "globe.gl": "^2.46.2",
     "graphology": "^0.26.0",
     "graphology-layout-forceatlas2": "^0.10.1",
     "gsap": "^3.15.0",
@@ -32,9 +33,11 @@
     "sigma": "^4.0.6",
     "swiper": "^14.5.0",
     "three": "^0.186.1",
+    "topojson-client": "^3.1.0",
     "vue": "^3.5.13",
     "vue-echarts": "^7.0.3",
-    "vue-router": "^4.5.0"
+    "vue-router": "^4.5.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.0",

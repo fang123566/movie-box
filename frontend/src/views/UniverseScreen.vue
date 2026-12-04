@@ -41,8 +41,7 @@
       <!-- 全球版图：Three.js 地球 + 真实主出品国与类型重合连线 -->
       <CountryGlobe
         v-if="galaxyMode === 'globe'"
-        :regions="regions"
-        :movies="movies"
+        :globe="globe"
       />
     </div>
 
@@ -121,6 +120,7 @@
           :movies="movies"
           :knowledge="knowledge"
           :regions="regions"
+          :globe="globe"
           :hovered="hoveredMovie"
         />
 
@@ -226,6 +226,7 @@ const douban = ref(null)    // 豆瓣联合洞察（/douban/insights，并入本
 const story = ref(null)        // 大厅馆长洞察卡（/insights/story）
 const polarizing = ref(null)   // 观众评分分化榜（/insights/polarizing）
 const regions = ref(null)      // 国家/地区画像（/insights/regions）
+const globe = ref(null)        // 全球版图：45 合拍国 + 160 拍摄地 + 真实共现弧线（/insights/globe）
 const hallPosters = ref([])    // 走廊挂画：按类型聚合挑出的真实代表片
 const knowledge = ref(null)    // 影人×类型知识图谱（共现 + lift）
 const correlations = ref(null) // Pearson 矩阵 / 回归 / ROI 四分位 / 类型画像
@@ -491,6 +492,7 @@ onMounted(async () => {
   api.story().then((d) => { story.value = d }).catch(() => {})
   api.polarizing().then((d) => { polarizing.value = d }).catch(() => {})
   api.regions().then((d) => { regions.value = d }).catch(() => {})
+  api.globe().then((d) => { globe.value = d }).catch(() => {})
   // 深度分析四路（2026-11-04）：全部 ES 实时聚合 / 现算统计，失败静默降级
   api.hallPosters().then((d) => { hallPosters.value = d?.items || [] }).catch(() => {})
   api.knowledgeGraph().then((d) => { knowledge.value = d }).catch(() => {})

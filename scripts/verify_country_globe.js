@@ -28,16 +28,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   })
   await sleep(2500)
   r.base = await page.evaluate(() => ({
-    canvas: !!document.querySelector('.cg__canvas'),
+    canvas: !!document.querySelector('.cg__host canvas'),
     layerGlobe: !!document.querySelector('.three-canvas-layer.is-globe'),
     guide: document.querySelector('.gm__globe-guide')?.textContent?.trim() || '',
     controls: [...document.querySelectorAll('.cg__ctl')].map((b) => b.textContent.trim()),
     regionRows: document.querySelectorAll('.gm__region-row').length,
+    stats: [...document.querySelectorAll('.gm__gstat b')].map((b) => b.textContent.trim()),
     legend: document.querySelectorAll('.gm__globe-legend span').length,
     jargon: /口径|样本|提升度|lift/.test(document.body.innerText),
   }))
 
-  const canvas = await page.$('.cg__canvas')
+  const canvas = await page.$('.cg__host canvas')
   if (!canvas) throw new Error('地球画布未渲染')
   const fp = async () => crypto.createHash('md5').update(await canvas.screenshot()).digest('hex').slice(0, 12)
   r.spinA = await fp()
@@ -71,7 +72,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
           ? {
               name: el.querySelector('.cg__tip-title b')?.textContent,
               stat: el.querySelector('.cg__tip-row b')?.textContent,
-              genres: [...el.querySelectorAll('.cg__tip-genres span')].map((s) => s.textContent).join(' / '),
+              extra: [...el.querySelectorAll('.cg__tip-row b')].slice(1).map((s) => s.textContent).join(' / '),
             }
           : null
       })

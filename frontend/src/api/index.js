@@ -165,6 +165,7 @@ export const api = {
   },
   polarizing: () => request('/insights/polarizing'),
   regions: () => request('/insights/regions'),
+  globe: () => request('/insights/globe'),
   story: () => request('/insights/story'),
   // 深度分析（2026-11-04）：全部由 ES 聚合 + 后端现算得出
   hallPosters: () => request('/insights/hall-posters'),

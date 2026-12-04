@@ -322,6 +322,40 @@ class RegionsResponse(BaseModel):
     items: list[RegionItem] = Field(default_factory=list)
 
 
+class GlobeCountry(BaseModel):
+    """全球版图：合拍国家（production_countries 全列表，非单一主出品国）。"""
+
+    name: str
+    movies: int = 0
+    avg_rating: float | None = None
+    avg_votes: int | None = None
+
+
+class GlobeLocation(BaseModel):
+    """全球版图：真实拍摄地（filming_locations nested，带原始经纬度）。"""
+
+    name: str
+    lat: float
+    lon: float
+    movies: int = 0
+
+
+class GlobeArc(BaseModel):
+    """全球版图：两地共同出演的影片关系（真实共现，非编造）。"""
+
+    source: str
+    target: str
+    weight: int = 0
+
+
+class GlobeResponse(BaseModel):
+    """全球版图数据源：合拍国 + 拍摄地 + 共现弧线，全部现算自检索库。"""
+
+    countries: list[GlobeCountry] = Field(default_factory=list)
+    locations: list[GlobeLocation] = Field(default_factory=list)
+    arcs: list[GlobeArc] = Field(default_factory=list)
+
+
 class StoryFact(BaseModel):
     """洞察卡上一行键值（A24 credits 式）：k 左对齐，v 右对齐。"""
 
