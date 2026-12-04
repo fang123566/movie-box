@@ -75,6 +75,17 @@
         类型竞赛
       </button>
 
+      <!-- 三个可视化浮层入口：借鉴开源效果，数据全部来自真实接口 -->
+      <button v-if="bookOpened" type="button" class="book__viz-float book__viz-float--net" aria-label="关系网络" @click="openViz('network')">
+        <span class="book__viz-dot" aria-hidden="true" />关系网络
+      </button>
+      <button v-if="bookOpened" type="button" class="book__viz-float book__viz-float--flow" aria-label="类型流图" @click="openViz('stream')">
+        <span class="book__viz-dot" aria-hidden="true" />类型流图
+      </button>
+      <button v-if="bookOpened" type="button" class="book__viz-float book__viz-float--radar" aria-label="多维雷达" @click="openViz('radar')">
+        <span class="book__viz-dot" aria-hidden="true" />多维雷达
+      </button>
+
       <!-- 悬浮翻页按钮 -->
       <button type="button" class="book__nav book__nav--prev" :disabled="!bookOpened || flips === 0" aria-label="上一页" @click="flipBack">‹</button>
       <button type="button" class="book__nav book__nav--next" :disabled="!bookOpened || flips === SPREAD_COUNT" aria-label="下一页" @click="flipNext">›</button>
@@ -112,6 +123,49 @@
       </section>
     </Transition>
 
+    <!-- ===== 三个可视化浮层：效果借鉴开源 Demo，数据全部真实现算 ===== -->
+    <Transition name="race-fade">
+      <section v-if="viz === 'network'" class="race-overlay" role="dialog" aria-label="关系网络">
+        <header class="race-overlay__head">
+          <div>
+            <p class="race-overlay__kicker">MOVIE BOX · DATA REVIEW</p>
+            <h2>关系网络 <em>类型、导演与演员怎么连在一起</em></h2>
+          </div>
+          <button type="button" class="race-overlay__close" aria-label="关闭" @click="closeViz">×</button>
+        </header>
+        <div class="race-overlay__body"><MovieNetworkGraph /></div>
+        <p class="race-overlay__foot">关联来自检索库共现 · 切「导演圈 / 演员圈」只看某类关系</p>
+      </section>
+    </Transition>
+
+    <Transition name="race-fade">
+      <section v-if="viz === 'stream'" class="race-overlay" role="dialog" aria-label="类型流图">
+        <header class="race-overlay__head">
+          <div>
+            <p class="race-overlay__kicker">MOVIE BOX · DATA REVIEW</p>
+            <h2>类型流图 <em>哪类片，在哪十年此消彼长</em></h2>
+          </div>
+          <button type="button" class="race-overlay__close" aria-label="关闭" @click="closeViz">×</button>
+        </header>
+        <div class="race-overlay__body"><GenreStreamFlow /></div>
+        <p class="race-overlay__foot">带越宽 = 该年代这类片越多 · 点播放逐年扫过</p>
+      </section>
+    </Transition>
+
+    <Transition name="race-fade">
+      <section v-if="viz === 'radar'" class="race-overlay" role="dialog" aria-label="多维雷达">
+        <header class="race-overlay__head">
+          <div>
+            <p class="race-overlay__kicker">MOVIE BOX · DATA REVIEW</p>
+            <h2>类型多维画像 <em>评分之外，类型还差在哪</em></h2>
+          </div>
+          <button type="button" class="race-overlay__close" aria-label="关闭" @click="closeViz">×</button>
+        </header>
+        <div class="race-overlay__body"><GenreRadarCompare /></div>
+        <p class="race-overlay__foot">切换综合 / 口碑 / 市场 / 体量，看同一批类型的不同侧面</p>
+      </section>
+    </Transition>
+
   </div>
 </template>
 
@@ -121,6 +175,9 @@ import { PageFlip } from 'page-flip'
 import { api } from '../../api'
 import FrontPage from '../mag/pages/FrontPage.vue'
 import GenreRace from '../mag/charts/GenreRace.vue'
+import MovieNetworkGraph from '../mag/charts/MovieNetworkGraph.vue'
+import GenreStreamFlow from '../mag/charts/GenreStreamFlow.vue'
+import GenreRadarCompare from '../mag/charts/GenreRadarCompare.vue'
 import FrontMatter from '../mag/pages/FrontMatter.vue'
 import ColophonPage from '../mag/pages/ColophonPage.vue'
 import MagChapterLeft from '../mag/MagChapterLeft.vue'
@@ -173,6 +230,11 @@ const bookOpened = ref(false)
 const bookOpening = ref(false)
 /* 类型竞赛浮层（开源 RacingBars） */
 const raceOpen = ref(false)
+/* 三个可视化浮层：network 关系网 / stream 类型流图 / radar 多维雷达 */
+const viz = ref('')
+function openViz(kind) { raceOpen.value = false; viz.value = kind }
+function closeViz() { viz.value = '' }
+function anyOverlayOpen() { return raceOpen.value || !!viz.value }
 function openBook() {
   if (bookOpening.value) return
   bookOpening.value = true
@@ -287,9 +349,9 @@ watch(() => [bookOpened.value, characterChat.visible.value], () => nextTick(fitS
 function onKey(e) {
   // 全局角色抽屉打开时把键盘让给它（Esc 由抽屉自己处理），避免打字触发翻页
   if (characterChat.visible.value) return
-  // 类型竞赛浮层打开时：Esc 关闭，其余键让给图表/库，不翻书页
-  if (raceOpen.value) {
-    if (e.key === 'Escape') raceOpen.value = false
+  // 任一浮层打开时：Esc 关闭，其余键让给图表/库，不翻书页
+  if (anyOverlayOpen()) {
+    if (e.key === 'Escape') { raceOpen.value = false; viz.value = '' }
     return
   }
   if (!bookOpened.value) return
@@ -301,6 +363,7 @@ function onKey(e) {
 const data = reactive({
   movies: [], sentiment: null, trends: null, matrix: null, boxOffice: null,
   douban: null, polarizing: null, regions: null, correlations: null, flows: null,
+  knowledge: null, // 类型/导演/演员共现图，供关系网络浮层
   eras: {}, // 八个年代段各自的真实影片与类型分布
 })
 /* 篇章页间联动状态（选中项跨页共享） */
@@ -385,6 +448,7 @@ onMounted(async () => {
   api.regions().then((d) => { data.regions = d }).catch(() => {})
   api.correlations().then((d) => { data.correlations = d }).catch(() => {})
   api.flows().then((d) => { data.flows = d }).catch(() => {})
+  api.knowledgeGraph().then((d) => { data.knowledge = d }).catch(() => {})
   // 数据到达后页面高度可能变化，重算一次缩放（舞台高度由外层展厅决定）
   nextTick(fitScale)
 })
@@ -449,6 +513,27 @@ onBeforeUnmount(() => {
 }
 .book__race-float:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(74, 40, 20, 0.3); }
 .book__race-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgba(255, 246, 233, 0.24);
+}
+/* 三个可视化入口：与竞赛按钮同一套棕金胶囊语言，排在竞赛按钮右侧一行 */
+.book__viz-float {
+  position: absolute; z-index: 32; top: 8px;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px;
+  border: 2px solid #5C4326;
+  border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
+  color: #FFF6E9; font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+  box-shadow: 3px 3px 0 rgba(74, 40, 20, 0.28);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.book__viz-float:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(74, 40, 20, 0.3); }
+.book__viz-float--net { right: 294px; background: linear-gradient(160deg, #A0522D, #7C3F14); }
+.book__viz-float--flow { right: 424px; background: linear-gradient(160deg, #0F766E, #0B5852); }
+.book__viz-float--radar { right: 554px; background: linear-gradient(160deg, #4A7FB5, #35618C); }
+.book__viz-dot {
   width: 6px; height: 6px; border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 0 3px rgba(255, 246, 233, 0.24);

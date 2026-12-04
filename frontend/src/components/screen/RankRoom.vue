@@ -47,12 +47,25 @@
       </div>
     </div>
 
-    <RoomSection no="02" zh="类型的多维画像" en="Genre Profiles · Radar"
-      lead="把口碑、热度、产量、评分稳定性摊到一张雷达上，看清每个类型的性格。" />
+    <RoomSection no="02" zh="类型与影人的合作" en="Who Works With Whom"
+      lead="哪些导演、演员总在同一类片子里出现？弦带越宽，一起演过的影片越多；点住环上一段，只看它牵出的合作。" />
 
-    <!-- 第四层：类型多维画像雷达（5 个维度由后端现算，可放大细读） -->
+    <!-- 第四层：D3 弦图（真实共现，截图清单 Chord Diagram 开源实现）；雷达保留为切换，不丢数据 -->
     <section class="rr__deep u-reveal" style="--d:.1s">
-      <GenreRadarPanel :correlations="correlations" />
+      <div class="rr__switch">
+        <button
+          v-for="t in deepTabs"
+          :key="t.key"
+          type="button"
+          class="rr__switch-btn"
+          :class="{ 'is-on': deepTab === t.key }"
+          @click="deepTab = t.key"
+        >{{ t.label }}</button>
+      </div>
+      <div class="rr__deep-body">
+        <GenreChord v-if="deepTab === 'chord'" :knowledge="knowledge" />
+        <GenreRadarPanel v-else :correlations="correlations" />
+      </div>
     </section>
   </div>
 </template>
@@ -69,6 +82,7 @@ import GenreRankCard from './GenreRankCard.vue'
 import DirectorBoard from './DirectorBoard.vue'
 import PosterRail from './PosterRail.vue'
 import GenreRadarPanel from './GenreRadarPanel.vue'
+import GenreChord from './GenreChord.vue'
 import RoomHero from './RoomHero.vue'
 import RoomSection from './RoomSection.vue'
 import { useReveal } from '../../composables/useReveal.js'
@@ -76,12 +90,20 @@ import { useReveal } from '../../composables/useReveal.js'
 const root = ref(null)
 useReveal(root)
 
+/* 深度章节：D3 弦图（默认） / 类型雷达（切换保留） */
+const deepTab = ref('chord')
+const deepTabs = [
+  { key: 'chord', label: '合作弦图' },
+  { key: 'radar', label: '类型雷达' },
+]
+
 const props = defineProps({
   matrix: { type: Object, default: null },
   douban: { type: Object, default: null },
   sentiment: { type: Object, default: null },
   movies: { type: Array, default: () => [] },
   correlations: { type: Object, default: null },
+  knowledge: { type: Object, default: null },
   movieTotal: { type: Number, default: 0 },
   reviewTotal: { type: Number, default: 0 },
 })
@@ -135,7 +157,16 @@ const heroStats = computed(() => [
   gap: 14px;
 }
 .rr__cell { min-height: 0; overflow: hidden; padding: 10px 14px; }
-.rr__deep { flex: 0 0 clamp(232px, 27vh, 272px); min-height: 0; }
+/* 弦图需要接近方形的高，深度章节加高；切换条压在上方，不占图高 */
+.rr__deep { flex: 0 0 clamp(340px, 42vh, 440px); min-height: 0; display: flex; flex-direction: column; }
+.rr__switch { flex: none; display: flex; gap: 6px; justify-content: flex-end; margin-bottom: 6px; }
+.rr__switch-btn {
+  border: 1.4px solid rgba(139, 94, 28, .55); border-radius: 18px;
+  padding: 4px 12px; cursor: pointer; font-family: inherit;
+  font-size: 10px; font-weight: 700; color: #6B4A22; background: rgba(255, 252, 244, .9);
+}
+.rr__switch-btn.is-on { color: #FFF6E9; background: linear-gradient(160deg, #A0522D, #8B4513); }
+.rr__deep-body { flex: 1 1 0; min-height: 0; }
 .rr__side-h {
   flex: none;
   font-size: 12.5px;
