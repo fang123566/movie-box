@@ -1,16 +1,41 @@
-/* 角色陪伴回归：详情页入口 / 24 真实角色 / 疗愈对话 / 多轮记忆 / 导航角色墙 / 0 错误 */
+/* 角色陪伴回归：数据规模 / 详情页入口 / 真实角色 / 疗愈对话 / 多轮记忆 / 导航角色墙 / 0 错误 */
 const puppeteer = require('puppeteer-core')
 const path = require('path')
 const fs = require('fs')
 
 const CHROME = 'C://Program Files\\Google\\Chrome\\Application\\chrome.exe'
 const OUT = path.join(__dirname, '..', '.workbuddy', 'screenshots', 'chat')
+const CORPUS = path.join(__dirname, '..', 'data_lake', 'processed', 'movies.jsonl')
 fs.mkdirSync(OUT, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const results = []
 function check(name, ok, detail = '') {
   results.push({ name, ok: !!ok })
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' — ' + detail : ''}`)
+}
+
+/** 直接从处理层统计真实角色与台词，防止「页面看起来有」但数据被回退。 */
+function corpusStats() {
+  const out = { movies: 0, roles: 0, quoteRoles: 0, quoteLines: 0 }
+  for (const line of fs.readFileSync(CORPUS, 'utf8').split('\n')) {
+    if (!line.trim()) continue
+    const movie = JSON.parse(line)
+    let hasRole = false
+    for (const r of movie.cast_roles || []) {
+      if (!String(r.character || '').trim() || !String(r.name || '').trim()) continue
+      out.roles++
+      hasRole = true
+    }
+    if (hasRole) out.movies++
+    for (const q of movie.role_quotes || []) {
+      if (!String(q.character || '').trim()) continue
+      const lines = q.lines || []
+      if (!lines.length) continue
+      out.quoteRoles++
+      out.quoteLines += lines.length
+    }
+  }
+  return out
 }
 
 ;(async () => {
@@ -23,6 +48,13 @@ function check(name, ok, detail = '') {
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)) })
+
+  // ---------- 数据规模：扩大后的角色库与真实台词必须仍在 ----------
+  const corpus = corpusStats()
+  check('角色库保持扩充规模', corpus.movies >= 450 && corpus.roles >= 9000,
+    `${corpus.movies} 部 / ${corpus.roles} 位真实角色`)
+  check('按角色归属的真实台词仍在', corpus.quoteRoles >= 190 && corpus.quoteLines >= 500,
+    `${corpus.quoteRoles} 个角色 / ${corpus.quoteLines} 句台词`)
 
   // ---------- 电影详情页：主入口 ----------
   await page.goto('http://127.0.0.1:8080/movie/tt0373074', { waitUntil: 'networkidle2', timeout: 90000 })
@@ -40,7 +72,7 @@ function check(name, ok, detail = '') {
     names: [...document.querySelectorAll('.cc__role b')].map((x) => x.textContent).slice(0, 4),
     crumb: document.querySelector('.cc__crumb')?.textContent || '',
   }))
-  check('真实角色扩充到 20+', roleState.count >= 20, `${roleState.count} 位：${roleState.names.join(' / ')}`)
+  check('详情页真实角色齐全', roleState.count >= 20, `${roleState.count} 位：${roleState.names.join(' / ')}`)
   check('锁定当前影片', roleState.crumb.includes('功夫'), roleState.crumb.trim())
   check('无技术溯源文案', !(await page.$('.chat__quote')) &&
     !entry.includes('逐句可核对'), '页面只讲陪伴')
@@ -82,6 +114,11 @@ function check(name, ok, detail = '') {
   }))
   check('导航可开角色墙', gallery.films >= 3 && gallery.chips >= 10,
     `${gallery.films} 部片 / ${gallery.chips} 个角色入口`)
+  const galleryTotal = await page.evaluate(async () => {
+    const resp = await fetch('/api/v1/character/gallery')
+    return (await resp.json()).total_movies || 0
+  })
+  check('在线角色墙覆盖全库 450+ 部', galleryTotal >= 450, `${galleryTotal} 部可对话电影`)
   await page.screenshot({ path: path.join(OUT, 'companion-gallery.png') })
 
   await page.click('.cc__chips button')
