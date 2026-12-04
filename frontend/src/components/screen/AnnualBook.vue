@@ -69,6 +69,12 @@
         找角色聊聊
       </button>
 
+      <!-- 类型竞赛入口：开源 RacingBars 的年代排名动画（浮层，不占书页） -->
+      <button v-if="bookOpened" type="button" class="book__race-float" aria-label="类型竞赛" @click="raceOpen = true">
+        <span class="book__race-dot" aria-hidden="true" />
+        类型竞赛
+      </button>
+
       <!-- 悬浮翻页按钮 -->
       <button type="button" class="book__nav book__nav--prev" :disabled="!bookOpened || flips === 0" aria-label="上一页" @click="flipBack">‹</button>
       <button type="button" class="book__nav book__nav--next" :disabled="!bookOpened || flips === SPREAD_COUNT" aria-label="下一页" @click="flipNext">›</button>
@@ -89,6 +95,23 @@
       </nav>
     </main>
 
+    <!-- ===== 类型竞赛浮层（开源 RacingBars，按年代播放真实类型排名） ===== -->
+    <Transition name="race-fade">
+      <section v-if="raceOpen" class="race-overlay" role="dialog" aria-label="类型竞赛">
+        <header class="race-overlay__head">
+          <div>
+            <p class="race-overlay__kicker">MOVIE BOX · DATA REVIEW</p>
+            <h2>类型竞赛 <em>哪类片，在哪个年代最风光</em></h2>
+          </div>
+          <button type="button" class="race-overlay__close" aria-label="关闭" @click="raceOpen = false">×</button>
+        </header>
+        <div class="race-overlay__body">
+          <GenreRace />
+        </div>
+        <p class="race-overlay__foot">播放 / 暂停 / 单步控件来自开源 RacingBars · 数据为检索库真实聚合</p>
+      </section>
+    </Transition>
+
   </div>
 </template>
 
@@ -97,6 +120,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref,
 import { PageFlip } from 'page-flip'
 import { api } from '../../api'
 import FrontPage from '../mag/pages/FrontPage.vue'
+import GenreRace from '../mag/charts/GenreRace.vue'
 import FrontMatter from '../mag/pages/FrontMatter.vue'
 import ColophonPage from '../mag/pages/ColophonPage.vue'
 import MagChapterLeft from '../mag/MagChapterLeft.vue'
@@ -147,6 +171,8 @@ const PAGE_COUNT = SPREAD_COUNT * 2 + 2 // 首尾各一张衬页，共 20 个单
 /* ---------- 书开合 ---------- */
 const bookOpened = ref(false)
 const bookOpening = ref(false)
+/* 类型竞赛浮层（开源 RacingBars） */
+const raceOpen = ref(false)
 function openBook() {
   if (bookOpening.value) return
   bookOpening.value = true
@@ -261,6 +287,11 @@ watch(() => [bookOpened.value, characterChat.visible.value], () => nextTick(fitS
 function onKey(e) {
   // 全局角色抽屉打开时把键盘让给它（Esc 由抽屉自己处理），避免打字触发翻页
   if (characterChat.visible.value) return
+  // 类型竞赛浮层打开时：Esc 关闭，其余键让给图表/库，不翻书页
+  if (raceOpen.value) {
+    if (e.key === 'Escape') raceOpen.value = false
+    return
+  }
   if (!bookOpened.value) return
   if (e.key === 'ArrowRight') flipNext()
   else if (e.key === 'ArrowLeft') flipBack()
@@ -403,6 +434,70 @@ onBeforeUnmount(() => {
   background: currentColor;
   box-shadow: 0 0 0 3px rgba(255, 246, 233, 0.24);
 }
+/* 类型竞赛入口：与角色按钮同一套语言，靠左下、错开避免重叠 */
+.book__race-float {
+  position: absolute; z-index: 32; top: 8px; right: 152px;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 15px;
+  border: 2px solid #5C4326;
+  border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
+  background: linear-gradient(160deg, #B45309, #92400E);
+  color: #FFF6E9; font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+  box-shadow: 3px 3px 0 rgba(74, 40, 20, 0.28);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.book__race-float:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(74, 40, 20, 0.3); }
+.book__race-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgba(255, 246, 233, 0.24);
+}
+
+/* ============ 类型竞赛浮层 ============ */
+.race-overlay {
+  position: absolute; inset: 0; z-index: 80;
+  display: flex; flex-direction: column;
+  padding: 22px 28px 14px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(139, 115, 85, 0.14), transparent 60%),
+    linear-gradient(180deg, #F2E9D5, #E4D7BC);
+}
+.race-overlay__head {
+  flex: 0 0 auto;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #2A1F14;
+}
+.race-overlay__kicker {
+  margin: 0 0 5px;
+  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 3px; color: #A63030;
+}
+.race-overlay__head h2 {
+  margin: 0; font-family: Georgia, 'Songti SC', serif; font-size: 26px; color: #2A1F14;
+}
+.race-overlay__head h2 em {
+  display: inline; margin-left: 12px; font-style: italic; font-size: 14px; color: #9A8264;
+}
+.race-overlay__close {
+  border: none; background: transparent; cursor: pointer;
+  font-size: 30px; line-height: 1; color: #8B4513;
+}
+.race-overlay__close:hover { color: #A63030; }
+.race-overlay__body {
+  flex: 1 1 auto; min-height: 0;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #FFFDF6;
+  border: 1px solid rgba(107, 78, 46, 0.3);
+  box-shadow: 0 10px 30px rgba(58, 42, 26, 0.16);
+}
+.race-overlay__foot {
+  flex: 0 0 auto; margin: 8px 0 0; text-align: right;
+  font-size: 9.5px; letter-spacing: 0.5px; color: #9A8264;
+}
+.race-fade-enter-active, .race-fade-leave-active { transition: opacity 0.22s ease; }
+.race-fade-enter-from, .race-fade-leave-to { opacity: 0; }
 
 /* ============ 书台 ============ */
 .book__stage {

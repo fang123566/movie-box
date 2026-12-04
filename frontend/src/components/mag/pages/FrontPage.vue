@@ -27,9 +27,9 @@
           </div>
         </div>
 
-        <!-- 右栏：海报扇 + 本期数字 -->
+        <!-- 右栏：3D 海报画廊（开源 Swiper Coverflow，可拖拽/滚轮/点封面）+ 本期数字 -->
         <div class="front__col front__col--viz">
-          <PosterFan :items="fan" />
+          <PosterCoverflow :items="fan" />
           <div class="front__kpis">
             <div v-for="k in kpis" :key="k.label" class="front__kpi">
               <b>{{ k.value }}</b>
@@ -50,7 +50,7 @@
 <script setup>
 import { computed, inject } from 'vue'
 import MagPageShell from '../MagPageShell.vue'
-import PosterFan from '../charts/PosterFan.vue'
+import PosterCoverflow from '../charts/PosterCoverflow.vue'
 import PosterRail from '../charts/PosterRail.vue'
 
 defineEmits(['jump'])
@@ -87,8 +87,8 @@ const kpis = computed(() => {
 const fan = computed(() =>
   (data.boxOffice?.gallery || [])
     .filter((g) => g.poster_url)
-    .slice(0, 4)
-    .map((g) => ({ key: g.movie_id, poster: g.poster_url, caption: g.title || g.title_en || '' })),
+    .slice(0, 8)
+    .map((g) => ({ key: g.movie_id, movieId: g.movie_id, poster: g.poster_url, caption: g.title || g.title_en || '' })),
 )
 const coverTitle = computed(() => fan.value[0]?.caption || '—')
 const rail = computed(() =>

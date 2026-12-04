@@ -12,6 +12,8 @@ export default defineConfig({
       '@vueuse/motion',
       'echarts-wordcloud',
       'd3-scale-chromatic',
+      'racing-bars',
+      'swiper',
     ],
   },
   server: {
