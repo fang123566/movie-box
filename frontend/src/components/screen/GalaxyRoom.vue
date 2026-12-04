@@ -15,6 +15,7 @@
         <button type="button" role="tab" :aria-selected="mode === 'globe'" :class="{ 'is-on': mode === 'globe' }" @click="$emit('update:mode', 'globe')">全球版图</button>
       </div>
 
+      <template v-if="mode !== 'globe'">
       <header class="gm__masthead">
         <div class="gm__kicker">影评洞察 · 第一章</div>
         <h2 class="gm__title">一颗星，<br />一部电影</h2>
@@ -48,6 +49,34 @@
           <span v-for="w in words" :key="w.zh" class="gm__word" :class="w.k === 'pos' ? 'is-pos' : 'is-neg'">{{ w.zh }}</span>
         </div>
       </section>
+      </template>
+
+      <!-- ===== 全球版图专属左栏：拍摄地画像（真实接口现算） ===== -->
+      <template v-else>
+        <header class="gm__masthead gm__masthead--globe">
+          <div class="gm__kicker">CHAPTER III · GLOBAL CINEMA</div>
+          <h2 class="gm__title">电影<br />全球版图</h2>
+          <p class="gm__lead">一颗光点是一处拍摄地。柱子越高、光圈越大，那里拍过的片就越多。</p>
+        </header>
+        <div class="gm__globe-stats">
+          <div class="gm__gstat"><b>{{ globeTotal }}</b><span>收录影片</span></div>
+          <div class="gm__gstat"><b>{{ globeItems.length }}</b><span>拍摄地</span></div>
+          <div class="gm__gstat"><b>{{ globeAvg }}</b><span>平均评分</span></div>
+          <div class="gm__gstat"><b>{{ globeArcs }}</b><span>类型共通连线</span></div>
+        </div>
+        <section class="gm__region-list">
+          <div class="gm__sec-head">拍得最多的地方</div>
+          <div v-for="(r, i) in globeItems.slice(0, 4)" :key="r.country" class="gm__region-row">
+            <i>{{ i + 1 }}</i>
+            <span class="gm__region-flag" aria-hidden="true">{{ globeFlag(r.country) }}</span>
+            <span class="gm__region-body">
+              <b>{{ r.country }}</b>
+              <small>{{ r.movies }} 部 · {{ Number(r.avg_rating || 0).toFixed(1) }} 分</small>
+              <span class="gm__region-track"><em :style="{ width: (r.movies / (globeItems[0]?.movies || 1) * 100) + '%' }" /></span>
+            </span>
+          </div>
+        </section>
+      </template>
     </div>
 
     <!-- ===== 星系漫游：3D 星系在底层透出，这里只放读图指南 ===== -->
@@ -77,8 +106,13 @@
     <!-- ===== 全球版图：3D 地球 + 真实主出品国 ===== -->
     <div v-else-if="mode === 'globe'" class="gm__globe-guide">
       <div class="gm__gg-head">{{ globeLead }}</div>
-      <div class="gm__gg-scale"><span>光点越大 = 影片越多</span></div>
-      <div class="gm__gg-tip">弧线 = 两地都拍过的类型 · 拖动地球 · 滚轮缩放</div>
+      <div class="gm__globe-legend">
+        <span><i class="gl gl--high" />高产拍摄地</span>
+        <span><i class="gl gl--mid" />中产拍摄地</span>
+        <span><i class="gl gl--low" />新拍摄地</span>
+        <span><i class="gl gl--arc" />共通类型连线</span>
+      </div>
+      <div class="gm__gg-tip">拖动旋转 · 滚轮缩放 · 悬停看真实数字</div>
     </div>
 
     <section v-else-if="mode === 'network'" class="gm__network">
@@ -98,7 +132,7 @@
     </section>
 
     <!-- 此刻指向：无框横条，真实影片（星系模式=悬停的星；关系网模式=热门片入口） -->
-    <div class="gm__focus" v-if="focusMovie">
+    <div class="gm__focus" v-if="focusMovie && mode !== 'globe'">
       <span class="gm__focus-label">{{ hovered ? '此刻指向' : '从这部开始' }}</span>
       <router-link :to="{ name: 'movie', params: { id: focusMovie.movie_id } }" class="gm__focus-link">
         <b>{{ focusMovie.title_zh || focusMovie.title }}</b>
@@ -180,13 +214,48 @@ const words = computed(() => {
   return out.slice(0, 6)
 })
 
-/* ---------- 全球版图：一句真实结论（/insights/regions 现算） ---------- */
-const globeLead = computed(() => {
-  const items = props.regions?.items || []
-  if (!items.length) return '全球版图正在整理中'
-  const top = [...items].sort((a, b) => (b.movies || 0) - (a.movies || 0)).slice(0, 3)
+/* ---------- 全球版图：全部数字来自 /insights/regions 与真实影片库 ---------- */
+const GLOBE_FLAG = {
+  美国: '🇺🇸', 中国: '🇨🇳', 日本: '🇯🇵', 法国: '🇫🇷', 英国: '🇬🇧', 韩国: '🇰🇷', 德国: '🇩🇪',
+  加拿大: '🇨🇦', 意大利: '🇮🇹', 西班牙: '🇪🇸', 印度: '🇮🇳', 澳大利亚: '🇦🇺', 巴西: '🇧🇷',
+  墨西哥: '🇲🇽', 阿根廷: '🇦🇷', 俄罗斯: '🇷🇺', 中国香港: '🇭🇰', 中国台湾: '🇹🇼',
+}
+const globeFlag = (name) => GLOBE_FLAG[name] || '🎬'
+const globeItems = computed(() => [...(props.regions?.items || [])]
+  .filter((i) => (i.movies || 0) > 0)
+  .sort((a, b) => (b.movies || 0) - (a.movies || 0)))
+const globeTotal = computed(() => globeItems.value.reduce((s, i) => s + (i.movies || 0), 0))
+const globeAvg = computed(() => {
+  const items = globeItems.value
   const total = items.reduce((s, i) => s + (i.movies || 0), 0)
-  return `${items.length} 个国家/地区里，${top.map((i) => i.country).join('、')} 拍得最多，合计 ${top.reduce((s, i) => s + (i.movies || 0), 0)} 部（共 ${total} 部）。`
+  if (!total) return '—'
+  return (items.reduce((s, i) => s + Number(i.avg_rating || 0) * (i.movies || 0), 0) / total).toFixed(1)
+})
+/* 弧线数 = 两地共同热门类型 >=2 的真实配对数（与地球画布同一口径） */
+const globeArcs = computed(() => {
+  const items = globeItems.value.slice(0, 14)
+  const genres = new Map()
+  for (const it of items) genres.set(it.country, new Set())
+  for (const m of props.movies || []) {
+    const c = (m.countries || [])[0]
+    if (!genres.has(c)) continue
+    const g = (m.genres_zh || [])[0]
+    if (g) genres.get(c).add(g)
+  }
+  let n = 0
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    const a = genres.get(items[i].country) || new Set()
+    const b = genres.get(items[j].country) || new Set()
+    if ([...a].filter((g) => b.has(g)).length >= 2) n++
+  }
+  return n
+})
+const globeLead = computed(() => {
+  const items = globeItems.value
+  if (!items.length) return '全球版图正在整理中'
+  const top = items.slice(0, 3)
+  const total = globeTotal.value
+  return `${items.length} 个拍摄地里，${top.map((i) => i.country).join('、')} 拍得最多，合计 ${top.reduce((s, i) => s + (i.movies || 0), 0)} 部（共 ${total} 部）。`
 })
 
 /* ---------- 关系网：三句真实结论（现算，不硬编码） ---------- */
@@ -355,6 +424,29 @@ const graphLead = computed(() => {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
   pointer-events: none;
 }
+
+/* ---------- 全球版图左栏：拍摄地画像 ---------- */
+.gm__masthead--globe { border-left-color: #94E2D5; }
+.gm__globe-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding-left: 16px; }
+.gm__gstat { display: flex; flex-direction: column; gap: 2px; }
+.gm__gstat b { font-family: var(--u-font-tech); font-size: 20px; color: var(--gold); line-height: 1; }
+.gm__gstat span { font-size: 9.5px; color: var(--muted); }
+.gm__region-list { margin-top: auto; padding: 14px 16px 16px; background: linear-gradient(180deg, rgba(7,12,25,0), rgba(7,12,25,.7) 20%, rgba(7,12,25,.86)); border-top: 1px solid rgba(232,182,90,.28); }
+.gm__region-row { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
+.gm__region-row > i { width: 14px; font-family: Georgia, serif; font-style: normal; font-size: 13px; color: var(--gold); }
+.gm__region-flag { font-size: 18px; line-height: 1; }
+.gm__region-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gm__region-body b { font-size: 11px; color: var(--cream); }
+.gm__region-body small { font-size: 9px; color: var(--muted); }
+.gm__region-track { display: block; height: 3px; margin-top: 3px; background: rgba(255,255,255,.1); border-radius: 2px; overflow: hidden; }
+.gm__region-track em { display: block; height: 100%; background: linear-gradient(90deg, #94E2D5, #E8B65A); border-radius: 2px; }
+.gm__globe-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin-top: 10px; font-size: 9.5px; color: var(--muted); text-align: left; }
+.gm__globe-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.gl { display: inline-block; flex: none; border-radius: 50%; }
+.gl--high { width: 8px; height: 8px; background: #F9E2AF; box-shadow: 0 0 8px #F9E2AF; }
+.gl--mid { width: 8px; height: 8px; background: #94E2D5; box-shadow: 0 0 8px #94E2D5; }
+.gl--low { width: 8px; height: 8px; background: #89DCEB; box-shadow: 0 0 8px #89DCEB; }
+.gl--arc { width: 16px; height: 2px; border-radius: 1px; background: linear-gradient(90deg, #94E2D5, #CBA6F7); }
 
 /* ---------- 右侧大幅关系网 ---------- */
 .gm__network {

@@ -31,6 +31,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
     canvas: !!document.querySelector('.cg__canvas'),
     layerGlobe: !!document.querySelector('.three-canvas-layer.is-globe'),
     guide: document.querySelector('.gm__globe-guide')?.textContent?.trim() || '',
+    controls: [...document.querySelectorAll('.cg__ctl')].map((b) => b.textContent.trim()),
+    regionRows: document.querySelectorAll('.gm__region-row').length,
+    legend: document.querySelectorAll('.gm__globe-legend span').length,
     jargon: /口径|样本|提升度|lift/.test(document.body.innerText),
   }))
 
@@ -41,6 +44,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   await sleep(1400)
   r.spinB = await fp()
   r.autoRotate = r.spinA !== r.spinB
+
+  // 控制按钮：自转与弧线开关可切换，重置不报错
+  await page.evaluate(() => document.querySelectorAll('.cg__ctl')[0].click())
+  await sleep(250)
+  r.rotateToggled = await page.evaluate(() => document.querySelector('.cg__ctl')?.textContent?.trim())
+  await page.evaluate(() => document.querySelectorAll('.cg__ctl')[0].click())
+  await page.evaluate(() => document.querySelectorAll('.cg__ctl')[1].click())
+  await sleep(250)
+  r.arcToggled = await page.evaluate(() => document.querySelectorAll('.cg__ctl')[1]?.textContent?.trim())
+  await page.evaluate(() => document.querySelectorAll('.cg__ctl')[1].click())
+  await page.evaluate(() => document.querySelectorAll('.cg__ctl')[2].click())
+  await sleep(250)
 
   await page.screenshot({ path: '.workbuddy/screenshots/country-globe.png' })
 
@@ -53,7 +68,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
       const t = await page.evaluate(() => {
         const el = document.querySelector('.cg__tip')
         return el && el.offsetParent !== null
-          ? { name: el.querySelector('b')?.textContent, stat: el.querySelector('span')?.textContent, genres: el.querySelector('small')?.textContent }
+          ? {
+              name: el.querySelector('.cg__tip-title b')?.textContent,
+              stat: el.querySelector('.cg__tip-row b')?.textContent,
+              genres: [...el.querySelectorAll('.cg__tip-genres span')].map((s) => s.textContent).join(' / '),
+            }
           : null
       })
       if (t) { r.tip = t; break outer }
