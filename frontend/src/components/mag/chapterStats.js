@@ -5,7 +5,19 @@
    ============================================================ */
 const yi = (usd) => (usd ? `$${(usd / 1e8).toFixed(1)}亿` : '—')
 
-export function chapterStats(key, data) {
+export function chapterStats(chapterOrKey, data) {
+  const key = typeof chapterOrKey === 'string' ? chapterOrKey : chapterOrKey?.key
+  if (String(key || '').startsWith('era')) {
+    const era = data.eras?.[key]
+    const top = era?.genres?.[0]
+    const rated = (era?.movies || []).filter((m) => Number(m.rating) > 0)
+    const avg = rated.length ? rated.reduce((s, m) => s + Number(m.rating), 0) / rated.length : null
+    return [
+      { v: String(era?.total ?? '—'), k: '收录影片' },
+      { v: avg ? avg.toFixed(2) : '—', k: '真实均分' },
+      { v: top ? top.genre : '—', k: `最多类型 ${top ? top.count : ''}` },
+    ]
+  }
   switch (key) {
     case 'box': {
       const years = data.boxOffice?.years || []
@@ -112,7 +124,8 @@ export function groupDirectors(movies) {
    篇章海报条：每个篇章左页底部的真实海报胶片（4~5 张）
    全部来自接口数据（gallery / movies / polarizing），不硬编码。
    ============================================================ */
-export function chapterPosters(key, data) {
+export function chapterPosters(chapterOrKey, data) {
+  const key = typeof chapterOrKey === 'string' ? chapterOrKey : chapterOrKey?.key
   const movies = data.movies || []
   const byId = new Map(movies.map((m) => [String(m.movie_id), m]))
   const fromMovies = (list) =>
@@ -120,6 +133,15 @@ export function chapterPosters(key, data) {
       .filter((m) => m.poster_url)
       .slice(0, 5)
       .map((m) => ({ key: m.movie_id, poster: m.poster_url, caption: m.title || m.title_en || '' }))
+
+  if (String(key || '').startsWith('era')) {
+    const era = data.eras?.[key]
+    return fromMovies(
+      [...(era?.movies || [])]
+        .filter((m) => Number(m.rating) > 0)
+        .sort((a, b) => b.rating - a.rating || (b.votes || 0) - (a.votes || 0)),
+    )
+  }
 
   switch (key) {
     case 'box':

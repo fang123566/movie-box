@@ -8,15 +8,14 @@
     rotateY sheet；业务内容与交互仍全部保留在本页内。
 
     结构：20 个单页交给 PageFlip 排成跨页 ——
-      页 0 卷首 / 页 1 扉页目录 / 页 2..17 八章左右页 /
+      页 0 卷首 / 页 1 扉页目录 / 页 2..17 八个年代左右页 /
       页 18 版权页 / 页 19 空白衬页。
-      第 k 次翻页后的跨页 = (页 2k, 页 2k+1)，恰好是第 k 章。
+      第 k 次翻页后的跨页 = (页 2k, 页 2k+1)，按年代从早到晚递增。
 
     翻页交互：库自带书角拖拽/滑动；悬浮箭头、键盘 ←/→、目录跳转
-    仍调用同一套 PageFlip 状态，深链 ?article=xxx 直达对应跨页。
-    篇章页间联动（选年/选类型/选导演/选地区/选片）走 provide 的 ui。
-    所有数字来自后端现算接口（sentiment/trends/matrix/box-office/
-    douban/polarizing/regions/correlations/flows），不硬编码。
+    仍调用同一套 PageFlip 状态，深链 ?article=eraN 直达对应年代。
+    年代页内联动（选类型 / 选片）走 provide 的 ui。
+    每页数字来自该年代的真实影片搜索结果，不硬编码。
     ============================================================
   -->
   <div ref="root" class="book">
@@ -28,7 +27,7 @@
             <div class="book-cover__face book-cover__face--front">
               <span class="book-cover__kicker">MOVIE BOX · DATA REVIEW</span>
               <h1 class="book-cover__title">电影盒子<br /><em>数据年鉴</em></h1>
-              <p class="book-cover__sub">影评 · 票房 · 口碑 · 流向</p>
+              <p class="book-cover__sub">1930 — 2026 · 按年代翻阅</p>
               <span class="book-cover__hint">点击翻开</span>
             </div>
             <div class="book-cover__face book-cover__face--spine" />
@@ -104,25 +103,28 @@ import MagChapterLeft from '../mag/MagChapterLeft.vue'
 import MagChapterRight from '../mag/MagChapterRight.vue'
 import { characterChat } from '../../composables/useCharacterChat'
 
-/* ---------- 篇章目录（第 k 章 = 页 2k 左 / 页 2k+1 右） ---------- */
-const CHAPTERS = [
-  { key: 'box',      no: '01', zh: '票房趋势', en: 'Box Office',    icon: '🎬',
-    lead: '把全球票房按年摊开：峰值出现在哪一年，头部影片拿走了多大一块，点一点年份就能看到该年的头部选手。' },
-  { key: 'rank',     no: '02', zh: '类型口碑', en: 'Genre Ratings', icon: '★',
-    lead: '哪些类型平均分最高？把每个类型在各年代的口碑排成名次，就能看到谁在登顶、谁在滑落。' },
-  { key: 'flow',     no: '03', zh: '年代流向', en: 'Era Flow',      icon: '🌊',
-    lead: '影片产量与口碑随年代的涨落，以及「类型 × 年代」的热力分布——哪些格子被填得最深。' },
-  { key: 'diverge',  no: '04', zh: '平台分歧', en: 'Score Gap',     icon: '⚖',
-    lead: '同一部片，TMDB 与豆瓣各打多少分？偏离对角线越远，东西方口味的分野越大。' },
-  { key: 'director', no: '05', zh: '导演口碑', en: 'Directors',     icon: '🎥',
-    lead: '按作品均分排出的导演榜，点一位导演，右页展开他的作品谱系与星级。' },
-  { key: 'regions',  no: '06', zh: '地区市场', en: 'Regions',       icon: '🌍',
-    lead: '主出品国的产量与口碑对照：谁是产量王，谁用更少的片子换来了更高的均分。' },
-  { key: 'roi',      no: '07', zh: '投资回报', en: 'ROI',           icon: '📈',
-    lead: '预算和票房到底相不相干？逐片散点加回归线说话，再看各类型 ROI 的四分位分布。' },
-  { key: 'voices',   no: '08', zh: '读者之声', en: 'Reader Voices', icon: '✍',
-    lead: '五万条真实影评的情感分布，以及观众分歧最大的那些片子——好评与差评原声并存。' },
+/* ---------- 年代目录（第 k 跨页 = 页 2k 左 / 页 2k+1 右，逐年递增） ----------
+   分段按真实影片密度切，不按十年硬切：早期影片少合并成一段，
+   近年影片多拆细，保证每一跨页都有可读内容、不会空页。 */
+const ERAS = [
+  { key: 'era1', no: '01', zh: '1930—1989', en: 'The Early Years', icon: '◆', from: 1930, to: 1989,
+    lead: '最早的一批收藏，像书架尽头的旧胶片。数量不多，却已经能看出类型与口碑的最初形状。' },
+  { key: 'era2', no: '02', zh: '1990—1999', en: 'The Nineties', icon: '◆', from: 1990, to: 1999,
+    lead: '九十年代：类型开始变得丰富，喜剧、奇幻与动画一起挤进这片小小的银幕。' },
+  { key: 'era3', no: '03', zh: '2000—2004', en: 'New Century', icon: '◆', from: 2000, to: 2004,
+    lead: '新千年的头几年，奇幻与冒险领跑，大片时代的轮廓慢慢清楚起来。' },
+  { key: 'era4', no: '04', zh: '2005—2009', en: 'The Mid 2000s', icon: '◆', from: 2005, to: 2009,
+    lead: '收藏量明显变多：剧情、喜剧、动作三分天下，类型之间的界限开始松动。' },
+  { key: 'era5', no: '05', zh: '2010—2014', en: 'The Early 2010s', icon: '◆', from: 2010, to: 2014,
+    lead: '第二个十年开场，IP、系列片与高概念类型同时抬头，榜单变得更拥挤。' },
+  { key: 'era6', no: '06', zh: '2015—2019', en: 'The Late 2010s', icon: '◆', from: 2015, to: 2019,
+    lead: '口碑与热度的分岔更明显：有人冲上高分，也有人留在争议里。' },
+  { key: 'era7', no: '07', zh: '2020—2022', en: 'The Pandemic Years', icon: '◆', from: 2020, to: 2022,
+    lead: '特殊三年，产量没有停，类型分布却悄悄换了一副面孔。' },
+  { key: 'era8', no: '08', zh: '2023—2026', en: 'Right Now', icon: '◆', from: 2023, to: 2026,
+    lead: '最新的一段收藏还在增长：这是电影盒子此刻正在记录的银幕。' },
 ]
+const CHAPTERS = ERAS
 
 /* 页码 → 页面规格：1 扉页 / 18 版权页 / 偶数 2k = 第 k 章左页 / 奇数 2k+1 = 第 k 章右页 */
 function pageSpec(pageNo) {
@@ -268,10 +270,11 @@ function onKey(e) {
 const data = reactive({
   movies: [], sentiment: null, trends: null, matrix: null, boxOffice: null,
   douban: null, polarizing: null, regions: null, correlations: null, flows: null,
+  eras: {}, // 八个年代段各自的真实影片与类型分布
 })
 /* 篇章页间联动状态（选中项跨页共享） */
 const ui = reactive({
-  boxYear: null, boxPick: null, genre: null, decade: null,
+  boxYear: null, boxPick: null, genre: null, decade: null, eraGenre: null,
   gapPick: null, director: null, region: null, voicePick: null,
 })
 provide('mag-ui', ui)
@@ -295,8 +298,9 @@ onMounted(async () => {
 
   const q = new URLSearchParams(location.search).get('article')
   const idx = CHAPTERS.findIndex((c) => c.key === q)
-  const startPage = idx >= 0 ? (idx + 1) * 2 : 0 // 深链直达：左页下标落在对应跨页
-  if (idx >= 0) bookOpened.value = true
+  // 默认直接翻开第一个年代跨页；目录仍保留在进度条第 0 位可随时回看
+  const startPage = idx >= 0 ? (idx + 1) * 2 : 2
+  if (q) bookOpened.value = true
   await nextTick()
   initPageFlip(startPage)
 
@@ -311,6 +315,35 @@ onMounted(async () => {
     all.push(m)
   }
   data.movies = all
+
+  // 八个年代段：每段真实影片 + 类型分布（搜索接口 year_from/year_to 现算）
+  const eraBatches = await Promise.all(ERAS.map(async (era) => {
+    const first = await api.searchMovies({
+      size: 50, sort: 'rating', with_facets: false, page: 1,
+      year_from: era.from, year_to: era.to,
+    }).catch(() => null)
+    if (!first) return [era.key, { total: 0, movies: [], genres: [] }]
+    const total = first.meta?.total || 0
+    const rest = total > 50
+      ? await Promise.all(Array.from({ length: Math.min(4, Math.ceil(total / 50) - 1) }, (_, i) =>
+          api.searchMovies({ size: 50, sort: 'rating', with_facets: false, page: i + 2, year_from: era.from, year_to: era.to }).catch(() => null)))
+      : []
+    const movies = []
+    const ids = new Set()
+    for (const r of [first, ...rest]) for (const m of r?.hits || []) {
+      if (ids.has(m.movie_id)) continue
+      ids.add(m.movie_id)
+      movies.push(m)
+    }
+    const counts = new Map()
+    for (const m of movies) for (const g of m.genres_zh || []) counts.set(g, (counts.get(g) || 0) + 1)
+    const genres = [...counts.entries()]
+      .map(([genre, count]) => ({ genre, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10)
+    return [era.key, { total, movies, genres }]
+  }))
+  for (const [key, value] of eraBatches) data.eras[key] = value
 
   api.sentimentStats().then((d) => { data.sentiment = d }).catch(() => {})
   api.trends().then((d) => { data.trends = d }).catch(() => {})

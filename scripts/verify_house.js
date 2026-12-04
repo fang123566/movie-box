@@ -298,11 +298,13 @@ async function openBox(p) {
   const book1 = await page.evaluate(() => ({
     active: [...document.querySelectorAll('.book__dot')].findIndex((x) => x.classList.contains('is-on')),
     talk: !!document.querySelector('.book__talk-float'),
-    chart: !!document.querySelector('.byc__chart canvas'),
-    chartW: document.querySelector('.byc__chart canvas')?.width || 0,
-    kpi: (document.querySelectorAll('.stf__item')[2]?.innerText || '').includes('票房合计'),
+    chart: !!document.querySelector('.esc__chart canvas'),
+    chartW: document.querySelector('.esc__chart canvas')?.width || 0,
+    genreChart: !!document.querySelector('.egl__chart canvas'),
+    kpi: (document.querySelectorAll('.stf__item')[2]?.innerText || '').includes('收录影片'),
+    era: (document.querySelectorAll('.stf__item')[2]?.innerText || '').includes('1930—1989'),
   }))
-  check('书页可翻到票房章节', book1.active === 1 && book1.kpi, `active=${book1.active}`)
+  check('书页可翻到第一个年代', book1.active === 1 && book1.kpi && book1.era, `active=${book1.active}`)
   check('书页图表真渲染（非空白）', book1.chart && book1.chartW > 0, `canvasW=${book1.chartW}`)
   check('书页保留角色对话入口', book1.talk)
   await page.screenshot({ path: `${OUT}/screen-room-annual.png` })

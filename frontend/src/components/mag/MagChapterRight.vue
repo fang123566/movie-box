@@ -2,7 +2,7 @@
   <!-- 篇章右页：主数据大屏（echarts 真数据 + 悬停/点击交互） -->
   <MagPageShell side="right" :page-no="pageNo" :running="`${chapter.zh} · ${chapter.en}`">
     <div class="viz">
-      <component :is="chartComp" v-if="chartComp" />
+      <component :is="chartComp" v-if="chartComp" :chapter="chapter" />
     </div>
   </MagPageShell>
 </template>
@@ -18,6 +18,7 @@ import DirectorFilms from './charts/DirectorFilms.vue'
 import RegionScatter from './charts/RegionScatter.vue'
 import BudgetRevenueScatter from './charts/BudgetRevenueScatter.vue'
 import VoicesRight from './charts/VoicesRight.vue'
+import EraStoryChart from './charts/EraStoryChart.vue'
 
 const props = defineProps({
   chapter: { type: Object, required: true },
@@ -35,7 +36,8 @@ const CHART_MAP = {
   roi: BudgetRevenueScatter,
   voices: VoicesRight,
 }
-const chartComp = computed(() => CHART_MAP[props.chapter.key] || null)
+const chartComp = computed(() =>
+  props.chapter.key.startsWith('era') ? EraStoryChart : CHART_MAP[props.chapter.key] || null)
 </script>
 
 <style scoped>

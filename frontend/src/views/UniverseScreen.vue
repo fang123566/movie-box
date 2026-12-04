@@ -263,7 +263,7 @@ const VIEWS = [
     left: [], right: [] },
   { key: 'diverge', zh: '口碑分歧', icon: '⚖️', desc: '豆瓣评分和这里的口碑，不一定一致', glow: '#7D3C1E', tint: '#A67C2E',
     left: [], right: [] },
-  { key: 'annual', zh: '数据年鉴', icon: '📖', desc: '推开这扇门，是一本可以翻的数据年鉴', glow: '#5C4326', tint: '#8B5E1C',
+  { key: 'annual', zh: '数据年鉴', icon: '📖', desc: '从 1930 年翻到 2026 年，每个年代一页', glow: '#5C4326', tint: '#8B5E1C',
     left: [], right: [] },
 ]
 

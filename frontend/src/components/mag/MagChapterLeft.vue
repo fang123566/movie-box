@@ -21,7 +21,7 @@
       </div>
 
       <div class="ch__list">
-        <component :is="listComp" v-if="listComp" />
+        <component :is="listComp" v-if="listComp" :chapter="chapter" />
       </div>
 
       <PosterRail class="ch__rail" :items="posters" tight />
@@ -42,6 +42,7 @@ import DirectorRank from './charts/DirectorRank.vue'
 import RegionBars from './charts/RegionBars.vue'
 import RoiSummary from './charts/RoiSummary.vue'
 import VoicesLeft from './charts/VoicesLeft.vue'
+import EraGenreList from './charts/EraGenreList.vue'
 
 const props = defineProps({
   chapter: { type: Object, required: true },
@@ -59,9 +60,10 @@ const LIST_MAP = {
   roi: RoiSummary,
   voices: VoicesLeft,
 }
-const listComp = computed(() => LIST_MAP[props.chapter.key] || null)
-const stats = computed(() => chapterStats(props.chapter.key, props.data))
-const posters = computed(() => chapterPosters(props.chapter.key, props.data))
+const listComp = computed(() =>
+  props.chapter.key.startsWith('era') ? EraGenreList : LIST_MAP[props.chapter.key] || null)
+const stats = computed(() => chapterStats(props.chapter, props.data))
+const posters = computed(() => chapterPosters(props.chapter, props.data))
 </script>
 
 <style scoped>

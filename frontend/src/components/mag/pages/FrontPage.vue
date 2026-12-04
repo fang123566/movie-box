@@ -63,14 +63,14 @@ defineProps({
 const data = inject('mag-data')
 
 const CH = [
-  { key: 'box', no: '01', zh: '票房趋势', en: 'Box Office', icon: '🎬', page: 2, flips: 1 },
-  { key: 'rank', no: '02', zh: '类型口碑', en: 'Genre Ratings', icon: '★', page: 4, flips: 2 },
-  { key: 'flow', no: '03', zh: '年代流向', en: 'Era Flow', icon: '🌊', page: 6, flips: 3 },
-  { key: 'diverge', no: '04', zh: '平台分歧', en: 'Score Gap', icon: '⚖', page: 8, flips: 4 },
-  { key: 'director', no: '05', zh: '导演口碑', en: 'Directors', icon: '🎥', page: 10, flips: 5 },
-  { key: 'regions', no: '06', zh: '地区市场', en: 'Regions', icon: '🌍', page: 12, flips: 6 },
-  { key: 'roi', no: '07', zh: '投资回报', en: 'ROI', icon: '📈', page: 14, flips: 7 },
-  { key: 'voices', no: '08', zh: '读者之声', en: 'Reader Voices', icon: '✍', page: 16, flips: 8 },
+  { key: 'era1', no: '01', zh: '1930—1989', en: 'Early Years', icon: '◆', page: 2, flips: 1 },
+  { key: 'era2', no: '02', zh: '1990—1999', en: 'The Nineties', icon: '◆', page: 4, flips: 2 },
+  { key: 'era3', no: '03', zh: '2000—2004', en: 'New Century', icon: '◆', page: 6, flips: 3 },
+  { key: 'era4', no: '04', zh: '2005—2009', en: 'Mid 2000s', icon: '◆', page: 8, flips: 4 },
+  { key: 'era5', no: '05', zh: '2010—2014', en: 'Early 2010s', icon: '◆', page: 10, flips: 5 },
+  { key: 'era6', no: '06', zh: '2015—2019', en: 'Late 2010s', icon: '◆', page: 12, flips: 6 },
+  { key: 'era7', no: '07', zh: '2020—2022', en: 'Pandemic Years', icon: '◆', page: 14, flips: 7 },
+  { key: 'era8', no: '08', zh: '2023—2026', en: 'Right Now', icon: '◆', page: 16, flips: 8 },
 ]
 const toc = CH
 
