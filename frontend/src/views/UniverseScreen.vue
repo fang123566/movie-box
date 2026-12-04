@@ -21,11 +21,18 @@
     <div v-if="isScroll" class="room-progress" aria-hidden="true"><i /></div>
 
     <!-- ========== 底层：3D 粒子星系（图表模式下压暗不卸载） ========== -->
-    <div class="three-canvas-layer" :class="{ 'is-dim': mode !== 'room' || view !== 'galaxy' }">
-      <!-- 深空背板：浅色页面上给粒子一块可见的"夜空"（椭圆盘=星系本体形状，
-           边缘羽化融入暖白页面；没有它 NormalBlending 的粒子会被白底洗没） -->
-      <div class="galaxy-bg" aria-hidden="true" />
-      <GalaxyStage :movies="movies" :paused="hudHover || mode !== 'room' || view !== 'galaxy'" />
+    <div
+      class="three-canvas-layer"
+      :class="{
+        'is-dim': mode !== 'room' || view !== 'galaxy',
+        'is-galaxy': mode === 'room' && view === 'galaxy',
+      }"
+    >
+      <GalaxyGraph
+        :movies="movies"
+        :paused="mode !== 'room' || view !== 'galaxy' || (galaxyMode === 'network')"
+        @hover="onGalaxyHover"
+      />
     </div>
 
     <!-- ========== 大厅层：A24 编辑式首页，四间展厅作章节索引（推门进入对应展厅） ========== -->
@@ -92,14 +99,15 @@
         <!-- 星图厅：3D 星系在底层透出，这里只放一张悬浮读图卡 + 右上情感分布卡 -->
         <GalaxyRoom
           v-if="view === 'galaxy'"
+          v-model:mode="galaxyMode"
           v-sketch="{ sel:'.float-card', stagger:0.08, maxDelay:0.9 }"
           :avg-rating="avgRating"
-          :arm-count="armCount"
           :sentiment="sentiment"
           :lexicon="lexicon"
           :stats="galaxyStats"
           :movies="movies"
           :knowledge="knowledge"
+          :hovered="hoveredMovie"
         />
 
         <!-- 第五间：数据年鉴（精装书）—— 只在这间房里翻页 -->
@@ -178,14 +186,11 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import gsap from 'gsap'
 import { api } from '../api'
-import GalaxyStage from '../components/screen/GalaxyStage.vue'
+import GalaxyGraph from '../components/screen/GalaxyGraph.vue'
 import GalaxyRoom from '../components/screen/GalaxyRoom.vue'
 import RankRoom from '../components/screen/RankRoom.vue'
 import FlowRoom from '../components/screen/FlowRoom.vue'
 import DivergeRoom from '../components/screen/DivergeRoom.vue'
-import EchoChamber from '../components/screen/EchoChamber.vue'
-import GenreRankCard from '../components/screen/GenreRankCard.vue'
-import CoveragePanel from '../components/screen/CoveragePanel.vue'
 import RollingNumber from '../components/screen/RollingNumber.vue'
 import InsightHouse from '../components/screen/InsightHouse.vue'
 import InsightMap from '../components/screen/InsightMap.vue'
@@ -214,7 +219,9 @@ const flows = ref(null)        // 类型→年代→口碑档三层流向 + 热�
 const reviewTotal = computed(() => sentiment.value?.total || 0)
 const movieTotal = computed(() => trends.value?.total_movies || 0)
 
-/* ---------- 星图图例统计（与 GalaxyStage 内部同口径） ---------- */
+/* ---------- 星图速览（星点=影片，枢纽=类型） ---------- */
+const hoveredMovie = ref(null)
+const onGalaxyHover = (m) => { hoveredMovie.value = m }
 const avgRating = computed(() => {
   const ms = movies.value
   return ms.length ? ms.reduce((s, m) => s + (Number(m.rating) || 0), 0) / ms.length : 0
@@ -225,9 +232,9 @@ const armCount = computed(() => {
     const g = (m.genres_zh || [])[0] || '其他'
     c.set(g, (c.get(g) || 0) + 1)
   }
-  return Math.min(6, c.size)
+  return Math.min(8, c.size)
 })
-/* 星图速览卡：与 GalaxyStage 同口径，但额外给出「最多类型」便于填掉左侧空白 */
+/* 星图速览卡：最多的类型与均分，给观众一个进入星图的抓手 */
 const galaxyStats = computed(() => {
   const ms = movies.value
   const c = new Map()
@@ -268,6 +275,10 @@ const VIEWS = [
 ]
 
 const view = ref('galaxy')
+/* 星图厅的两种看法：galaxy=3D 星系漫游（默认，星星可悬停）/ network=类型关系网。
+   底层 3D 星系始终渲染，只切换上层遮罩与面板；切走展厅时保持选择。 */
+const galaxyMode = ref('galaxy')
+watch(view, (v) => { if (v !== 'galaxy') hoveredMovie.value = null })
 
 /* house = 大厅（四扇门）；room = 展厅（图表 + 两翼面板）。
    每个展厅相互独立：进展厅后只能「回大厅」再进其他门，展厅内不提供跳到其他展厅的入口。 */

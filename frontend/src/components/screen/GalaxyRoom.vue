@@ -1,227 +1,341 @@
 <template>
   <!--
-    ============================================================
-    口碑星图展厅 · 沉浸式 3D 星系 + 悬浮读图卡
-    ------------------------------------------------------------
-    与"左中右三块"彻底不同：中央是整屏 3D 粒子星系（GalaxyStage 在底层透出），
-    这里只放一张手绘读图卡，像展览里的展签。不包玻璃面板，让星空自己当主视觉。
-    ============================================================
+    全库星图 · 两种看法（都是真实爬虫数据，不写口径）：
+      星系漫游 = 3D 星系（每颗星一部真片，开源 3d-force-graph）铺满，HUD 悬浮；
+      类型关系 = Sigma.js 关系网（开源）看类型与影人怎么连。
+    背景：NASA 公共领域星系影像。3D 星系始终在底层渲染，只切换遮罩。
   -->
   <div class="galaxy-float">
-    <!-- 左侧速览卡：用真实数据填掉大片的左半空白（星空不再孤零零） -->
-    <div v-if="stats" class="galaxy-stats float-card">
-      <div class="galaxy-stats__h">星系速览</div>
-      <div class="galaxy-stats__grid">
-        <div class="gs-item"><b>{{ stats.count }}</b><span>收录影片</span></div>
-        <div class="gs-item"><b>{{ stats.avg.toFixed(1) }}</b><span>全场均分</span></div>
-        <div class="gs-item"><b>{{ stats.arms }}</b><span>类型旋臂</span></div>
-        <div class="gs-item"><b>{{ stats.topCount }}</b><span>{{ stats.topGenre }} 部</span></div>
+    <!-- ===== 左侧：报名 + 数字 + 结论 + 看法开关 ===== -->
+    <div class="gm__left">
+      <!-- 两种看法切换：常驻，随时把星系叫回来 -->
+      <div class="gm__modes" role="tablist" aria-label="星图看法">
+        <button type="button" role="tab" :aria-selected="mode === 'galaxy'" :class="{ 'is-on': mode === 'galaxy' }" @click="$emit('update:mode', 'galaxy')">星系漫游</button>
+        <button type="button" role="tab" :aria-selected="mode === 'network'" :class="{ 'is-on': mode === 'network' }" @click="$emit('update:mode', 'network')">类型关系</button>
       </div>
+
+      <header class="gm__masthead">
+        <div class="gm__kicker">影评洞察 · 第一章</div>
+        <h2 class="gm__title">一颗星，<br />一部电影</h2>
+        <p class="gm__lead">在片海里转一转。星星越暖，大家越喜欢；越大，讨论越热闹。</p>
+        <div class="gm__legend">
+          <span><i class="lg-dot lg-dot--warm" />暖色 = 高分</span>
+          <span><i class="lg-dot lg-dot--big" />大颗 = 热议</span>
+          <span><i class="lg-dot lg-dot--hub" />金色星团 = 类型</span>
+        </div>
+      </header>
+
+      <div class="gm__figures" v-if="stats">
+        <div class="gm__figure"><b>{{ stats.count }}</b><span>部真实影片</span></div>
+        <div class="gm__figure"><b>{{ stats.avg.toFixed(1) }}</b><span>平均评分</span></div>
+        <div class="gm__figure"><b>{{ stats.topGenre }}</b><span>最多的类型</span></div>
+      </div>
+
+      <!-- 影评情绪：无框排版，一句结论 + 真实分布 -->
+      <section class="gm__echo" v-if="sentiment">
+        <div class="gm__sec-head">五万条短评的温度</div>
+        <p class="gm__echo-lead">{{ echoLead }}</p>
+        <div class="gm__echo-bars">
+          <div v-for="s in echoSegs" :key="s.key" class="gm__echo-row">
+            <span class="gm__echo-name">{{ s.name }}</span>
+            <span class="gm__echo-track"><i :class="`is-${s.key}`" :style="{ width: s.pct + '%' }" /></span>
+            <span class="gm__echo-pct">{{ s.pct.toFixed(0) }}%</span>
+          </div>
+        </div>
+        <div class="gm__words" v-if="words.length">
+          <span class="gm__words-title">最常说的词</span>
+          <span v-for="w in words" :key="w.zh" class="gm__word" :class="w.k === 'pos' ? 'is-pos' : 'is-neg'">{{ w.zh }}</span>
+        </div>
+      </section>
     </div>
 
-    <!-- 右上报亭式卡片：情感分布 + 归纳词典（不挡中央星图） -->
-    <div class="galaxy-echo float-card">
-      <EchoChamber :sentiment="sentiment" :lexicon="lexicon" />
+    <!-- ===== 星系漫游：3D 星系在底层透出，这里只放读图指南 ===== -->
+    <div v-if="mode === 'galaxy'" class="gm__galaxy-guide">
+      <div class="gm__gg-head">把鼠标移到星星上，看看是哪部电影</div>
+      <div class="gm__gg-scale"><span>冷色 · 分低</span><i /><span>暖金 · 高分</span></div>
+      <div class="gm__gg-tip">拖动旋转 · 滚轮拉近 · 点星星看详情</div>
     </div>
 
-    <!-- 左下旋臂图鉴：把星图里每条旋臂翻译成类型名 + 数量 + 均分 -->
-    <ArmLegend v-if="movies.length" :movies="movies" class="galaxy-arms" />
+    <!-- ===== 类型关系：大幅 Sigma 关系网（深蓝衬底遮住底层星点，避免两套星点叠一起） ===== -->
+    <section v-else class="gm__network">
+      <div class="gm__net-head">
+        <div class="gm__kicker">关系网 · 点击任一节点看它的故事</div>
+        <h3>谁和谁，常被一起提起</h3>
+        <p class="gm__net-lead">{{ graphLead }}</p>
+      </div>
+      <div class="gm__net-canvas">
+        <SigmaGraph :knowledge="knowledge" />
+      </div>
+      <div class="gm__net-foot">
+        <span v-for="ins in graphInsights" :key="ins.label" class="gm__fact">
+          <em>{{ ins.label }}</em><b>{{ ins.value }}</b><small>{{ ins.desc }}</small>
+        </span>
+      </div>
+    </section>
 
-    <div class="galaxy-card float-card">
-      <div class="galaxy-card__head">
-        📖 怎么读这张星图
-        <i>每颗星 = 一部真实影片</i>
-      </div>
-      <div class="galaxy-card__row">
-        <span class="gl-item"><i class="gl-item__bar" />颜色 = 影片口碑</span>
-        <span class="gl-item">星星越大 = 讨论越热</span>
-        <span class="gl-item">越靠核心 = 越热门</span>
-        <span class="gl-item">每条旋臂 = 一个电影类型</span>
-      </div>
-      <div class="galaxy-card__stats">
-        均分 {{ avgRating.toFixed(1) }} · {{ armCount }} 条类型旋臂 · 悬停任意星星查看影片详情
-      </div>
+    <!-- 此刻指向：无框横条，真实影片（星系模式=悬停的星；关系网模式=热门片入口） -->
+    <div class="gm__focus" v-if="focusMovie">
+      <span class="gm__focus-label">{{ hovered ? '此刻指向' : '从这部开始' }}</span>
+      <router-link :to="{ name: 'movie', params: { id: focusMovie.movie_id } }" class="gm__focus-link">
+        <b>{{ focusMovie.title_zh || focusMovie.title }}</b>
+        <span>{{ (Number(focusMovie.rating) || 0).toFixed(1) }} 分 · {{ fmtVotes(focusMovie.votes) }} 人看过</span>
+        <i>看详情 →</i>
+      </router-link>
     </div>
 
-    <!-- 右下：影人×类型知识图谱（力导向网络，节点/边来自共现与 lift 真实计算） -->
-    <div v-if="knowledge?.nodes?.length" class="galaxy-graph">
-      <KnowledgeGraphPanel :knowledge="knowledge" />
-    </div>
+    <div class="gm__folio">01 / 05</div>
   </div>
 </template>
 
 <script setup>
-// ============================================================
-// 星系读图卡（独立组件，便于在大屏 / 深链里复用）
-// ============================================================
-import EchoChamber from './EchoChamber.vue'
-import ArmLegend from './ArmLegend.vue'
-import KnowledgeGraphPanel from './KnowledgeGraphPanel.vue'
+import { computed } from 'vue'
+import SigmaGraph from './SigmaGraph.vue'
+import { toZh } from '../../utils/wordZhMap'
 
 const props = defineProps({
-  avgRating: { type: Number, default: 0 },
-  armCount: { type: Number, default: 0 },
+  mode: { type: String, default: 'galaxy' },
   sentiment: { type: Object, default: null },
   lexicon: { type: Object, default: null },
   stats: { type: Object, default: null },
   movies: { type: Array, default: () => [] },
   knowledge: { type: Object, default: null },
+  hovered: { type: Object, default: null },
+})
+defineEmits(['update:mode'])
+
+const fmtVotes = (v) => {
+  const n = Number(v) || 0
+  return n >= 10000 ? `${(n / 10000).toFixed(1)} 万` : n.toLocaleString('zh-CN')
+}
+/* 未悬停时给一部真实热门片当入口 */
+const focusMovie = computed(() => props.hovered || [...props.movies].sort((a, b) => (b.votes || 0) - (a.votes || 0))[0] || null)
+
+/* ---------- 影评情绪：结论 + 真实分布 ---------- */
+const NAME = { positive: '好评', negative: '差评', unknown: '中性', neutral: '中性' }
+const echoSegs = computed(() => {
+  const buckets = props.sentiment?.buckets || []
+  const total = buckets.reduce((a, b) => a + (b.count || 0), 0) || 1
+  return buckets
+    .filter((b) => b.key !== 'neutral')
+    .map((b) => ({ key: b.key, name: NAME[b.key] || b.key, pct: (b.count || 0) / total * 100 }))
+    .sort((a, b) => b.pct - a.pct)
+})
+const echoLead = computed(() => {
+  const s = props.sentiment
+  if (!s?.total) return '短评正在整理中'
+  const pos = s.buckets?.find((b) => b.key === 'positive')?.count || 0
+  const neg = s.buckets?.find((b) => b.key === 'negative')?.count || 0
+  const pp = Math.round(pos / s.total * 100)
+  const np = Math.round(neg / s.total * 100)
+  return `${s.total.toLocaleString('zh-CN')} 条短评里，${pp}% 是好评、${np}% 是差评——褒贬几乎各占一半。`
+})
+/* 正负热词各取若干，中文译名去重 */
+const words = computed(() => {
+  const pos = (props.lexicon?.top_positive || []).slice(0, 4)
+  const neg = (props.lexicon?.top_negative || []).slice(0, 4)
+  const out = []
+  const seen = new Set()
+  for (const [list, k] of [[pos, 'pos'], [neg, 'neg']]) {
+    for (const w of list) {
+      const zh = toZh(w.word) || w.word
+      if (seen.has(zh)) continue
+      seen.add(zh)
+      out.push({ k, zh })
+    }
+  }
+  return out.slice(0, 6)
+})
+
+/* ---------- 关系网：三句真实结论（现算，不硬编码） ---------- */
+const graphInsights = computed(() => {
+  const k = props.knowledge
+  if (!k?.links?.length) return []
+  const nameOf = (id) => (k.nodes || []).find((n) => n.id === id)?.name || id
+  const gg = k.links.filter((l) => l.kind === 'genre-genre')
+  const person = k.links.filter((l) => l.kind !== 'genre-genre')
+  const out = []
+  const pair = [...gg].sort((a, b) => (b.weight || 0) - (a.weight || 0))[0]
+  if (pair) out.push({ label: '最常搭档', value: `${nameOf(pair.source)} × ${nameOf(pair.target)}`, desc: `一起出现 ${pair.weight} 部`, weight: pair.weight })
+  const bind = [...person].sort((a, b) => (b.lift || 0) - (a.lift || 0))[0]
+  if (bind) out.push({ label: '最深绑定', value: `${nameOf(bind.target).slice(0, 8)} × ${nameOf(bind.source)}`, desc: '类型与影人' })
+  return out.slice(0, 2)
+})
+const graphLead = computed(() => {
+  const facts = graphInsights.value
+  if (!facts.length) return '影人与类型之间的关系，正在整理中。'
+  const pair = facts.find((f) => f.label === '最常搭档')
+  return pair
+    ? `${pair.value} 是最常见的组合（一起出现 ${pair.weight} 部）。点开任一节点，看它最常和谁一起出现。`
+    : '点开任一节点，看它最常和谁一起出现。'
 })
 </script>
 
 <style scoped>
-/* 占满星系层之上的落位区（room-nav 之下），卡片绝对定位在底部居中 */
 .galaxy-float {
   position: relative;
   flex: 1;
   min-height: 0;
+  --gold: #E8B65A;
+  --cream: #F6EFE3;
+  --muted: #C7BBA6;
+  pointer-events: none;
 }
+.galaxy-float a, .galaxy-float button, .gm__network, .gm__focus { pointer-events: auto; }
 
-/* 左下旋臂图鉴：补掉左下的空白，同时给星图一份"图例说明" */
-.galaxy-arms {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  width: 236px;
-  max-width: 34%;
-  z-index: 2;
-}
-@media (max-width: 1100px) {
-  .galaxy-arms { display: none; }
-}
-
-/* 右上报亭式卡片：情感分布 + 归纳词典（贴右上角，不挡中央星图） */
-.galaxy-echo {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 300px;
-  max-width: 40%;
-  max-height: calc(100% - 28px);
-  overflow: auto;
-  padding: 12px 14px;
-  background: linear-gradient(178deg, rgba(253, 251, 244, 0.95), rgba(247, 241, 227, 0.92));
-}
-
-/* 左侧速览卡：四宫格关键指标，填掉左侧空白，让星系不再孤悬 */
-.galaxy-stats {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  width: 232px;
-  max-width: 42%;
-  padding: 11px 14px 12px;
-  background: linear-gradient(178deg, rgba(253, 251, 244, 0.95), rgba(247, 241, 227, 0.92));
-}
-.galaxy-stats__h {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--u-orange-deep);
+/* ---------- 看法切换：星系漫游 / 类型关系 ---------- */
+.gm__modes { display: flex; gap: 6px; padding-left: 16px; flex: none; }
+.gm__modes button {
+  padding: 6px 14px 6px;
+  font-size: 11px;
   letter-spacing: 1px;
-  padding-bottom: 7px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid rgba(194, 65, 12, 0.22);
+  color: rgba(246, 239, 227, 0.78);
+  background: rgba(7, 12, 25, 0.5);
+  border: 1px solid rgba(232, 182, 90, 0.35);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: color .22s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease;
 }
-.galaxy-stats__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px 14px;
+.gm__modes button:hover { color: #FFE7B4; border-color: rgba(232, 182, 90, 0.75); }
+.gm__modes button.is-on {
+  color: #2A1E0C;
+  background: linear-gradient(120deg, #F2C66B, #E8B65A 70%, #D99A3A);
+  border-color: transparent;
+  box-shadow: 0 0 18px rgba(232, 182, 90, 0.32);
 }
-.gs-item { display: flex; flex-direction: column; }
-.gs-item b {
-  font-family: var(--u-font-tech);
-  font-size: 21px;
-  font-weight: 800;
-  color: #8B4513;
-  line-height: 1.1;
+
+/* ---------- 左侧编辑式栏目（无框） ---------- */
+.gm__left {
+  position: absolute;
+  left: 22px;
+  top: 58px;
+  bottom: 74px;
+  width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
 }
-.gs-item span { font-size: 10.5px; color: var(--u-text-2); margin-top: 2px; }
+.gm__masthead {
+  padding: 4px 0 16px 16px;
+  background: linear-gradient(100deg, rgba(7, 12, 25, 0.8) 0%, rgba(7, 12, 25, 0.4) 62%, transparent 100%);
+  border-left: 2px solid var(--gold);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+.gm__kicker { font-family: var(--u-font-tech); font-size: 9.5px; letter-spacing: 2.6px; color: var(--gold); }
+.gm__title { margin: 6px 0 8px; font-family: Georgia, 'Songti SC', serif; font-size: 36px; line-height: 1.08; font-weight: 400; letter-spacing: 2px; color: var(--cream); }
+.gm__lead { margin: 0; max-width: 268px; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.gm__legend { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(232, 182, 90, 0.22); }
+.gm__legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--cream); }
+.lg-dot { display: inline-block; flex: none; border-radius: 50%; }
+.lg-dot--warm { width: 9px; height: 9px; background: linear-gradient(90deg, #5A86C8, #A78BFA 55%, #E8B65A); }
+.lg-dot--big { width: 12px; height: 12px; background: #E8B65A; box-shadow: 0 0 0 3px rgba(232, 182, 90, 0.2); }
+.lg-dot--hub { width: 11px; height: 11px; background: #F2C66B; box-shadow: 0 0 8px rgba(242, 198, 107, 0.6); }
+
+/* 数字速览：细线分隔，不做卡片 */
+.gm__figures { display: flex; align-items: flex-end; gap: 16px; padding: 0 0 0 16px; }
+.gm__figure { display: flex; flex-direction: column; gap: 3px; }
+.gm__figure b { font-family: var(--u-font-tech); font-size: 22px; font-weight: 500; color: var(--gold); line-height: 1; }
+.gm__figure span { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+
+/* 影评情绪：渐变衬底，无边框 */
+.gm__echo {
+  margin-top: auto;
+  padding: 14px 16px 16px;
+  background: linear-gradient(180deg, rgba(7, 12, 25, 0) 0%, rgba(7, 12, 25, 0.6) 18%, rgba(7, 12, 25, 0.78) 100%);
+  border-top: 1px solid rgba(232, 182, 90, 0.28);
+}
+.gm__sec-head { font-family: Georgia, 'Songti SC', serif; font-size: 16px; color: var(--cream); letter-spacing: 1px; }
+.gm__echo-lead { margin: 6px 0 12px; font-size: 11px; line-height: 1.65; color: var(--muted); }
+.gm__echo-bars { display: flex; flex-direction: column; gap: 7px; }
+.gm__echo-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--cream); }
+.gm__echo-name { width: 30px; flex: none; }
+.gm__echo-track { flex: 1; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; }
+.gm__echo-track i { display: block; height: 100%; border-radius: 3px; transition: width 1s cubic-bezier(0.16, 0.84, 0.44, 1); }
+.gm__echo-track i.is-positive { background: linear-gradient(90deg, rgba(232, 182, 90, 0.25), #E8B65A); }
+.gm__echo-track i.is-negative { background: linear-gradient(90deg, rgba(95, 194, 181, 0.25), #5FC2B5); }
+.gm__echo-track i.is-unknown { background: rgba(199, 187, 166, 0.4); }
+.gm__echo-pct { width: 32px; text-align: right; font-family: var(--u-font-tech); color: var(--gold); }
+.gm__words { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(232, 182, 90, 0.16); }
+.gm__words-title { width: 100%; font-size: 9px; letter-spacing: 1.5px; color: rgba(199, 187, 166, 0.8); }
+.gm__word { font-size: 10.5px; padding: 2px 7px; border-radius: 11px; }
+.gm__word.is-pos { color: #F0C878; background: rgba(232, 182, 90, 0.13); }
+.gm__word.is-neg { color: #8FD6CB; background: rgba(95, 194, 181, 0.12); }
+
+/* ---------- 星系漫游：读图指南（不挡底层 3D 画布） ---------- */
+.gm__galaxy-guide {
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  padding: 12px 18px 13px;
+  text-align: right;
+  background: linear-gradient(240deg, rgba(7, 12, 25, 0.72), rgba(7, 12, 25, 0.08));
+  border-right: 2px solid var(--gold);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+.gm__gg-head { font-family: Georgia, 'Songti SC', serif; font-size: 15px; letter-spacing: 1px; color: var(--cream); }
+.gm__gg-scale { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 8px; font-size: 9.5px; color: var(--muted); }
+.gm__gg-scale i { width: 96px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #3D6B99, #5A72B8 26%, #8B5CF6 56%, #D9903A 82%, #C9821F); }
+.gm__gg-tip { margin-top: 8px; font-size: 9.5px; letter-spacing: 1px; color: rgba(232, 182, 90, 0.85); }
+
+/* ---------- 右侧大幅关系网 ---------- */
+.gm__network {
+  position: absolute;
+  right: 22px;
+  top: 58px;
+  bottom: 74px;
+  left: 386px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gm__net-head { flex: none; padding-left: 4px; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8); }
+.gm__net-head h3 { margin: 4px 0 4px; font-family: Georgia, 'Songti SC', serif; font-size: 26px; font-weight: 400; letter-spacing: 1.5px; color: var(--cream); }
+.gm__net-lead { margin: 0; max-width: 640px; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.gm__net-canvas {
+  flex: 1;
+  min-height: 0;
+  margin: 6px 0 8px;
+  border-radius: 2px;
+  /* 近乎实心的深蓝衬底：遮住底层 3D 星图的粒子，避免两套星点叠在一起显乱；
+     边缘留一点渐隐，仍与 NASA 星系背景融合 */
+  background: radial-gradient(ellipse at 50% 50%, rgba(8, 14, 28, 0.93) 0%, rgba(8, 14, 28, 0.88) 72%, rgba(8, 14, 28, 0.6) 100%);
+}
+.gm__net-foot { flex: none; display: flex; gap: 26px; padding: 10px 4px 0; border-top: 1px solid rgba(232, 182, 90, 0.24); }
+.gm__fact { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gm__fact em { font-style: normal; font-size: 9px; letter-spacing: 1.6px; color: var(--gold); }
+.gm__fact b { font-family: Georgia, 'Songti SC', serif; font-size: 13px; font-weight: 400; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm__fact small { font-size: 9.5px; color: var(--muted); }
+
+/* 此刻指向：底部无框横条 */
+.gm__focus {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0 8px 14px;
+  border-left: 2px solid var(--gold);
+  background: linear-gradient(90deg, rgba(7, 12, 25, 0.78), transparent 96%);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+.gm__focus-label { font-size: 9px; letter-spacing: 2px; color: var(--gold); white-space: nowrap; }
+.gm__focus-link { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--cream); }
+.gm__focus-link b { font-family: Georgia, 'Songti SC', serif; font-size: 14px; font-weight: 400; }
+.gm__focus-link span { font-size: 10px; color: var(--muted); }
+.gm__focus-link i { font-style: normal; font-size: 10px; color: var(--gold); }
+.gm__folio { position: absolute; right: 22px; bottom: 24px; font-family: var(--u-font-tech); font-size: 10px; letter-spacing: 2px; color: rgba(232, 182, 90, 0.62); }
+
 @media (max-width: 1180px) {
-  .galaxy-stats { width: 210px; }
-  .galaxy-stats__grid { gap: 7px 10px; }
+  .gm__left { width: 270px; }
+  .gm__title { font-size: 30px; }
+  .gm__network { left: 310px; }
+  .gm__net-foot { gap: 14px; }
 }
 @media (max-width: 900px) {
-  .galaxy-stats { display: none; }
-}
-
-@media (max-width: 1180px) {
-  .galaxy-echo { width: 260px; max-width: 44%; }
-}
-@media (max-width: 900px) {
-  .galaxy-echo { display: none; }
-}
-
-.galaxy-card {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  transform: translateX(-50%);
-  max-width: min(780px, calc(100% - 32px));
-  text-align: center;
-  padding: 12px 18px 14px;
-}
-
-.galaxy-card__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--u-orange-deep);
-  letter-spacing: 1px;
-}
-.galaxy-card__head i {
-  font-style: normal;
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--u-text-2);
-}
-
-.galaxy-card__row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 7px 18px;
-  margin-top: 9px;
-  font-size: 11.5px;
-  color: #4A3C2A;
-}
-.gl-item { display: inline-flex; align-items: center; gap: 7px; }
-.gl-item__bar {
-  width: 46px;
-  height: 8px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #4A7FB5, #A78BFA 52%, #D99A3A);
-  box-shadow: 0 0 8px rgba(167, 139, 250, 0.18);
-}
-
-.galaxy-card__stats {
-  margin-top: 9px;
-  font-family: var(--u-font-tech);
-  font-size: 10px;
-  letter-spacing: 1.2px;
-  color: var(--u-text-2);
-}
-
-/* ---------- 右下知识图谱卡 ----------
-   ★ 34 节点 / 72 边塞在 330×228 里会糊成一团（实拍确认）。放大到 400×300，
-     与右上的情感亭（限高 46%）、底部读图卡（限宽 600px）各占一块，不重叠。 */
-.galaxy-graph {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  width: 400px;
-  height: 300px;
-  z-index: 3;
-}
-/* 更高特异性覆盖基础规则：给右下图腾出竖向空间、收窄底部读图卡避免压住图谱 */
-.galaxy-float .galaxy-echo { max-height: 40%; }
-.galaxy-float .galaxy-card { max-width: min(560px, calc(100% - 32px)); }
-@media (max-width: 1180px) {
-  .galaxy-graph { width: 320px; height: 240px; }
-}
-@media (max-width: 950px) {
-  .galaxy-graph { display: none; }
+  .gm__left { width: calc(100% - 44px); bottom: 120px; }
+  .gm__network { display: none; }
+  .gm__focus { right: 22px; }
 }
 </style>

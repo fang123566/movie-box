@@ -1,6 +1,6 @@
 <template>
-  <!-- 知识图谱：力导向关系网络，节点/边全部来自 /insights/knowledge-graph 的共现 + lift -->
-  <AnalysisCard kicker="KNOWLEDGE GRAPH" title="影人 × 类型知识图谱" :note="note">
+  <!-- 影人关系图：节点/边全部来自真实影片的共现分析 -->
+  <AnalysisCard kicker="影人关系" title="谁和谁常被一起提起" :note="note">
     <div class="kg__chart">
       <v-chart :option="option" autoresize />
     </div>
@@ -21,7 +21,15 @@ import AnalysisCard from './AnalysisCard.vue'
 const props = defineProps({ knowledge: { type: Object, default: null } })
 
 const COLORS = { genre: '#C2410C', director: '#A67C2E', actor: '#0F766E' }
-const note = computed(() => (props.knowledge?.notes || []).join(' · ') || '暂无共现数据')
+/* 只讲结论：节点有多大、线有多粗，不暴露统计口径 */
+const note = computed(() => {
+  const k = props.knowledge
+  if (!k?.nodes?.length) return '这张图还在整理中'
+  const names = new Map((k.nodes || []).map((n) => [n.id, n.name]))
+  const top = (k.links || []).slice().sort((a, b) => (b.weight || 0) - (a.weight || 0))[0]
+  const pair = top ? `${names.get(top.source) || top.source} × ${names.get(top.target) || top.target}` : ''
+  return pair ? `最常被一起提起的是 ${pair}` : '节点越大，出现在越多影片里'
+})
 
 const option = computed(() => {
   const k = props.knowledge
@@ -62,8 +70,8 @@ const option = computed(() => {
       backgroundColor: '#FFFCF4', borderColor: '#8B7355', borderWidth: 1,
       textStyle: { color: '#3A2E20', fontSize: 11 },
       formatter: (p) => (p.dataType === 'edge'
-        ? `共现 <b>${p.data.weight}</b> 部 · 提升度 <b>${p.data.lift}</b>`
-        : `<b>${p.name}</b><br/>涉及影片 ${p.value} 部${p.data.avg_rating != null ? ` · 均分 ${p.data.avg_rating}` : ''}`),
+        ? `一起出现在 <b>${p.data.weight}</b> 部影片里`
+        : `<b>${p.name}</b><br/>出现在 ${p.value} 部影片里${p.data.avg_rating != null ? ` · 均分 ${p.data.avg_rating}` : ''}`),
     },
     // 图例由卡片底部的 .kg__legend 承担，画布里不再放第二份，省出纵向空间
     series: [{

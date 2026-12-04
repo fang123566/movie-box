@@ -40,8 +40,8 @@
     <!-- ===== 归纳词典：正负热词 ===== -->
     <div class="echo__sub">
       <i class="echo__bar" />
-      <span class="echo__sub-zh">归纳词典 · 情感极性词</span>
-      <span class="echo__sub-en">按极性强度排序</span>
+      <span class="echo__sub-zh">大家最常说的词</span>
+      <span class="echo__sub-en">好评 / 差评</span>
       <i class="echo__line" />
     </div>
 
