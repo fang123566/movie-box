@@ -10,7 +10,7 @@
       </span>
       <span class="rsum__val">{{ b.median.toFixed(2) }}×</span>
     </div>
-    <p class="rsum__note">条带 = 四分位区间（Q1–Q3），竖线 = 中位数；ROI = 票房 ÷ 预算，缺预算不进样本。右页看逐片散点与回归线。</p>
+    <p class="rsum__note">条带是常见区间，竖线是中位数；回报 = 票房 ÷ 预算。右页看每部影片的散点。</p>
   </div>
 </template>
 

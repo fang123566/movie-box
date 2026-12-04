@@ -16,7 +16,7 @@
       <span class="dr__avg">{{ d.avg.toFixed(2) }}</span>
       <span class="dr__cnt">{{ d.count }} 部</span>
     </button>
-    <p class="dr__note">仅统计有评分的作品（热门片样本），均分为简单平均，不按票数加权。</p>
+    <p class="dr__note">只看有评分的作品，均分为简单平均。</p>
   </div>
 </template>
 

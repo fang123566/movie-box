@@ -21,27 +21,29 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
   await page.goto('http://localhost:8080/screen?room=annual', { waitUntil: 'networkidle2', timeout: 90000 })
   await sleep(3500)
-  // 书默认合盖：点封面翻开
+  // 书默认合盖：点封面翻开，再翻到书内互动折页
   const cover = await page.$('.book-cover__scene')
   if (cover) { await cover.click(); await sleep(1800) }
+  await page.evaluate(() => document.querySelector('.book__dot[aria-label="互动折页"]')?.click())
+  await sleep(1500)
 
   const out = { opened: false, entries: {}, overlays: {}, jargon: false, errors }
 
   out.opened = await page.evaluate(() => !!document.querySelector('.flip-host.is-ready'))
-  for (const [name, sel] of [['network', '.book__viz-float--net'], ['stream', '.book__viz-float--flow'], ['radar', '.book__viz-float--radar']]) {
+  for (const [name, sel] of [['network', '.lab__ticket--network'], ['stream', '.lab__ticket--stream'], ['radar', '.lab__ticket--radar']]) {
     out.entries[name] = await page.evaluate((s) => !!document.querySelector(s), sel)
   }
 
   const cases = [
-    { key: 'network', btn: '.book__viz-float--net', overlay: '[aria-label="关系网络"]', canvas: '.mng__chart canvas' },
-    { key: 'stream', btn: '.book__viz-float--flow', overlay: '[aria-label="类型流图"]', canvas: '.gsf__chart canvas' },
-    { key: 'radar', btn: '.book__viz-float--radar', overlay: '[aria-label="多维雷达"]', canvas: '.grc__chart canvas' },
+    { key: 'network', btn: '.lab__ticket--network', overlay: '.race-overlay[aria-label="关系网络"]', canvas: '.mng__chart canvas' },
+    { key: 'stream', btn: '.lab__ticket--stream', overlay: '.race-overlay[aria-label="类型流图"]', canvas: '.gsf__chart canvas' },
+    { key: 'radar', btn: '.lab__ticket--radar', overlay: '.race-overlay[aria-label="多维雷达"]', canvas: '.grc__chart canvas' },
   ]
 
   for (const c of cases) {
     const btn = await page.$(c.btn)
     if (!btn) { out.overlays[c.key] = { error: 'no button' }; continue }
-    await btn.click()
+    await page.evaluate((s) => document.querySelector(s)?.click(), c.btn)
     await sleep(2600)
     const info = await page.evaluate((ov, cv) => {
       const section = document.querySelector(ov)

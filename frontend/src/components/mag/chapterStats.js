@@ -54,7 +54,7 @@ export function chapterStats(chapterOrKey, data) {
       const pos = d.reduce((a, b) => (b.gap > (a?.gap ?? -1e9) ? b : a), null)
       const neg = d.reduce((a, b) => (b.gap < (a?.gap ?? 1e9) ? b : a), null)
       return [
-        { v: String(d.length), k: '双平台样本' },
+        { v: String(d.length), k: '双平台影片' },
         { v: pos ? pos.title : '—', k: `国内更爱 +${pos?.gap.toFixed(1) ?? ''}` },
         { v: neg ? neg.title : '—', k: `国外更爱 ${neg?.gap.toFixed(1) ?? ''}` },
       ]

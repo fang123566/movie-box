@@ -22,21 +22,24 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   await sleep(4500)
   const door = await page.$('.ih__door, [data-room="annual"], .room-door')
   if (door) { await door.click(); await sleep(3500) }
-  // 年鉴默认合盖：点封面翻开后才出现书内按钮
+  // 年鉴默认合盖：点封面翻开后，翻到书内「互动折页」才会看到入口票
   const cover = await page.$('.book-cover__scene')
   if (cover) { await cover.click(); await sleep(2200) }
+  await page.evaluate(() => document.querySelector('.book__dot[aria-label="互动折页"]')?.click())
+  await sleep(1500)
 
   const base = await page.evaluate(() => ({
-    hasRaceBtn: !!document.querySelector('.book__race-float'),
-    hasTalkBtn: !!document.querySelector('.book__talk-float'),
+    hasRaceBtn: !!document.querySelector('.lab__ticket--race'),
+    hasTalkBtn: !!document.querySelector('.lab__ticket--chat'),
     hasStf: !!document.querySelector('.stf__block'),
+    noFloatingBtns: !document.querySelector('.book__race-float, .book__viz-float, .book__talk-float'),
   }))
 
   // 打开类型竞赛浮层
-  const raceBtn = await page.$('.book__race-float')
+  const raceBtn = await page.$('.lab__ticket--race')
   let race = null
   if (raceBtn) {
-    await raceBtn.click()
+    await page.evaluate(() => document.querySelector('.lab__ticket--race')?.click())
     await sleep(5000)
     race = await page.evaluate(() => {
       const ov = document.querySelector('.race-overlay')
@@ -56,9 +59,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
     await sleep(1200)
   }
 
-  // 翻回扉页（startPage=2，往前翻一次到跨页 0=卷首/扉页）
-  const prev = await page.$('.book__nav--prev')
-  if (prev) { await prev.click(); await sleep(2200) }
+  // 通过目录跳回扉页，检查开源 Swiper 3D 海报画廊
+  await page.evaluate(() => document.querySelector('.book__dot[aria-label="目录"]')?.click())
+  await sleep(2000)
   const swiper = await page.evaluate(() => {
     const s = document.querySelector('.front .swiper, .pc__swiper')
     return {

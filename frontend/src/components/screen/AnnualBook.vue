@@ -7,9 +7,10 @@
     折角、动态内外阴影、拖拽/滑动翻页都由库负责，不再手写
     rotateY sheet；业务内容与交互仍全部保留在本页内。
 
-    结构：20 个单页交给 PageFlip 排成跨页 ——
+    结构：22 个单页交给 PageFlip 排成跨页 ——
       页 0 卷首 / 页 1 扉页目录 / 页 2..17 八个年代左右页 /
-      页 18 版权页 / 页 19 空白衬页。
+      页 18-19 互动折页（原右上角五个按钮都收进这里）/
+      页 20 版权页 / 页 21 空白衬页。
       第 k 次翻页后的跨页 = (页 2k, 页 2k+1)，按年代从早到晚递增。
 
     翻页交互：库自带书角拖拽/滑动；悬浮箭头、键盘 ←/→、目录跳转
@@ -53,6 +54,7 @@
               :is="specComp(spec)"
               v-if="specComp(spec)"
               :chapter="spec.chapter"
+              :side="spec.side"
               :data="data"
               :page-no="spec.pageNo || 0"
               @jump="jumpTo"
@@ -63,29 +65,7 @@
         </div>
       </div>
 
-      <!-- 书页里的角色对话入口（复用全站单例抽屉） -->
-      <button v-if="bookOpened" type="button" class="book__talk-float" aria-label="找角色聊聊" @click="characterChat.open(ui.voicePick)">
-        <span class="book__talk-dot" aria-hidden="true" />
-        找角色聊聊
-      </button>
-
-      <!-- 类型竞赛入口：开源 RacingBars 的年代排名动画（浮层，不占书页） -->
-      <button v-if="bookOpened" type="button" class="book__race-float" aria-label="类型竞赛" @click="raceOpen = true">
-        <span class="book__race-dot" aria-hidden="true" />
-        类型竞赛
-      </button>
-
-      <!-- 三个可视化浮层入口：借鉴开源效果，数据全部来自真实接口 -->
-      <button v-if="bookOpened" type="button" class="book__viz-float book__viz-float--net" aria-label="关系网络" @click="openViz('network')">
-        <span class="book__viz-dot" aria-hidden="true" />关系网络
-      </button>
-      <button v-if="bookOpened" type="button" class="book__viz-float book__viz-float--flow" aria-label="类型流图" @click="openViz('stream')">
-        <span class="book__viz-dot" aria-hidden="true" />类型流图
-      </button>
-      <button v-if="bookOpened" type="button" class="book__viz-float book__viz-float--radar" aria-label="多维雷达" @click="openViz('radar')">
-        <span class="book__viz-dot" aria-hidden="true" />多维雷达
-      </button>
-
+      <!-- 所有互动入口已收进书内「互动折页」，书台上不再浮任何按钮挡页面 -->
       <!-- 悬浮翻页按钮 -->
       <button type="button" class="book__nav book__nav--prev" :disabled="!bookOpened || flips === 0" aria-label="上一页" @click="flipBack">‹</button>
       <button type="button" class="book__nav book__nav--next" :disabled="!bookOpened || flips === SPREAD_COUNT" aria-label="下一页" @click="flipNext">›</button>
@@ -119,7 +99,7 @@
         <div class="race-overlay__body">
           <GenreRace />
         </div>
-        <p class="race-overlay__foot">播放 / 暂停 / 单步控件来自开源 RacingBars · 数据为检索库真实聚合</p>
+        <p class="race-overlay__foot">播放 / 暂停 / 单步控件来自开源 RacingBars · 数据取自检索库真实影片</p>
       </section>
     </Transition>
 
@@ -180,8 +160,11 @@ import GenreStreamFlow from '../mag/charts/GenreStreamFlow.vue'
 import GenreRadarCompare from '../mag/charts/GenreRadarCompare.vue'
 import FrontMatter from '../mag/pages/FrontMatter.vue'
 import ColophonPage from '../mag/pages/ColophonPage.vue'
+import LabSpread from '../mag/pages/LabSpread.vue'
 import MagChapterLeft from '../mag/MagChapterLeft.vue'
 import MagChapterRight from '../mag/MagChapterRight.vue'
+import EraLeftStory from '../mag/EraLeftStory.vue'
+import EraRightChart from '../mag/EraRightChart.vue'
 import { characterChat } from '../../composables/useCharacterChat'
 
 /* ---------- 年代目录（第 k 跨页 = 页 2k 左 / 页 2k+1 右，逐年递增） ----------
@@ -207,10 +190,12 @@ const ERAS = [
 ]
 const CHAPTERS = ERAS
 
-/* 页码 → 页面规格：1 扉页 / 18 版权页 / 偶数 2k = 第 k 章左页 / 奇数 2k+1 = 第 k 章右页 */
+/* 页码 → 页面规格：1 扉页 / 2..17 八章 / 18-19 互动折页 / 20 版权页 */
 function pageSpec(pageNo) {
   if (pageNo === 1) return { kind: 'front' }
-  if (pageNo === 18) return { kind: 'colophon' }
+  if (pageNo === 18) return { kind: 'lab-left', side: 'left' }
+  if (pageNo === 19) return { kind: 'lab-right', side: 'right' }
+  if (pageNo === 20) return { kind: 'colophon' }
   if (pageNo >= 2 && pageNo <= 17) {
     if (pageNo % 2 === 0) {
       const ch = CHAPTERS[pageNo / 2 - 1]
@@ -222,8 +207,8 @@ function pageSpec(pageNo) {
   return null
 }
 
-const SPREAD_COUNT = 9          // 跨页数：卷首跨页 + 8 章 + 版权页
-const PAGE_COUNT = SPREAD_COUNT * 2 + 2 // 首尾各一张衬页，共 20 个单页
+const SPREAD_COUNT = 10         // 最大跨页下标：卷首 + 8 章 + 互动折页 + 版权页
+const PAGE_COUNT = SPREAD_COUNT * 2 + 2 // 首尾各一张衬页，共 22 个单页
 
 /* ---------- 书开合 ---------- */
 const bookOpened = ref(false)
@@ -235,6 +220,13 @@ const viz = ref('')
 function openViz(kind) { raceOpen.value = false; viz.value = kind }
 function closeViz() { viz.value = '' }
 function anyOverlayOpen() { return raceOpen.value || !!viz.value }
+/* 书内互动折页统一入口：不再有浮在书页上的按钮 */
+function openLab(kind) {
+  if (kind === 'race') { viz.value = ''; raceOpen.value = true; return }
+  if (kind === 'chat') { characterChat.open(ui.voicePick); return }
+  openViz(kind)
+}
+provide('mag-lab', { open: openLab })
 function openBook() {
   if (bookOpening.value) return
   bookOpening.value = true
@@ -245,13 +237,13 @@ function openBook() {
 const flipHost = ref(null)
 const pageEls = []
 let pageFlip = null
-const flips = ref(0) // 已翻过的跨页数 0..9，左页下标 = flips * 2
+const flips = ref(0) // 已翻过的跨页数 0..10，左页下标 = flips * 2
 
 function setPageEl(el, i) {
   if (el) pageEls[i] = el
 }
 
-/* 20 个单页：0 卷首 / 1 扉页 / 2..17 八章 / 18 版权页 / 19 空白衬页 */
+/* 22 个单页：0 卷首 / 1 扉页 / 2..17 八章 / 18-19 互动折页 / 20 版权页 / 21 空白衬页 */
 const bookPages = [
   { kind: 'matter', pageNo: 0 },
   { kind: 'front', pageNo: 1 },
@@ -259,7 +251,9 @@ const bookPages = [
     const spec = pageSpec(i + 2)
     return spec ? { ...spec, pageNo: i + 2 } : { kind: 'blank', pageNo: 0 }
   }),
-  { kind: 'colophon', pageNo: 18 },
+  { kind: 'lab-left', side: 'left', pageNo: 18 },
+  { kind: 'lab-right', side: 'right', pageNo: 19 },
+  { kind: 'colophon', pageNo: 20 },
   { kind: 'blank', pageNo: 0 },
 ]
 
@@ -319,14 +313,19 @@ function specComp(spec) {
   if (spec.kind === 'matter') return FrontMatter
   if (spec.kind === 'front') return FrontPage
   if (spec.kind === 'colophon') return ColophonPage
+  if (spec.kind === 'lab-left' || spec.kind === 'lab-right') return LabSpread
   if (spec.kind === 'blank') return null
+  if (spec.chapter?.key.startsWith('era')) {
+    return spec.kind === 'chapter-left' ? EraLeftStory : EraRightChart
+  }
   return spec.kind === 'chapter-left' ? MagChapterLeft : MagChapterRight
 }
 
-/* 进度点：扉页(0) + 8 章 + 版权页(9) */
+/* 进度点：扉页(0) + 8 章 + 互动折页(9) + 版权页(10) */
 const dotItems = computed(() => [
   { key: 'front', no: '封', zh: '目录', flips: 0 },
   ...CHAPTERS.map((c, i) => ({ key: c.key, no: c.no, zh: c.zh, flips: i + 1 })),
+  { key: 'lab', no: '玩', zh: '互动折页', flips: 9 },
   { key: 'colophon', no: '尾', zh: '版权页', flips: SPREAD_COUNT },
 ])
 const activeDot = computed(() => flips.value)
@@ -479,65 +478,7 @@ onBeforeUnmount(() => {
   color: #33291C;
   overflow: hidden;
 }
-/* 书页里的角色对话入口：暖白纸上做实底棕金胶囊，和展厅返回按钮同一套语言 */
-.book__talk-float {
-  position: absolute; z-index: 32; top: 8px; right: 10px;
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 7px 15px;
-  border: 2px solid #5C4326;
-  border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
-  background: linear-gradient(160deg, #A0522D, #8B4513);
-  color: #FFF6E9; font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
-  box-shadow: 3px 3px 0 rgba(74, 40, 20, 0.28);
-  cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-.book__talk-float:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(74, 40, 20, 0.3); }
-.book__talk-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 3px rgba(255, 246, 233, 0.24);
-}
-/* 类型竞赛入口：与角色按钮同一套语言，靠左下、错开避免重叠 */
-.book__race-float {
-  position: absolute; z-index: 32; top: 8px; right: 152px;
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 7px 15px;
-  border: 2px solid #5C4326;
-  border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
-  background: linear-gradient(160deg, #B45309, #92400E);
-  color: #FFF6E9; font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
-  box-shadow: 3px 3px 0 rgba(74, 40, 20, 0.28);
-  cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-.book__race-float:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(74, 40, 20, 0.3); }
-.book__race-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 3px rgba(255, 246, 233, 0.24);
-}
-/* 三个可视化入口：与竞赛按钮同一套棕金胶囊语言，排在竞赛按钮右侧一行 */
-.book__viz-float {
-  position: absolute; z-index: 32; top: 8px;
-  display: inline-flex; align-items: center; gap: 7px;
-  padding: 7px 13px;
-  border: 2px solid #5C4326;
-  border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
-  color: #FFF6E9; font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
-  box-shadow: 3px 3px 0 rgba(74, 40, 20, 0.28);
-  cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-}
-.book__viz-float:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(74, 40, 20, 0.3); }
-.book__viz-float--net { right: 294px; background: linear-gradient(160deg, #A0522D, #7C3F14); }
-.book__viz-float--flow { right: 424px; background: linear-gradient(160deg, #0F766E, #0B5852); }
-.book__viz-float--radar { right: 554px; background: linear-gradient(160deg, #4A7FB5, #35618C); }
-.book__viz-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 3px rgba(255, 246, 233, 0.24);
-}
+/* 右上角原先的五个悬浮入口已全部移入书内「互动折页」，这里只留书本身 */
 
 /* ============ 类型竞赛浮层 ============ */
 .race-overlay {

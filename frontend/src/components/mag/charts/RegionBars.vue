@@ -15,7 +15,7 @@
       <span class="rb__bar"><u :style="{ width: `${(r.movies / max) * 100}%` }" /></span>
       <span class="rb__meta"><b>{{ r.movies }}</b> 部<i v-if="r.avg_rating != null"> · {{ r.avg_rating.toFixed(2) }}</i></span>
     </button>
-    <p class="rb__note">口径：primary_country 主出品国（按 original_language 锁定，非出品方列表首项）。</p>
+    <p class="rb__note">按影片的主要出品地归类，一眼看出哪里拍得最多。</p>
   </div>
 </template>
 

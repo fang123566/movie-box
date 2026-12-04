@@ -1,13 +1,13 @@
 <template>
-  <!-- 版权页（第 18 页，左）：数据来源、口径说明、刊物信息 -->
-  <MagPageShell side="left" :page-no="18" running="COLOPHON">
+  <!-- 版权页（第 20 页，左）：数据来源、刊物信息 -->
+  <MagPageShell side="left" :page-no="pageNo" running="COLOPHON">
     <div class="colo">
       <p class="colo__kicker">COLOPHON · 版权页</p>
       <h2 class="colo__title">关于本年鉴</h2>
       <p class="colo__lede">
-        本刊所有图表均由电影盒子数据平台实时计算生成：影评情感来自五万条真实语料的
-        归纳式情感分析，票房与预算来自 TMDB 官方口径，中文译名与坐标来自 Wikidata，
-        摘要来自 Wikipedia，豆瓣数据仅用于在映影片与口碑对照。
+        本刊所有图表都由电影盒子数据平台实时计算生成：影评情感来自五万条真实语料，
+        票房与预算来自 TMDB，中文译名与拍摄地来自 Wikidata，摘要来自 Wikipedia，
+        在映影片与口碑对照来自豆瓣。
       </p>
 
       <div class="colo__grid">
@@ -25,7 +25,7 @@
         </div>
         <div class="colo__cell">
           <b>{{ (data.douban?.rating_divergence?.length || 0).toLocaleString() }}</b>
-          <span>平台分歧样本</span>
+          <span>双平台对照影片</span>
         </div>
       </div>
 
@@ -37,8 +37,8 @@
       </div>
 
       <p class="colo__note">
-        口径说明：类型维度口碑采用电影侧评分（影评语料不含影片 id，无法按类型归因）；
-        票房/预算仅 TMDB 对部分影片给出，缺失如实留空，不做估算。
+        票房和预算只有部分影片有记录，缺失就留空，不做估算。
+        每一页的数字都来自检索库里真实存在的影片。
       </p>
 
       <PosterRail :items="rail" tight />
@@ -55,7 +55,7 @@ import PosterRail from '../charts/PosterRail.vue'
 
 defineProps({
   data: { type: Object, default: () => ({}) },
-  pageNo: { type: Number, default: 18 },
+  pageNo: { type: Number, default: 20 },
   chapter: { type: Object, default: null },
 })
 
@@ -75,7 +75,7 @@ const sources = [
   { name: 'Wikidata', use: '中文片名 / 导演 / 拍摄地坐标' },
   { name: 'Wikipedia', use: '影片摘要' },
   { name: '豆瓣', use: '在映热映 / 中西口碑分歧对照' },
-  { name: 'Kaggle', use: '50K 影评语料（情感分析样本）' },
+  { name: 'Kaggle', use: '五万条影评语料' },
 ]
 </script>
 

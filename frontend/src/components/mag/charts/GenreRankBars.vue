@@ -15,7 +15,7 @@
       <span class="grb__val">{{ g.avg_rating.toFixed(2) }}</span>
       <span class="grb__n">{{ g.movies }} 部</span>
     </button>
-    <p class="grb__note">口径：电影侧评分（IMDb/TMDB vote_average），非影评情感——影评语料不含影片 id，无法按类型归因。</p>
+    <p class="grb__note">评分来自影片资料，看看观众怎么评价每一类。</p>
   </div>
 </template>
 

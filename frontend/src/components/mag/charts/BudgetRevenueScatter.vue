@@ -3,7 +3,7 @@
   <div class="brs">
     <div ref="el" class="brs__chart" />
     <p class="brs__note">
-      {{ reg ? `最小二乘拟合：R² = ${reg.r2.toFixed(3)}（n = ${reg.n}）· 票房 = ${reg.slope.toFixed(2)} × 预算 ${reg.intercept >= 0 ? '+' : '−'} ${Math.abs(reg.intercept / 1e8).toFixed(2)}亿` : '样本不足，无法拟合' }}
+      {{ reg ? `最小二乘拟合：R² = ${reg.r2.toFixed(3)}（n = ${reg.n}）· 票房 = ${reg.slope.toFixed(2)} × 预算 ${reg.intercept >= 0 ? '+' : '−'} ${Math.abs(reg.intercept / 1e8).toFixed(2)}亿` : '数据不足，暂不呈现' }}
       <span>单位：亿美元；悬停看片名</span>
     </p>
   </div>

@@ -252,7 +252,7 @@ async function openBox(p) {
   await sleep(1500)
   const galaxy = await page.evaluate(() => ({
     plate: (document.querySelector('.room-nav__plate b') || {}).textContent,
-    card: !!document.querySelector('.galaxy-card'),
+    card: !!document.querySelector('.galaxy-float'),
     panelGone: !document.querySelector('.stage-panel'),
     canvasDim: document.querySelector('.three-canvas-layer').classList.contains('is-dim'),
   }))
@@ -264,7 +264,7 @@ async function openBox(p) {
   /* ---------- 每间展厅的专属舞台组件（2026-11-01 起：不再共用"左中右三块"） ----------
      每间房各自一套排版，用专属组件承载；旧左右两翼面板已整体移除。 */
   const ROOM_COMPONENTS = {
-    galaxy:  ['.galaxy-card'],
+    galaxy:  ['.galaxy-float .gm__modes', '.galaxy-float .gm__masthead'],
     rank:    ['.rank-room .bump', '.rank-room .dbp'],
     flow:    ['.flow-room .flow', '.flow-room .story', '.flow-room .rg'],
     diverge: ['.diverge-room .pb', '.diverge-room .dv', '.diverge-room .dbp'],
@@ -290,23 +290,24 @@ async function openBox(p) {
     pages: document.querySelectorAll('.stf__item').length,
   }))
   check('书房门牌 + 精装书封面在位', book0.plate === '数据年鉴' && book0.cover, book0.plate)
-  check('翻页壳 20 个单页就绪', book0.pages === 20, `pages=${book0.pages}`)
+  check('翻页壳 22 个单页就绪', book0.pages === 22, `pages=${book0.pages}`)
   await page.evaluate(() => document.querySelector('.book-cover__scene').click())
   await sleep(1800)
   await page.evaluate(() => document.querySelectorAll('.book__dot')[1].click())
   await sleep(2600)
   const book1 = await page.evaluate(() => ({
     active: [...document.querySelectorAll('.book__dot')].findIndex((x) => x.classList.contains('is-on')),
-    talk: !!document.querySelector('.book__talk-float'),
-    chart: !!document.querySelector('.esc__chart canvas'),
-    chartW: document.querySelector('.esc__chart canvas')?.width || 0,
-    genreChart: !!document.querySelector('.egl__chart canvas'),
+    talk: !!document.querySelector('.lab__ticket--chat'),
+    noFloatingBtns: !document.querySelector('.book__talk-float, .book__race-float, .book__viz-float'),
+    chart: !!document.querySelector('.erc__chart canvas'),
+    chartW: document.querySelector('.erc__chart canvas')?.width || 0,
+    genreChart: !!document.querySelector('.erc__chart canvas'),
     kpi: (document.querySelectorAll('.stf__item')[2]?.innerText || '').includes('收录影片'),
     era: (document.querySelectorAll('.stf__item')[2]?.innerText || '').includes('1930—1989'),
   }))
   check('书页可翻到第一个年代', book1.active === 1 && book1.kpi && book1.era, `active=${book1.active}`)
   check('书页图表真渲染（非空白）', book1.chart && book1.chartW > 0, `canvasW=${book1.chartW}`)
-  check('书页保留角色对话入口', book1.talk)
+  check('角色入口收进书内互动折页且书台无悬浮按钮', book1.talk && book1.noFloatingBtns)
   await page.screenshot({ path: `${OUT}/screen-room-annual.png` })
 
   /* ---------- 2026-11-01 新增：馆长洞察卡 / 评分分化榜 / 地区气泡图 ---------- */

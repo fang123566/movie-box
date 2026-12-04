@@ -41,6 +41,7 @@ import {
   RadarComponent,
   DatasetComponent,
   DataZoomComponent,
+  GraphicComponent, // 年鉴类型环图中心的卷号文字
 } from 'echarts/components'
 
 import { LabelLayout, UniversalTransition } from 'echarts/features'
@@ -75,6 +76,7 @@ use([
   RadarComponent,
   DatasetComponent,
   DataZoomComponent,
+  GraphicComponent,
   LabelLayout,
   UniversalTransition,
 ])

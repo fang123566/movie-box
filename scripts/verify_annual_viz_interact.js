@@ -22,6 +22,8 @@ const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
   }
   const cover = await p.$('.book-cover__scene')
   if (cover) { await tap('.book-cover__scene'); await sleep(1800) }
+  await tap('.book__dot[aria-label="互动折页"]')
+  await sleep(1400)
 
   const r = {}
   const fingerprint = () => p.evaluate(() => {
@@ -34,7 +36,7 @@ const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
   })
 
   // 雷达：切「口碑」后 canvas 像素指纹应变化
-  await tap('.book__viz-float--radar')
+  await tap('.lab__ticket--radar')
   await sleep(2200)
   r.radarBefore = await fingerprint()
   r.radarMetricCount = await p.evaluate(() => document.querySelectorAll('.grc__metric').length)
@@ -47,7 +49,7 @@ const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
   await sleep(400)
 
   // 网络：切「导演圈」后按钮激活态转移
-  await tap('.book__viz-float--net')
+  await tap('.lab__ticket--network')
   await sleep(1500)
   await p.evaluate(() => document.querySelectorAll('.mng__btn')[1]?.click())
   await sleep(1000)
@@ -56,7 +58,7 @@ const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
   await sleep(400)
 
   // 流图：点播放后年份大数字从空跳到真实年代
-  await tap('.book__viz-float--flow')
+  await tap('.lab__ticket--stream')
   await sleep(1200)
   await tap('.gsf__play')
   await sleep(1400)
