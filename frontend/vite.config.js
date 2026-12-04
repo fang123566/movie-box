@@ -14,6 +14,8 @@ export default defineConfig({
       'd3-scale-chromatic',
       'racing-bars',
       'swiper',
+      'three',
+      'three/examples/jsm/controls/OrbitControls.js',
     ],
   },
   server: {

@@ -12,6 +12,7 @@
       <div class="gm__modes" role="tablist" aria-label="星图看法">
         <button type="button" role="tab" :aria-selected="mode === 'galaxy'" :class="{ 'is-on': mode === 'galaxy' }" @click="$emit('update:mode', 'galaxy')">星系漫游</button>
         <button type="button" role="tab" :aria-selected="mode === 'network'" :class="{ 'is-on': mode === 'network' }" @click="$emit('update:mode', 'network')">类型关系</button>
+        <button type="button" role="tab" :aria-selected="mode === 'globe'" :class="{ 'is-on': mode === 'globe' }" @click="$emit('update:mode', 'globe')">全球版图</button>
       </div>
 
       <header class="gm__masthead">
@@ -21,7 +22,7 @@
         <div class="gm__legend">
           <span><i class="lg-dot lg-dot--warm" />暖色 = 高分</span>
           <span><i class="lg-dot lg-dot--big" />大颗 = 热议</span>
-          <span><i class="lg-dot lg-dot--hub" />金色星团 = 类型</span>
+          <span><i class="lg-dot lg-dot--hub" />旋臂 = 类型</span>
         </div>
       </header>
 
@@ -52,12 +53,35 @@
     <!-- ===== 星系漫游：3D 星系在底层透出，这里只放读图指南 ===== -->
     <div v-if="mode === 'galaxy'" class="gm__galaxy-guide">
       <div class="gm__gg-head">把鼠标移到星星上，看看是哪部电影</div>
-      <div class="gm__gg-scale"><span>冷色 · 分低</span><i /><span>暖金 · 高分</span></div>
+      <!-- 四种布局：参考 Three.js 粒子星空，切换时星点平滑变形 -->
+      <div class="gm__gg-btns" role="group" aria-label="星系布局">
+        <button
+          v-for="l in layouts"
+          :key="l.id"
+          type="button"
+          :class="{ 'is-on': layout === l.id }"
+          :aria-pressed="layout === l.id"
+          @click="$emit('update:layout', l.id)"
+        >{{ l.zh }}</button>
+      </div>
+      <div class="gm__gg-colors" role="group" aria-label="星星配色">
+        <button type="button" :class="{ 'is-on': colorMode === 'rating' }" @click="$emit('update:colorMode', 'rating')">评分色</button>
+        <button type="button" :class="{ 'is-on': colorMode === 'genre' }" @click="$emit('update:colorMode', 'genre')">类型色</button>
+      </div>
+      <div v-if="colorMode === 'rating'" class="gm__gg-scale"><span>冷色 · 分低</span><i /><span>暖金 · 高分</span></div>
+      <div v-else class="gm__gg-scale"><span>主类型配色 · 同色成臂</span></div>
       <div class="gm__gg-tip">拖动旋转 · 滚轮拉近 · 点星星看详情</div>
     </div>
 
     <!-- ===== 类型关系：大幅 Sigma 关系网（深蓝衬底遮住底层星点，避免两套星点叠一起） ===== -->
-    <section v-else class="gm__network">
+    <!-- ===== 全球版图：3D 地球 + 真实主出品国 ===== -->
+    <div v-else-if="mode === 'globe'" class="gm__globe-guide">
+      <div class="gm__gg-head">{{ globeLead }}</div>
+      <div class="gm__gg-scale"><span>光点越大 = 影片越多</span></div>
+      <div class="gm__gg-tip">弧线 = 两地都拍过的类型 · 拖动地球 · 滚轮缩放</div>
+    </div>
+
+    <section v-else-if="mode === 'network'" class="gm__network">
       <div class="gm__net-head">
         <div class="gm__kicker">关系网 · 点击任一节点看它的故事</div>
         <h3>谁和谁，常被一起提起</h3>
@@ -100,8 +124,18 @@ const props = defineProps({
   movies: { type: Array, default: () => [] },
   knowledge: { type: Object, default: null },
   hovered: { type: Object, default: null },
+  layout: { type: String, default: 'sphere' },
+  colorMode: { type: String, default: 'rating' },
+  regions: { type: Object, default: null },
 })
-defineEmits(['update:mode'])
+defineEmits(['update:mode', 'update:layout', 'update:colorMode'])
+
+const layouts = [
+  { id: 'sphere', zh: '球面' },
+  { id: 'galaxy', zh: '星系' },
+  { id: 'helix', zh: '螺旋' },
+  { id: 'scatter', zh: '评分散布' },
+]
 
 const fmtVotes = (v) => {
   const n = Number(v) || 0
@@ -144,6 +178,15 @@ const words = computed(() => {
     }
   }
   return out.slice(0, 6)
+})
+
+/* ---------- 全球版图：一句真实结论（/insights/regions 现算） ---------- */
+const globeLead = computed(() => {
+  const items = props.regions?.items || []
+  if (!items.length) return '全球版图正在整理中'
+  const top = [...items].sort((a, b) => (b.movies || 0) - (a.movies || 0)).slice(0, 3)
+  const total = items.reduce((s, i) => s + (i.movies || 0), 0)
+  return `${items.length} 个国家/地区里，${top.map((i) => i.country).join('、')} 拍得最多，合计 ${top.reduce((s, i) => s + (i.movies || 0), 0)} 部（共 ${total} 部）。`
 })
 
 /* ---------- 关系网：三句真实结论（现算，不硬编码） ---------- */
@@ -274,9 +317,44 @@ const graphLead = computed(() => {
   pointer-events: none;
 }
 .gm__gg-head { font-family: Georgia, 'Songti SC', serif; font-size: 15px; letter-spacing: 1px; color: var(--cream); }
+/* 布局/配色小胶囊：只有按钮接鼠标，卡片其余部分仍穿透给 3D 画布 */
+.gm__gg-btns, .gm__gg-colors { display: flex; justify-content: flex-end; gap: 5px; margin-top: 9px; }
+.gm__gg-btns button, .gm__gg-colors button {
+  pointer-events: auto;
+  padding: 4px 10px;
+  font-size: 10px;
+  letter-spacing: .5px;
+  color: rgba(246, 239, 227, .82);
+  background: rgba(9, 15, 30, .62);
+  border: 1px solid rgba(232, 182, 90, .38);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+.gm__gg-btns button:hover, .gm__gg-colors button:hover { color: #FFE7B4; border-color: rgba(232, 182, 90, .8); }
+.gm__gg-btns button.is-on, .gm__gg-colors button.is-on {
+  color: #2A1E0C;
+  background: linear-gradient(120deg, #F2C66B, #E8B65A 70%, #D99A3A);
+  border-color: transparent;
+}
+.gm__gg-colors { margin-top: 5px; }
+.gm__gg-colors button { padding: 3px 9px; font-size: 9.5px; }
 .gm__gg-scale { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 8px; font-size: 9.5px; color: var(--muted); }
 .gm__gg-scale i { width: 96px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #0D0887, #7E03A8 26%, #CC4778 52%, #F89540 78%, #F0F921); }
 .gm__gg-tip { margin-top: 8px; font-size: 9.5px; letter-spacing: 1px; color: rgba(232, 182, 90, 0.85); }
+/* 全球版图读图卡：同款编辑式排布，位置在右下 */
+.gm__globe-guide {
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  max-width: 360px;
+  padding: 12px 18px 13px;
+  text-align: right;
+  background: linear-gradient(240deg, rgba(7, 12, 25, 0.86), rgba(7, 12, 25, 0.12));
+  border-right: 2px solid var(--gold);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
 
 /* ---------- 右侧大幅关系网 ---------- */
 .gm__network {

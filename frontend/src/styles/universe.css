@@ -165,8 +165,14 @@ body.u-body-lock .app-main > * { flex: 1; min-height: 0; }
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 48%, rgba(8, 14, 30, 0.14) 0%, rgba(8, 14, 30, 0.52) 68%, rgba(6, 11, 24, 0.8) 100%),
+    radial-gradient(ellipse at 50% 48%, rgba(8, 14, 30, 0.44) 0%, rgba(8, 14, 30, 0.68) 68%, rgba(6, 11, 24, 0.86) 100%),
     linear-gradient(180deg, rgba(7, 12, 26, 0.46) 0%, rgba(7, 12, 26, 0.12) 32%, rgba(7, 12, 26, 0.16) 72%, rgba(7, 12, 26, 0.58) 100%);
+}
+
+/* 全球版图：不用 NASA 星云底，深蓝地球自己的光更清楚 */
+.three-canvas-layer.is-globe {
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(38, 58, 96, 0.55) 0%, rgba(8, 14, 30, 0.88) 62%, #050914 100%);
 }
 
 /* 3D 就绪前的占位视觉：中央核心辉光 + 地平线 */

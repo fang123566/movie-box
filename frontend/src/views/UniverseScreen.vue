@@ -25,13 +25,24 @@
       class="three-canvas-layer"
       :class="{
         'is-dim': mode !== 'room' || view !== 'galaxy',
-        'is-galaxy': mode === 'room' && view === 'galaxy',
+        'is-galaxy': mode === 'room' && view === 'galaxy' && galaxyMode !== 'globe',
+        'is-globe': mode === 'room' && view === 'galaxy' && galaxyMode === 'globe',
       }"
     >
-      <GalaxyGraph
+      <!-- Three.js 粒子宇宙：常驻不卸载 WebGL context，切到类型关系时只暂停动画 -->
+      <ParticleUniverse
+        v-show="galaxyMode !== 'globe'"
         :movies="movies"
-        :paused="mode !== 'room' || view !== 'galaxy' || (galaxyMode === 'network')"
+        :paused="mode !== 'room' || view !== 'galaxy' || galaxyMode !== 'galaxy'"
+        :layout="galaxyLayout"
+        :color-mode="galaxyColor"
         @hover="onGalaxyHover"
+      />
+      <!-- 全球版图：Three.js 地球 + 真实主出品国与类型重合连线 -->
+      <CountryGlobe
+        v-if="galaxyMode === 'globe'"
+        :regions="regions"
+        :movies="movies"
       />
     </div>
 
@@ -100,6 +111,8 @@
         <GalaxyRoom
           v-if="view === 'galaxy'"
           v-model:mode="galaxyMode"
+          v-model:layout="galaxyLayout"
+          v-model:color-mode="galaxyColor"
           v-sketch="{ sel:'.float-card', stagger:0.08, maxDelay:0.9 }"
           :avg-rating="avgRating"
           :sentiment="sentiment"
@@ -107,6 +120,7 @@
           :stats="galaxyStats"
           :movies="movies"
           :knowledge="knowledge"
+          :regions="regions"
           :hovered="hoveredMovie"
         />
 
@@ -186,7 +200,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import gsap from 'gsap'
 import { api } from '../api'
-import GalaxyGraph from '../components/screen/GalaxyGraph.vue'
+import ParticleUniverse from '../components/screen/ParticleUniverse.vue'
+import CountryGlobe from '../components/screen/CountryGlobe.vue'
 import GalaxyRoom from '../components/screen/GalaxyRoom.vue'
 import RankRoom from '../components/screen/RankRoom.vue'
 import FlowRoom from '../components/screen/FlowRoom.vue'
@@ -278,6 +293,9 @@ const view = ref('galaxy')
 /* 星图厅的两种看法：galaxy=3D 星系漫游（默认，星星可悬停）/ network=类型关系网。
    底层 3D 星系始终渲染，只切换上层遮罩与面板；切走展厅时保持选择。 */
 const galaxyMode = ref('galaxy')
+/* 粒子宇宙布局与配色：由星图厅的悬浮控件切换，传入底层 Three.js 画布 */
+const galaxyLayout = ref('sphere')
+const galaxyColor = ref('rating')
 watch(view, (v) => { if (v !== 'galaxy') hoveredMovie.value = null })
 
 /* house = 大厅（四扇门）；room = 展厅（图表 + 两翼面板）。
