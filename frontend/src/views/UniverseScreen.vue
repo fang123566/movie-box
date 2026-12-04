@@ -126,7 +126,6 @@
           :stats="galaxyStats"
           :movies="movies"
           :knowledge="knowledge"
-          :regions="regions"
           :globe="globe"
           :footprint="footprint"
           :hovered="hoveredMovie"

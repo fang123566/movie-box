@@ -26,7 +26,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
     const b = [...document.querySelectorAll('.gm__modes button')].find((x) => x.textContent.includes('全球版图'))
     b?.click()
   })
-  await sleep(2500)
+  await page.waitForSelector('.cg__ctl', { timeout: 20000 })
+  await sleep(400)
   r.base = await page.evaluate(() => ({
     canvas: !!document.querySelector('.cg__host canvas'),
     layerGlobe: !!document.querySelector('.three-canvas-layer.is-globe'),

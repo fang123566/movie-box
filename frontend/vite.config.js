@@ -9,7 +9,6 @@ export default defineConfig({
   // 那会批量删除 node_modules/.vite/deps_temp_* 而触发环境的删除守卫。
   optimizeDeps: {
     include: [
-      '@vueuse/motion',
       'echarts-wordcloud',
       'd3-scale-chromatic',
       'racing-bars',

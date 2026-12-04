@@ -16,7 +16,6 @@ import { api } from '../../api'
 
 const props = defineProps({
   movies: { type: Array, default: () => [] },
-  total: { type: Number, default: 0 },
 })
 const emit = defineEmits(['search'])
 

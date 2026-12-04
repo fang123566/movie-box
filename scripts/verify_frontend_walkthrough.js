@@ -146,10 +146,14 @@ async function shot(page, name) {
     await page.goto(`${BASE}/screen?room=galaxy`, { waitUntil: 'networkidle2' })
     await settle(2400)
     await shot(page, '14-insights.png')
-    const insightsText = await page.evaluate(() => document.body.innerText)
-    // 洞察馆 = /screen 单一路由（旧纵向长页断言「影评总量」随页面废弃）
-    check('洞察大屏渲染（回声室情感面板出数）', insightsText.includes('正面率') && insightsText.length > 200,
-      `textLen=${insightsText.length}`)
+    // 洞察馆 = /screen 单一路由；回声室旧面板已收进星图厅的影评情绪读图卡
+    const insights = await page.evaluate(() => ({
+      len: document.body.innerText.length,
+      echo: !!document.querySelector('.gm__echo-lead')?.textContent?.trim(),
+      galaxy: !!document.querySelector('.three-canvas-layer canvas'),
+    }))
+    check('洞察大屏渲染（星图厅 + 影评情绪出数）', insights.echo && insights.galaxy && insights.len > 200,
+      `textLen=${insights.len}`)
     await page.goto(`${BASE}/about`, { waitUntil: 'networkidle2' })
     await settle(1500)
     await shot(page, '15-about.png')

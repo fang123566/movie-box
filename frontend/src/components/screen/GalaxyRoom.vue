@@ -205,7 +205,6 @@ const props = defineProps({
   hovered: { type: Object, default: null },
   layout: { type: String, default: 'sphere' },
   colorMode: { type: String, default: 'rating' },
-  regions: { type: Object, default: null },
   globe: { type: Object, default: null },
   globeView: { type: String, default: 'earth' },
   footprint: { type: Object, default: null },

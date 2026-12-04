@@ -531,7 +531,6 @@ onMounted(async () => {
       <SearchAside
         v-if="state.tab === 'movies'"
         :movies="movies"
-        :total="movieMeta.total"
         @search="onSearch"
       />
     </div>
