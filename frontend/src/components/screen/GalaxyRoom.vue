@@ -227,7 +227,7 @@ const graphLead = computed(() => {
 .gm__legend { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(232, 182, 90, 0.22); }
 .gm__legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--cream); }
 .lg-dot { display: inline-block; flex: none; border-radius: 50%; }
-.lg-dot--warm { width: 9px; height: 9px; background: linear-gradient(90deg, #5A86C8, #A78BFA 55%, #E8B65A); }
+.lg-dot--warm { width: 9px; height: 9px; background: linear-gradient(90deg, #4C02A1, #CC4778 52%, #F0F921); }
 .lg-dot--big { width: 12px; height: 12px; background: #E8B65A; box-shadow: 0 0 0 3px rgba(232, 182, 90, 0.2); }
 .lg-dot--hub { width: 11px; height: 11px; background: #F2C66B; box-shadow: 0 0 8px rgba(242, 198, 107, 0.6); }
 
@@ -275,7 +275,7 @@ const graphLead = computed(() => {
 }
 .gm__gg-head { font-family: Georgia, 'Songti SC', serif; font-size: 15px; letter-spacing: 1px; color: var(--cream); }
 .gm__gg-scale { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 8px; font-size: 9.5px; color: var(--muted); }
-.gm__gg-scale i { width: 96px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #3D6B99, #5A72B8 26%, #8B5CF6 56%, #D9903A 82%, #C9821F); }
+.gm__gg-scale i { width: 96px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #0D0887, #7E03A8 26%, #CC4778 52%, #F89540 78%, #F0F921); }
 .gm__gg-tip { margin-top: 8px; font-size: 9.5px; letter-spacing: 1px; color: rgba(232, 182, 90, 0.85); }
 
 /* ---------- 右侧大幅关系网 ---------- */

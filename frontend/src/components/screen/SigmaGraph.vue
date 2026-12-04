@@ -33,9 +33,9 @@
 
     <!-- 常驻图例：无边框，直接排在角落 -->
     <div class="sg__legend">
-      <span><i style="background:#E8B65A" />类型</span>
-      <span><i style="background:#5FC2B5" />导演</span>
-      <span><i style="background:#C98B2E" />演员</span>
+      <span><i :style="{ background: KIND_COLOR.genre }" />类型</span>
+      <span><i :style="{ background: KIND_COLOR.director }" />导演</span>
+      <span><i :style="{ background: KIND_COLOR.actor }" />演员</span>
     </div>
     <div v-if="picked" class="sg__reset"><button type="button" @click="clearPick">看全图 ↗</button></div>
   </div>
@@ -49,8 +49,13 @@ import forceAtlas2 from 'graphology-layout-forceatlas2'
 
 const props = defineProps({ knowledge: { type: Object, default: null } })
 
-const KIND_COLOR = { genre: '#E8B65A', director: '#5FC2B5', actor: '#C98B2E' }
+/* 配色来源：Catppuccin Mocha（GitHub 最流行的暗色主题之一，MIT 许可）。
+   在深空底上柔和、高辨识、长时间看不刺眼。 */
+const KIND_COLOR = { genre: '#F9E2AF', director: '#94E2D5', actor: '#CBA6F7' }
 const KIND_NAME = { genre: '类型', director: '导演', actor: '演员' }
+const EDGE_GENRE = 'rgba(249, 226, 175, 0.40)'
+const EDGE_PERSON = 'rgba(205, 214, 244, 0.24)'
+const NODE_LABEL = '#CDD6F4'
 const SETTINGS = {
   renderEdgeLabels: false,
   labelDensity: 0.72,
@@ -95,7 +100,7 @@ function buildGraph(k) {
       // 类型 11~22px，影人 7~15px（屏幕像素半径）——放大到主视觉可读
       size: isGenre ? 11 + Math.sqrt((n.value || 0) / maxVal) * 11 : 7 + Math.sqrt((n.value || 0) / maxVal) * 8,
       color: KIND_COLOR[kind],
-      labelColor: '#F6EFE3',
+      labelColor: NODE_LABEL,
     })
   })
 
@@ -107,7 +112,7 @@ function buildGraph(k) {
       lift: l.lift || 0,
       linkKind: l.kind || '',
       size: Math.min(5.5, 0.55 + Math.log2(1 + (l.weight || 0)) * 0.6),
-      color: l.kind === 'genre-genre' ? 'rgba(232,182,90,0.42)' : 'rgba(214,196,160,0.24)',
+      color: l.kind === 'genre-genre' ? EDGE_GENRE : EDGE_PERSON,
     })
   }
 
@@ -147,13 +152,13 @@ function createRenderer(k) {
     nodeReducer: (node, data) => {
       if (!picked.value) return data
       const keep = node === picked.value.id || graph.areNeighbors(node, picked.value.id)
-      return keep ? data : { ...data, color: 'rgba(232,182,90,0.10)', label: '' }
+      return keep ? data : { ...data, color: 'rgba(205,214,244,0.12)', label: '' }
     },
     edgeReducer: (edge, data) => {
       if (!picked.value) return data
       const [a, b] = graph.extremities(edge)
       const keep = a === picked.value.id || b === picked.value.id
-      return keep ? { ...data, color: 'rgba(232,182,90,0.85)' } : { ...data, color: 'rgba(232,182,90,0.03)' }
+      return keep ? { ...data, color: 'rgba(249,226,175,0.88)' } : { ...data, color: 'rgba(205,214,244,0.03)' }
     },
   })
   renderer.on('clickNode', ({ node }) => { picked.value = makePick(node); renderer.refresh() })
@@ -190,36 +195,36 @@ onBeforeUnmount(() => {
 }
 .sg__legend, .sg__reset {
   position: absolute; bottom: 2px; left: 2px;
-  display: flex; gap: 14px; font-size: 10px; color: rgba(246, 239, 227, 0.66);
+  display: flex; gap: 14px; font-size: 10px; color: rgba(205, 214, 244, 0.68);
 }
 .sg__legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
 .sg__reset { left: auto; right: 2px; }
 .sg__reset button {
-  border: none; background: none; color: #E8B65A; font-size: 10px;
-  padding: 0; cursor: pointer; border-bottom: 1px solid rgba(232, 182, 90, 0.4);
+  border: none; background: none; color: #F9E2AF; font-size: 10px;
+  padding: 0; cursor: pointer; border-bottom: 1px solid rgba(249, 226, 175, 0.42);
 }
 .sg__card {
   position: absolute; right: 2px; top: 2px; width: 218px;
   padding: 12px 14px;
-  background: linear-gradient(155deg, rgba(11, 18, 34, 0.9), rgba(8, 13, 26, 0.78));
-  border-left: 2px solid #E8B65A;
+  background: linear-gradient(155deg, rgba(24, 24, 37, 0.92), rgba(17, 17, 27, 0.82));
+  border-left: 2px solid #F9E2AF;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
   backdrop-filter: blur(10px);
-  color: #F6EFE3;
+  color: #CDD6F4;
 }
 .sg__card-top { display: flex; align-items: center; justify-content: space-between; }
 .sg__kind { font-size: 9px; letter-spacing: 2px; }
-.sg__close { border: none; background: none; color: rgba(246, 239, 227, 0.5); font-size: 17px; line-height: 1; cursor: pointer; padding: 0 2px; }
-.sg__card h4 { margin: 6px 0 5px; font-family: Georgia, 'Songti SC', serif; font-size: 16px; font-weight: 400; line-height: 1.3; }
-.sg__card-stat { margin: 0 0 9px; font-size: 10.5px; color: rgba(246, 239, 227, 0.72); }
-.sg__card-stat b { color: #E8B65A; font-family: var(--u-font-tech); font-size: 12px; }
-.sg__card-rel { border-top: 1px solid rgba(232, 182, 90, 0.2); padding-top: 7px; }
-.sg__rel-title { font-size: 9px; letter-spacing: 1px; color: rgba(232, 182, 90, 0.8); }
+.sg__close { border: none; background: none; color: rgba(205, 214, 244, 0.5); font-size: 17px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.sg__card h4 { margin: 6px 0 5px; font-family: Georgia, 'Songti SC', serif; font-size: 16px; font-weight: 400; line-height: 1.3; color: #F9E2AF; }
+.sg__card-stat { margin: 0 0 9px; font-size: 10.5px; color: rgba(205, 214, 244, 0.72); }
+.sg__card-stat b { color: #F9E2AF; font-family: var(--u-font-tech); font-size: 12px; }
+.sg__card-rel { border-top: 1px solid rgba(249, 226, 175, 0.2); padding-top: 7px; }
+.sg__rel-title { font-size: 9px; letter-spacing: 1px; color: rgba(249, 226, 175, 0.8); }
 .sg__rel-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 10.5px; }
 .sg__rel-row i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
 .sg__rel-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sg__rel-w { color: rgba(246, 239, 227, 0.55); font-size: 10px; }
-.sg__card-hint { margin: 9px 0 0; font-size: 9px; color: rgba(246, 239, 227, 0.4); }
+.sg__rel-w { color: rgba(205, 214, 244, 0.55); font-size: 10px; }
+.sg__card-hint { margin: 9px 0 0; font-size: 9px; color: rgba(205, 214, 244, 0.4); }
 .sg-card-enter-active, .sg-card-leave-active { transition: opacity 0.22s ease, transform 0.22s ease; }
 .sg-card-enter-from, .sg-card-leave-to { opacity: 0; transform: translateX(10px); }
 </style>

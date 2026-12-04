@@ -11,6 +11,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ForceGraph3D from '3d-force-graph'
+import { interpolatePlasma } from 'd3-scale-chromatic'
 
 const props = defineProps({
   movies: { type: Array, default: () => [] },
@@ -28,14 +29,14 @@ const fmtVotes = (v) => {
   return n >= 10000 ? `${(n / 10000).toFixed(1)} 万` : n.toLocaleString('zh-CN')
 }
 
-/* 评分 → 颜色：冷蓝(低) → 紫(中) → 暖金(高)，用户一眼能读出"暖=高分" */
+/* 评分 → 颜色：matplotlib plasma 感知均匀色标（D3 d3-scale-chromatic，ISC），
+   深紫(低) → 品红 → 橙 → 亮黄(高)，与 NASA 深空底天然合拍，且"越暖=越高分"一眼可读。
+   评分域 5.5~9.5 线性映射，clamp 防越界；0.08 起步避免低分星暗到看不见。 */
 function ratingColor(r) {
-  const n = Number(r) || 0
-  if (n >= 8.3) return '#C9821F'
-  if (n >= 7.9) return '#D9903A'
-  if (n >= 7.4) return '#8B5CF6'
-  if (n >= 6.9) return '#5A72B8'
-  return '#3D6B99'
+  const n = Number(r)
+  if (!Number.isFinite(n)) return interpolatePlasma(0.08)
+  const t = Math.min(1, Math.max(0, (n - 5.5) / 4))
+  return interpolatePlasma(0.08 + t * 0.84)
 }
 
 /* 真实数据 → 图数据：类型枢纽 + 影片节点 + 归属连线 */
@@ -144,7 +145,7 @@ onMounted(() => {
   graph = ForceGraph3D()(host.value)
     .nodeId('id')
     .nodeLabel(nodeLabel)
-    .nodeColor((n) => (n.kind === 'genre' ? '#D9A441' : ratingColor(n.rating)))
+    .nodeColor((n) => (n.kind === 'genre' ? interpolatePlasma(0.97) : ratingColor(n.rating)))
     .nodeVal((n) => n.val)
     .nodeRelSize(1.5)
     .nodeOpacity(0.92)

@@ -11,6 +11,7 @@ export default defineConfig({
     include: [
       '@vueuse/motion',
       'echarts-wordcloud',
+      'd3-scale-chromatic',
     ],
   },
   server: {
