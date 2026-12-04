@@ -56,12 +56,13 @@
 // ============================================================
 import * as THREE from 'three'
 
-/** 四扇门：两近两中，横向收束成 V 字；两排间隔 15.5 单位 */
+/** 五扇门：两近、两中、尽头正中一扇（数据年鉴）；中排间隔 15.5 单位 */
 export const DOOR_POS = [
   { x: -3.15, z: -8.5 },
   { x: 3.15, z: -8.5 },
   { x: -2.15, z: -24 },
   { x: 2.15, z: -24 },
+  { x: 0, z: -39.5 },
 ]
 /** 中央电影盒子的位置：开盒后退回走廊里的位置 */
 export const BOX_POS = { x: 0, y: 0, z: -5.0 }
@@ -356,11 +357,11 @@ function boxFaceTexture() {
   g.fillText('M O V I E   B O X', 256, 372)
   g.font = '20px "Kaiti SC", KaiTi, Georgia, serif'
   g.fillStyle = 'rgba(74,60,44,.72)'
-  g.fillText('四 间 展 厅 · 五 万 条 影 评', 256, 414)
-  // 底部四点 = 四间展厅
+  g.fillText('五 间 展 厅 · 五 万 条 影 评', 256, 414)
+  // 底部五点 = 五间展厅（含尽头的数据年鉴）
   g.fillStyle = '#A67C2E'
-  for (let k = 0; k < 4; k++) {
-    g.beginPath(); g.arc(216 + k * 20, 448, 3.6, 0, Math.PI * 2); g.fill()
+  for (let k = 0; k < 5; k++) {
+    g.beginPath(); g.arc(206 + k * 20, 448, 3.6, 0, Math.PI * 2); g.fill()
   }
   return asTexture(c)
 }

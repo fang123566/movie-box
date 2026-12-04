@@ -84,9 +84,9 @@
     <header class="ih__masthead">
       <span class="ih__kicker">影评洞察馆 · THE INSIGHT ARCHIVE</span>
       <h1 v-if="phase === 'sealed'" class="ih__title">一只盒子，<br />装着五万条影评</h1>
-      <h1 v-else class="ih__title">把五万条影评，<br />摊开成四间展厅</h1>
+      <h1 v-else class="ih__title">把五万条影评，<br />摊开成五间展厅</h1>
       <svg class="ih__rule" viewBox="0 0 260 14" aria-hidden="true"><path d="M4 8C40 3 80 12 120 7c40-5 80 4 136-1" /></svg>
-      <p v-if="phase === 'sealed'" class="ih__lede">里面是四间展厅。先打开盒子。</p>
+      <p v-if="phase === 'sealed'" class="ih__lede">里面是五间展厅。先打开盒子。</p>
       <p v-else class="ih__lede">每一间，都是一种读法。</p>
       <p v-if="phase === 'sealed'" class="ih__ctrl">点盒子开封 · 或向下滚动</p>
       <p v-else class="ih__ctrl">滚轮向里走 · 拖拽环视 · 推门进入</p>
@@ -134,7 +134,7 @@
       @blur="boxHover = 0"
       @click="openBox"
     >
-      <span class="ih__box-seal">封 · 四间展厅</span>
+      <span class="ih__box-seal">封 · 五间展厅</span>
       <span class="ih__box-tag">✦ 打开电影盒子</span>
       <span class="ih__box-hint">点一下，或向下滚动</span>
     </button>
@@ -342,7 +342,8 @@ function enter(room, i, ev) {
   }
   hover.value = i
   fly.idx = i
-  fly.x = Math.sign((props.rooms.length ? [0, 1, 0, 1][i] : 0) - 0.5) || 0
+  // 尽头那扇门（index 4）走中轴，其余按左右两列错位飞入
+  fly.x = Math.sign(([0, 1, 0, 1, 0.5][i] ?? 0.5) - 0.5) || 0
   fly.t = 1
   entering.value = true
   timer = setTimeout(() => emit('enter', room.key), OPEN_MS - 140)

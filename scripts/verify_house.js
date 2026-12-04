@@ -2,8 +2,8 @@
 // 影评洞察馆 · 大厅/房间导航回归（/screen）
 // 用法：NODE_PATH=<frontend/node_modules> node scripts/verify_house.js http://localhost:8080
 //
-// 覆盖：大厅渲染 · 四扇门 · 门牌悬停 · 推门进展厅 · 展厅隔离（无串门/门牌直达跨厅入口）·
-//       回大厅 · 展厅面板/影评流 · 3D 层按模式压暗 · 各房面板对应 · 移动端无溢出 · 0 报错
+// 覆盖：大厅渲染 · 五扇门（含数据年鉴）· 门牌悬停 · 推门进展厅 · 展厅隔离（无串门/门牌直达跨厅入口）·
+//       回大厅 · 展厅面板/影评流 · 3D 层按模式压暗 · 各房面板对应 · 书房翻页 · 移动端无溢出 · 0 报错
 // ============================================================
 const puppeteer = require('puppeteer-core')
 const fs = require('fs')
@@ -49,7 +49,7 @@ async function openBox(p) {
   await sleep(1400)
   await openBox(page)
 
-  /* ---------- 大厅（A24 编辑式首页：四间展厅作章节索引 + 主编精选栏） ---------- */
+  /* ---------- 大厅（A24 编辑式首页：五间展厅作章节索引 + 主编精选栏） ---------- */
   const house = await page.evaluate(() => {
     const ih = document.querySelector('.ih')
     const r = ih.getBoundingClientRect()
@@ -67,9 +67,9 @@ async function openBox(p) {
     }
   })
   check('大厅渲染满屏', house.w > 1200 && house.h > 500, `${house.w}×${house.h}`)
-  check('四间展厅', house.doors === 4, `${house.doors} 间`)
-  check('展厅名齐全', house.names.join('/') === '口碑星图/口碑排名/年代流向/口碑分歧', house.names.join('/'))
-  check('序号 01–04', house.noCount === 4, `${house.noCount} 枚`)
+  check('五间展厅', house.doors === 5, `${house.doors} 间`)
+  check('展厅名齐全', house.names.join('/') === '口碑星图/口碑排名/年代流向/口碑分歧/数据年鉴', house.names.join('/'))
+  check('序号 01–05', house.noCount === 5, `${house.noCount} 枚`)
   check('大厅模式收起 HUD 图表区', house.hudHidden)
   check('大厅保留顶栏', house.topBarShown)
   check('大厅压暗 3D 星系层', house.canvasDim)
@@ -101,7 +101,7 @@ async function openBox(p) {
     nav: !!document.querySelector('.room-nav'),
     plate: (document.querySelector('.room-nav__plate b') || {}).textContent,
     leftPanel: !document.querySelector('.left-panel'),
-    rankRoom: !!document.querySelector('.rank-room'),
+    flowRoom: !!document.querySelector('.flow-room'),
     stream: !!document.querySelector('.stream-track'),
     canvasDim: document.querySelector('.three-canvas-layer').classList.contains('is-dim'),
     // 展厅内不应存在跳到其他展厅的入口（串门 / 门牌直达）
@@ -113,9 +113,9 @@ async function openBox(p) {
   }))
   check('进入展厅（大厅退场）', room.houseGone)
   check('馆内导览条出现', room.nav)
-  check('门牌正确', room.plate === '口碑排名', room.plate)
+  check('门牌正确', room.plate === '年代流向', room.plate)
   check('旧两翼面板已移除（改用专属舞台）', room.leftPanel)
-  check('进入 rank 厅出现 RankRoom 专属舞台', room.rankRoom)
+  check('进入 flow 厅出现 FlowRoom 专属舞台', room.flowRoom)
   check('底部影评流回归', room.stream)
   check('进入的是图表厅 → 3D 星系层仍压暗', room.canvasDim)
   check('展厅内无串门入口（上一间/下一间）', room.goBtns === 0, `go=${room.goBtns}`)
@@ -162,7 +162,7 @@ async function openBox(p) {
     }
   })
   check('导览图打开（手绘纸卡 + 走廊）', mapHouse.open && mapHouse.corridor)
-  check('导览图四间展厅', mapHouse.rooms === 4, `${mapHouse.rooms} 间`)
+  check('导览图五间展厅', mapHouse.rooms === 5, `${mapHouse.rooms} 间`)
   check('大厅模式全部可点（无锁定）', mapHouse.locked === 0 && mapHouse.cur === 0, `locked=${mapHouse.locked}`)
   check('大厅图钉标注入口', mapHouse.hall === '大厅', mapHouse.hall)
   check('大厅模式无回大厅按钮（本就在大厅）', !mapHouse.backBtn)
@@ -179,7 +179,7 @@ async function openBox(p) {
     plate: (document.querySelector('.room-nav__plate b') || {}).textContent,
     mapBtn: !!document.querySelector('.room-nav__map'),
   }))
-  check('导览图点房间传送进展厅', mapEnter.mapGone && mapEnter.plate === '口碑排名', mapEnter.plate)
+  check('导览图点房间传送进展厅', mapEnter.mapGone && mapEnter.plate === '年代流向', mapEnter.plate)
   check('展厅导览图圆钮在位', mapEnter.mapBtn)
 
   /* ---------- 返回按钮加强版：尺寸 + 高对比（用户 2026-10-22 第三次反馈） ---------- */
@@ -206,7 +206,7 @@ async function openBox(p) {
       curName: (rooms.find((r) => r.classList.contains('is-cur'))?.querySelector('.im__room-name') || {}).textContent,
     }
   })
-  check('展厅地图仅高亮当前房', mapRoom.cur === 1 && mapRoom.curName === '口碑排名', `cur=${mapRoom.cur} ${mapRoom.curName}`)
+  check('展厅地图仅高亮当前房', mapRoom.cur === 1 && mapRoom.curName === '年代流向', `cur=${mapRoom.cur} ${mapRoom.curName}`)
   check('展厅地图其余房锁定（不串门）', mapRoom.locked === 4, `locked=${mapRoom.locked}`)
   check('展厅地图「你在这里」图钉', mapRoom.here === '你在这里', mapRoom.here)
   check('展厅地图带回大厅按钮', mapRoom.backBtn)
@@ -232,7 +232,7 @@ async function openBox(p) {
      "越晚越坏"的雷；此处仍等页面存活 6 秒，确认悬停/点击展厅卡始终有效） ---------- */
   await sleep(6000)
   const d6 = await page.evaluate(() => {
-    const r = document.querySelectorAll('.ih__room')[4].getBoundingClientRect()
+    const r = document.querySelectorAll('.ih__room')[3].getBoundingClientRect()
     return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }
   })
   await page.mouse.move(d6.x, d6.y, { steps: 10 })
@@ -279,6 +279,33 @@ async function openBox(p) {
     check(`展厅[${key}] 旧两翼面板已移除`, noSide)
     check(`展厅[${key}] 专属舞台组件到位`, found, sels.join(' / '))
   }
+
+  /* ---------- 第五间展厅：数据年鉴（精装书只在这间房里出现，不再是独立路由） ---------- */
+  await page.goto(BASE + '/screen?room=annual', { waitUntil: 'networkidle2', timeout: 60000 })
+  await page.waitForSelector('.book-cover', { timeout: 20000 })
+  await sleep(900)
+  const book0 = await page.evaluate(() => ({
+    plate: (document.querySelector('.room-nav__plate b') || {}).textContent,
+    cover: !!document.querySelector('.book-cover__scene'),
+    pages: document.querySelectorAll('.stf__item').length,
+  }))
+  check('书房门牌 + 精装书封面在位', book0.plate === '数据年鉴' && book0.cover, book0.plate)
+  check('翻页壳 20 个单页就绪', book0.pages === 20, `pages=${book0.pages}`)
+  await page.evaluate(() => document.querySelector('.book-cover__scene').click())
+  await sleep(1800)
+  await page.evaluate(() => document.querySelectorAll('.book__dot')[1].click())
+  await sleep(2600)
+  const book1 = await page.evaluate(() => ({
+    active: [...document.querySelectorAll('.book__dot')].findIndex((x) => x.classList.contains('is-on')),
+    talk: !!document.querySelector('.book__talk-float'),
+    chart: !!document.querySelector('.byc__chart canvas'),
+    chartW: document.querySelector('.byc__chart canvas')?.width || 0,
+    kpi: (document.querySelectorAll('.stf__item')[2]?.innerText || '').includes('票房合计'),
+  }))
+  check('书页可翻到票房章节', book1.active === 1 && book1.kpi, `active=${book1.active}`)
+  check('书页图表真渲染（非空白）', book1.chart && book1.chartW > 0, `canvasW=${book1.chartW}`)
+  check('书页保留角色对话入口', book1.talk)
+  await page.screenshot({ path: `${OUT}/screen-room-annual.png` })
 
   /* ---------- 2026-11-01 新增：馆长洞察卡 / 评分分化榜 / 地区气泡图 ---------- */
   // 大厅洞察卡：house 模式底部托盘，真实分析结论 + 点卡直达展厅

@@ -45,7 +45,7 @@ async function shot(page, name) {
   await go('/map', 3000)
   await shot(page, 'pg-04-map.png')
 
-  await go('/analytics', 3500)
+  await go('/screen', 3500)
   await shot(page, 'pg-05-analytics.png')
 
   await go('/login', 1500)

@@ -132,9 +132,9 @@ async function shot(page, name) {
 
     // ---------- 5. 洞察页与说明页（真实等待动画结束） ----------
     console.log('== 5. 洞察页 / 说明页 ==')
-    await page.goto(`${BASE}/insights`, { waitUntil: 'networkidle2' })
+    await page.goto(`${BASE}/screen`, { waitUntil: 'networkidle2' })
     await settle(1800)
-    // /insights 重定向到 /screen；2026-10-22 起 /screen 默认是「洞察馆大厅」。
+    // 数据分析只保留 /screen 一个入口；2026-10-22 起默认是「洞察馆大厅」。
     // 2026-11-04 起大厅首屏是合盒状态（先打开电影盒子才看得到门），
     // 旧断言用的 .ih__door 早已随 CSS 3D 走廊改成 .ih__room，这里同步到新契约。
     const insPath = new URL(page.url()).pathname
@@ -142,12 +142,12 @@ async function shot(page, name) {
       const ih = document.querySelector('.ih')
       return !!ih && ih.classList.contains('is-sealed') && document.querySelectorAll('.ih__room').length === 5
     })
-    check('/insights 重定向到合盒大厅（先开盒才见门）', insPath === '/screen' && atHouse, `${insPath} house=${atHouse}`)
+    check('/screen 直达合盒大厅（先开盒才见门）', insPath === '/screen' && atHouse, `${insPath} house=${atHouse}`)
     await page.goto(`${BASE}/screen?room=galaxy`, { waitUntil: 'networkidle2' })
     await settle(2400)
     await shot(page, '14-insights.png')
     const insightsText = await page.evaluate(() => document.body.innerText)
-    // /insights 已重定向到 /screen 全屏大屏（旧纵向长页断言「影评总量」随页面废弃）
+    // 洞察馆 = /screen 单一路由（旧纵向长页断言「影评总量」随页面废弃）
     check('洞察大屏渲染（回声室情感面板出数）', insightsText.includes('正面率') && insightsText.length > 200,
       `textLen=${insightsText.length}`)
     await page.goto(`${BASE}/about`, { waitUntil: 'networkidle2' })

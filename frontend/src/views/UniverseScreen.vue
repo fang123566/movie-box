@@ -74,7 +74,7 @@
            星系视图只显示标签、不显示图表面板；切到图表视图再展开面板 -->
       <!-- 馆内导览：回大厅 / 当前展厅门牌 / 串门 / 四扇门直达
            （原 16s 自动轮播停用：房间是"走进去"的，不该自己换房） -->
-      <div v-show="mode === 'room'" class="stage-dock" :class="{ 'is-wide': !curView.left.length && !curView.right.length }" @pointerenter="hudHover = true" @pointerleave="hudHover = false">
+      <div v-show="mode === 'room'" class="stage-dock" :class="{ 'is-wide': !curView.left.length && !curView.right.length, 'is-book': view === 'annual' }" @pointerenter="hudHover = true" @pointerleave="hudHover = false">
         <div class="room-nav">
           <!-- 回大厅按钮已移到页面左上角（见下方 .room-nav__back），此处仅留导览图 + 门牌 -->
           <button class="room-nav__map" type="button" aria-label="打开导览图" title="导览图" @click="mapOpen = true">
@@ -101,6 +101,9 @@
           :movies="movies"
           :knowledge="knowledge"
         />
+
+        <!-- 第五间：数据年鉴（精装书）—— 只在这间房里翻页 -->
+        <AnnualBook v-else-if="view === 'annual'" />
 
         <!-- 其余展厅：每间各自一套排版（专属舞台组件），玻璃面板仅作承托 -->
         <div v-else class="stage-panel stage-panel--bare">
@@ -187,6 +190,8 @@ import RollingNumber from '../components/screen/RollingNumber.vue'
 import InsightHouse from '../components/screen/InsightHouse.vue'
 import InsightMap from '../components/screen/InsightMap.vue'
 import MovieBackdrop from '../components/screen/MovieBackdrop.vue'
+// 第五间展厅：精装书数据年鉴，只在这间房里翻页（不再是 /screen 整页形态）
+import AnnualBook from '../components/screen/AnnualBook.vue'
 
 const root = ref(null)
 const hudHover = ref(false)
@@ -258,6 +263,8 @@ const VIEWS = [
     left: [], right: [] },
   { key: 'diverge', zh: '口碑分歧', icon: '⚖️', desc: '豆瓣评分和这里的口碑，不一定一致', glow: '#7D3C1E', tint: '#A67C2E',
     left: [], right: [] },
+  { key: 'annual', zh: '数据年鉴', icon: '📖', desc: '推开这扇门，是一本可以翻的数据年鉴', glow: '#5C4326', tint: '#8B5E1C',
+    left: [], right: [] },
 ]
 
 const view = ref('galaxy')
@@ -272,7 +279,7 @@ const curView = computed(() => VIEWS[roomIdx.value] || VIEWS[0])
 
 /* 数据展厅 = 可纵向滚动的长页（用户 2026-11-02："数据页面可以加长，不用固定页面大小"）。
    星图厅是 3D 全景，保持一屏不滚；大厅也保持一屏。 */
-const isScroll = computed(() => mode.value === 'room' && view.value !== 'galaxy')
+const isScroll = computed(() => mode.value === 'room' && view.value !== 'galaxy' && view.value !== 'annual')
 
 /* 切房/回大厅时把滚动位置归零，避免带着上一间展厅的滚动偏移进来 */
 function resetScroll() {
@@ -677,6 +684,13 @@ function toggleFs() {
 /* 1280 左右舞台区只有 584px，全量导览条会换行把面板挤矮（实测 78px 两行）→ 收起次要项 */
 @media (max-width: 1360px) {
   .room-nav__plate span, .room-nav__go { display: none; }
+}
+
+/* ---------- 第五间 · 数据年鉴：书壳填满舞台，不留玻璃面板的白边 ---------- */
+.stage-dock.is-book { left: 24px; right: 24px; }
+.stage-dock.is-book > .book { flex: 1 1 auto; min-height: 0; width: 100%; }
+@media (max-width: 900px) {
+  .stage-dock.is-book { left: 0; right: 0; top: 72px; bottom: 96px; }
 }
 
 /* ---------- 鼠标暖光层（跟随指针的柔光，长页滚动时固定不动） ---------- */

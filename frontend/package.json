@@ -19,6 +19,7 @@
     "gsap": "^3.15.0",
     "leaflet": "^1.9.4",
     "maath": "^0.10.8",
+    "page-flip": "^2.0.7",
     "postprocessing": "^6.39.5",
     "puppeteer-core": "^25.14.0",
     "three": "^0.186.1",

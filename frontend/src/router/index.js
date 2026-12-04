@@ -51,17 +51,8 @@ const routes = [
     component: () => import('../views/NowPlayingView.vue'),
     meta: { title: '院线热映档案' },
   },
-  {
-    // 豆瓣 × 预告片 联合洞察已并入影评洞察大屏（/screen）。
-    path: '/douban-insights',
-    redirect: '/screen',
-  },
-  // 影评洞察 = 全屏数据分析大屏（用户 2026-10-19 明确：洞察页不要再做成
-  // 纵向长网页，数据分析大屏本身就是影评洞察页）。原纵向长页 AnalyticsView /
-  // InsightsView 与其子组件已于 2026-10-20 清理（被大屏取代、零路由引用），
-  // 两个旧入口（/analytics、/insights）统一收敛到同一个全屏 HUD。
-  { path: '/analytics', redirect: '/screen' },
-  { path: '/insights', redirect: '/screen' },
+  // 数据分析只保留 /screen 一个入口：旧 /analytics、/insights、
+  // /douban-insights 别名与精装书视图路由已全部删除，不再留第二套页面。
   // 发现页已移除（2026-10-20 用户：与其他页面冲突——热门榜/类型混搭/盲盒/足迹地图
   // 在首页与各自页面都有，且热门榜空置）。旧书签 /discover、/for-you 统一回首页。
   { path: '/discover', redirect: '/' },
@@ -92,7 +83,9 @@ const routes = [
     meta: { title: '项目说明' },
   },
   {
-    // 影评洞察：四间数据展厅，由大厅进入各自的分析视图。
+    // 影评洞察 = 四间展厅（口碑星图 / 口碑排名 / 年代流向 / 口碑分歧）。
+    // 大厅选门进展厅，深链 /screen?room=galaxy|rank|flow|diverge 直达。
+    // 保留导航栏，只隐藏站点页脚（本页自带影评流页脚）。
     path: '/screen',
     name: 'screen',
     component: () => import('../views/UniverseScreen.vue'),

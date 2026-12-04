@@ -41,7 +41,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   await shot(page, 'style-02-login.png')
 
   // 3. 洞察页
-  await page.goto(BASE + '/insights', { waitUntil: 'networkidle2', timeout: 40000 })
+  await page.goto(BASE + '/screen', { waitUntil: 'networkidle2', timeout: 40000 })
   await sleep(2500)
   await shot(page, 'style-03-insights.png')
 
