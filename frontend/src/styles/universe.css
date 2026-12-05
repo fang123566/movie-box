@@ -1243,3 +1243,46 @@ body.u-body-lock .app-main > * { flex: 1; min-height: 0; }
   transform: perspective(900px) rotateX(1.6deg) translateY(-4px);
   box-shadow: 0 26px 52px rgba(96, 68, 38, .24), inset 0 1px 0 rgba(255, 255, 255, .9);
 }
+
+/* ==================================================================
+   9. 口碑排名 · 无框通栏（2026-12-05 用户要求"去掉最外层的大方框"）
+   ------------------------------------------------------------------
+   原版有两层"框"：根容器 .rank-room 的米色矩形 + 顶部 RoomHero 手绘大卡。
+   这里把整页改成一张连续铺满的纸：舞台左右不再留白、根容器不描边不投影，
+   不透明纸面压住底层海报墙，但边界落在视口之外，看不到任何外框。
+   刊头与图表的分区只靠细线和留白（见 RankRoom.vue）。其余展厅不受影响。
+   ================================================================== */
+/* 2026-12-05「固定在一个页面，不要纵向太长」：
+   口碑页从 is-scroll 长页模式切回单屏模式（与星图厅同级）。
+   舞台回到 absolute 定位（top70 / bottom116），这里把左右 44px 边距清零通栏，
+   并把中间层的最小高度全部解除——之前 is-scroll 给房间强制 1620px，正是长页根源。 */
+.dashboard-container.is-rank .stage-dock {
+  left: 0;
+  right: 0;
+  max-width: none;
+  padding: 6px 0 0;
+  background: #FBF8F1;
+}
+.dashboard-container.is-rank .stage-panel--bare {
+  padding: 4px 30px 10px;
+  background: #FBF8F1;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.dashboard-container.is-rank .stage-panel__inner,
+.dashboard-container.is-rank .stage-panel__inner > .rank-room {
+  min-height: 0;
+  height: 100%;
+}
+.dashboard-container.is-rank .stage-panel__inner > .rank-room {
+  z-index: 2;
+  background: transparent;
+  box-shadow: none;
+}
+@media (max-width: 900px) {
+  .dashboard-container.is-rank .stage-dock { padding: 4px 0 0; }
+  .dashboard-container.is-rank .stage-panel--bare { padding: 4px 16px 8px; }
+}

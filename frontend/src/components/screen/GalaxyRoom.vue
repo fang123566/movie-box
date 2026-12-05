@@ -120,7 +120,8 @@
 
     <!-- ===== 星系漫游：3D 星系在底层透出，这里只放读图指南 ===== -->
     <div v-if="mode === 'galaxy'" class="gm__galaxy-guide">
-      <div class="gm__gg-head">把鼠标移到星星上，看看是哪部电影</div>
+      <div class="gm__gg-head">把鼠标移到彩色星点上，看看是哪部电影</div>
+      <div class="gm__gg-note">彩色星点 = 200 部热门真片；淡蓝星尘只是背景</div>
       <!-- 四种布局：参考 Three.js 粒子星空，切换时星点平滑变形 -->
       <div class="gm__gg-btns" role="group" aria-label="星系布局">
         <button
@@ -436,6 +437,7 @@ const graphLead = computed(() => {
   pointer-events: none;
 }
 .gm__gg-head { font-family: Georgia, 'Songti SC', serif; font-size: 15px; letter-spacing: 1px; color: var(--cream); }
+.gm__gg-note { margin-top: 4px; font-size: 10px; letter-spacing: .4px; color: rgba(246, 239, 227, .58); }
 /* 布局/配色小胶囊：只有按钮接鼠标，卡片其余部分仍穿透给 3D 画布 */
 .gm__gg-btns, .gm__gg-colors { display: flex; justify-content: flex-end; gap: 5px; margin-top: 9px; }
 .gm__gg-btns button, .gm__gg-colors button {

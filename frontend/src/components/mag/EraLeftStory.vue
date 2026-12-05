@@ -25,7 +25,7 @@
         <PosterRail :items="posters" tight class="era__rail" />
       </template>
 
-      <!-- 02 九十年代：主海报 + 候选小卡 -->
+      <!-- 02 中段年代：主海报 + 候选小卡 -->
       <template v-else-if="variant === 2">
         <div class="hero">
           <button type="button" class="hero__main" :style="posterStyle(featured)" @click="go(featured)">
@@ -62,17 +62,19 @@
         </div>
       </template>
 
-      <!-- 04 中段年代：大引文 + 聚光灯 -->
+      <!-- 04 中段年代：整幅海报 + 贴页引文 + 数据侧栏 -->
       <template v-else-if="variant === 4">
         <div class="spot">
-          <div class="spot__quote">
-            <span>这一段的话</span>
-            <blockquote>“{{ quote }}”</blockquote>
-            <small>—— {{ titleOf(featured) }}</small>
+          <div class="spot__left">
+            <button type="button" class="spot__poster" :style="posterStyle(featured)" @click="go(featured)">
+              <span>{{ ratingOf(featured) }} 分</span>
+            </button>
+            <div class="spot__quote">
+              <span>这一段的话</span>
+              <blockquote>“{{ quote }}”</blockquote>
+              <small>—— {{ titleOf(featured) }}</small>
+            </div>
           </div>
-          <button type="button" class="spot__poster" :style="posterStyle(featured)" @click="go(featured)">
-            <span>{{ ratingOf(featured) }} 分</span>
-          </button>
           <div class="spot__side">
             <div v-for="s in stats" :key="s.k" class="spot__stat"><b>{{ s.v }}</b><span>{{ s.k }}</span></div>
             <p class="spot__people">常客导演<br /><b>{{ topDirectors.join(' · ') || '—' }}</b></p>
@@ -80,7 +82,7 @@
         </div>
       </template>
 
-      <!-- 05 2010s：四格剧照墙 -->
+      <!-- 05 四格剧照墙 -->
       <template v-else-if="variant === 5">
         <div class="quad">
           <div class="quad__head"><span>四张脸，四个故事</span><b>{{ chapter.zh }}</b></div>
@@ -96,7 +98,7 @@
         </div>
       </template>
 
-      <!-- 06 2015—2019：类型账本 -->
+      <!-- 06 类型账本 -->
       <template v-else-if="variant === 6">
         <div class="led">
           <div class="led__intro"><span>这一段的账本</span><b>{{ chapter.zh }}</b></div>
@@ -112,10 +114,10 @@
         </div>
       </template>
 
-      <!-- 07 疫情三年：三张海报并置 -->
+      <!-- 07 三张海报并置 -->
       <template v-else-if="variant === 7">
         <div class="trip">
-          <div class="trip__head"><span>三年，三种底色</span><b>{{ chapter.zh }}</b></div>
+          <div class="trip__head"><span>三种底色</span><b>{{ chapter.zh }}</b></div>
           <div class="trip__cols">
             <button v-for="m in top(3)" :key="m.movie_id" type="button" class="trip__cell" @click="go(m)">
               <span class="trip__poster" :style="posterStyle(m)" />
@@ -169,9 +171,14 @@ const variant = computed(() => VARIANTS[props.chapter.key] || 1)
 
 const era = computed(() => data?.eras?.[props.chapter.key] || null)
 const rated = computed(() => (era.value?.movies || []).filter((m) => Number(m.rating) > 0))
+/* 榜单仍按评分排；封面改用「评分 × 人气」综合，避免冷门高分小片当门面 */
+function coverScore(m) {
+  return (Number(m?.rating) || 0) * Math.log10((Number(m?.votes) || 0) + 10)
+}
 const sorted = computed(() => [...rated.value].sort((a, b) => b.rating - a.rating || (b.votes || 0) - (a.votes || 0)))
-const featured = computed(() => sorted.value[0] || null)
-const runners = computed(() => sorted.value.slice(1))
+const covers = computed(() => [...rated.value].sort((a, b) => coverScore(b) - coverScore(a)))
+const featured = computed(() => covers.value[0] || null)
+const runners = computed(() => sorted.value.filter((m) => m.movie_id !== featured.value?.movie_id))
 const stats = computed(() => chapterStats(props.chapter, data?.value || data))
 const posters = computed(() => sorted.value.slice(0, 5).map((m) => ({
   key: m.movie_id, poster: m.poster_url, caption: titleOf(m),
@@ -256,14 +263,21 @@ button { border: 0; background: none; padding: 0; cursor: pointer; font: inherit
 .rank__row em { font-family: Georgia, serif; font-style: normal; font-size: 16px; color: #A63030; text-align: right; }
 .rank__quote { margin: auto 0 0; font-family: Georgia, 'Songti SC', serif; font-style: italic; font-size: 11px; color: #8A7355; text-align: center; }
 
-/* 04 聚光灯 */
-.spot { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 0.95fr 0.72fr 0.85fr; gap: 14px; }
-.spot__quote { display: flex; flex-direction: column; justify-content: center; }
-.spot__quote > span { font-size: 9px; letter-spacing: 3px; color: #A63030; }
-.spot__quote blockquote { margin: 12px 0; font-family: Georgia, 'Songti SC', serif; font-style: italic; font-size: 15px; line-height: 1.85; color: #4A3A28; }
-.spot__quote small { font-size: 9px; color: #9A8264; }
-.spot__poster { position: relative; background: #3B2E20 center/cover no-repeat; box-shadow: 7px 9px 22px rgba(50, 34, 18, 0.3); }
+/* 04 聚光灯：两栏，海报按 2:3 原比例放大且完整呈现，不用 cover 裁掉画面 */
+.spot { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 16px; }
+.spot__left { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+.spot__poster {
+  position: relative; flex: 0 1 72%; align-self: center; min-height: 0;
+  width: auto; aspect-ratio: 2 / 3;
+  background: #3B2E20 center/cover no-repeat;
+  border: 6px solid #F4EAD3; outline: 1px solid rgba(107, 78, 46, 0.5);
+  box-shadow: 7px 9px 22px rgba(50, 34, 18, 0.3);
+}
 .spot__poster span { position: absolute; right: -8px; top: -8px; padding: 6px 9px; font-family: Georgia, serif; font-size: 14px; color: #FFF6E9; background: #A63030; box-shadow: 2px 2px 0 rgba(42, 31, 20, 0.25); }
+.spot__quote { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; }
+.spot__quote > span { font-size: 9px; letter-spacing: 3px; color: #A63030; }
+.spot__quote blockquote { margin: 8px 0; font-family: Georgia, 'Songti SC', serif; font-style: italic; font-size: 14px; line-height: 1.7; color: #4A3A28; }
+.spot__quote small { font-size: 9px; color: #9A8264; }
 .spot__side { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
 .spot__stat { display: flex; flex-direction: column; padding: 9px 10px; background: #FFFDF6; border: 1px solid rgba(107, 78, 46, 0.25); border-left: 3px solid #C4A460; }
 .spot__stat b { font-family: Georgia, serif; font-size: 17px; }

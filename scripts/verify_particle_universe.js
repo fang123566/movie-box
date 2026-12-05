@@ -68,10 +68,13 @@ const hash = (buf) => crypto.createHash('md5').update(buf).digest('hex').slice(0
 
   // 扫一片区域找星星悬停（网格采样，命中即停）
   r.tip = null
+  let tipXY = null
   const box = await canvas.boundingBox()
   outer: for (let gx = 0.3; gx <= 0.72; gx += 0.045) {
     for (let gy = 0.28; gy <= 0.68; gy += 0.045) {
-      await page.mouse.move(box.x + box.width * gx, box.y + box.height * gy)
+      const x = box.x + box.width * gx
+      const y = box.y + box.height * gy
+      await page.mouse.move(x, y)
       await sleep(90)
       const t = await page.evaluate(() => {
         const el = document.querySelector('.pu__tip')
@@ -79,10 +82,18 @@ const hash = (buf) => crypto.createHash('md5').update(buf).digest('hex').slice(0
           ? { title: el.querySelector('b')?.textContent?.trim(), meta: el.querySelector('span')?.textContent?.trim() }
           : null
       })
-      if (t) { r.tip = t; break outer }
+      if (t) { r.tip = t; tipXY = [x, y]; break outer }
     }
   }
   if (r.tip) await page.screenshot({ path: '.workbuddy/screenshots/particle-universe-hover.png' })
+  // 同一颗星点击应进详情（修复"有的没反应"：点击不再依赖上一次悬停结果）
+  if (tipXY) {
+    await page.mouse.click(tipXY[0], tipXY[1])
+    await sleep(1500)
+    r.clickedMovie = /\/movie\//.test(page.url())
+    await page.goto('http://localhost:8080/screen?room=galaxy', { waitUntil: 'networkidle2', timeout: 90000 })
+    await sleep(2500)
+  }
 
   // 切类型关系网再切回，确认粒子画布仍活着（不卸载）
   await page.evaluate(() => {

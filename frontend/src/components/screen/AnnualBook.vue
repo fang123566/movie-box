@@ -7,10 +7,11 @@
     折角、动态内外阴影、拖拽/滑动翻页都由库负责，不再手写
     rotateY sheet；业务内容与交互仍全部保留在本页内。
 
-    结构：22 个单页交给 PageFlip 排成跨页 ——
+    结构：20 个单页交给 PageFlip 排成跨页 ——
       页 0 卷首 / 页 1 扉页目录 / 页 2..17 八个年代左右页 /
-      页 18-19 互动折页（原右上角五个按钮都收进这里）/
-      页 20 版权页 / 页 21 空白衬页。
+      页 18 版权页 / 页 19 空白衬页。
+      原互动折页的五效果（类型竞赛 / 关系网络 / 类型流图 / 多维雷达 /
+      角色同行）已拆进八个年代右页，用本年代真实影片现算，不再单列。
       第 k 次翻页后的跨页 = (页 2k, 页 2k+1)，按年代从早到晚递增。
 
     翻页交互：库自带书角拖拽/滑动；悬浮箭头、键盘 ←/→、目录跳转
@@ -65,7 +66,6 @@
         </div>
       </div>
 
-      <!-- 所有互动入口已收进书内「互动折页」，书台上不再浮任何按钮挡页面 -->
       <!-- 悬浮翻页按钮 -->
       <button type="button" class="book__nav book__nav--prev" :disabled="!bookOpened || flips === 0" aria-label="上一页" @click="flipBack">‹</button>
       <button type="button" class="book__nav book__nav--next" :disabled="!bookOpened || flips === SPREAD_COUNT" aria-label="下一页" @click="flipNext">›</button>
@@ -86,65 +86,7 @@
       </nav>
     </main>
 
-    <!-- ===== 类型竞赛浮层（开源 RacingBars，按年代播放真实类型排名） ===== -->
-    <Transition name="race-fade">
-      <section v-if="raceOpen" class="race-overlay" role="dialog" aria-label="类型竞赛">
-        <header class="race-overlay__head">
-          <div>
-            <p class="race-overlay__kicker">MOVIE BOX · DATA REVIEW</p>
-            <h2>类型竞赛 <em>哪类片，在哪个年代最风光</em></h2>
-          </div>
-          <button type="button" class="race-overlay__close" aria-label="关闭" @click="raceOpen = false">×</button>
-        </header>
-        <div class="race-overlay__body">
-          <GenreRace />
-        </div>
-        <p class="race-overlay__foot">播放 / 暂停 / 单步控件来自开源 RacingBars · 数据取自检索库真实影片</p>
-      </section>
-    </Transition>
-
-    <!-- ===== 三个可视化浮层：效果借鉴开源 Demo，数据全部真实现算 ===== -->
-    <Transition name="race-fade">
-      <section v-if="viz === 'network'" class="race-overlay" role="dialog" aria-label="关系网络">
-        <header class="race-overlay__head">
-          <div>
-            <p class="race-overlay__kicker">MOVIE BOX · DATA REVIEW</p>
-            <h2>关系网络 <em>类型、导演与演员怎么连在一起</em></h2>
-          </div>
-          <button type="button" class="race-overlay__close" aria-label="关闭" @click="closeViz">×</button>
-        </header>
-        <div class="race-overlay__body"><MovieNetworkGraph /></div>
-        <p class="race-overlay__foot">关联来自检索库共现 · 切「导演圈 / 演员圈」只看某类关系</p>
-      </section>
-    </Transition>
-
-    <Transition name="race-fade">
-      <section v-if="viz === 'stream'" class="race-overlay" role="dialog" aria-label="类型流图">
-        <header class="race-overlay__head">
-          <div>
-            <p class="race-overlay__kicker">MOVIE BOX · DATA REVIEW</p>
-            <h2>类型流图 <em>哪类片，在哪十年此消彼长</em></h2>
-          </div>
-          <button type="button" class="race-overlay__close" aria-label="关闭" @click="closeViz">×</button>
-        </header>
-        <div class="race-overlay__body"><GenreStreamFlow /></div>
-        <p class="race-overlay__foot">带越宽 = 该年代这类片越多 · 点播放逐年扫过</p>
-      </section>
-    </Transition>
-
-    <Transition name="race-fade">
-      <section v-if="viz === 'radar'" class="race-overlay" role="dialog" aria-label="多维雷达">
-        <header class="race-overlay__head">
-          <div>
-            <p class="race-overlay__kicker">MOVIE BOX · DATA REVIEW</p>
-            <h2>类型多维画像 <em>评分之外，类型还差在哪</em></h2>
-          </div>
-          <button type="button" class="race-overlay__close" aria-label="关闭" @click="closeViz">×</button>
-        </header>
-        <div class="race-overlay__body"><GenreRadarCompare /></div>
-        <p class="race-overlay__foot">切换综合 / 口碑 / 市场 / 体量，看同一批类型的不同侧面</p>
-      </section>
-    </Transition>
+    <!-- 原五个互动效果已拆进各年代右页（EraFeature），书台上不再浮任何按钮或浮层 -->
 
   </div>
 </template>
@@ -154,13 +96,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref,
 import { PageFlip } from 'page-flip'
 import { api } from '../../api'
 import FrontPage from '../mag/pages/FrontPage.vue'
-import GenreRace from '../mag/charts/GenreRace.vue'
-import MovieNetworkGraph from '../mag/charts/MovieNetworkGraph.vue'
-import GenreStreamFlow from '../mag/charts/GenreStreamFlow.vue'
-import GenreRadarCompare from '../mag/charts/GenreRadarCompare.vue'
 import FrontMatter from '../mag/pages/FrontMatter.vue'
 import ColophonPage from '../mag/pages/ColophonPage.vue'
-import LabSpread from '../mag/pages/LabSpread.vue'
 import MagChapterLeft from '../mag/MagChapterLeft.vue'
 import MagChapterRight from '../mag/MagChapterRight.vue'
 import EraLeftStory from '../mag/EraLeftStory.vue'
@@ -171,31 +108,29 @@ import { characterChat } from '../../composables/useCharacterChat'
    分段按真实影片密度切，不按十年硬切：早期影片少合并成一段，
    近年影片多拆细，保证每一跨页都有可读内容、不会空页。 */
 const ERAS = [
-  { key: 'era1', no: '01', zh: '1930—1989', en: 'The Early Years', icon: '◆', from: 1930, to: 1989,
+  { key: 'era1', no: '01', zh: '1930—1999', en: 'The Early Years', icon: '◆', from: 1930, to: 1999,
     lead: '最早的一批收藏，像书架尽头的旧胶片。数量不多，却已经能看出类型与口碑的最初形状。' },
-  { key: 'era2', no: '02', zh: '1990—1999', en: 'The Nineties', icon: '◆', from: 1990, to: 1999,
-    lead: '九十年代：类型开始变得丰富，喜剧、奇幻与动画一起挤进这片小小的银幕。' },
-  { key: 'era3', no: '03', zh: '2000—2004', en: 'New Century', icon: '◆', from: 2000, to: 2004,
-    lead: '新千年的头几年，奇幻与冒险领跑，大片时代的轮廓慢慢清楚起来。' },
-  { key: 'era4', no: '04', zh: '2005—2009', en: 'The Mid 2000s', icon: '◆', from: 2005, to: 2009,
-    lead: '收藏量明显变多：剧情、喜剧、动作三分天下，类型之间的界限开始松动。' },
-  { key: 'era5', no: '05', zh: '2010—2014', en: 'The Early 2010s', icon: '◆', from: 2010, to: 2014,
+  { key: 'era2', no: '02', zh: '2000—2009', en: 'The New Century', icon: '◆', from: 2000, to: 2009,
+    lead: '新千年：类型开始变得丰富，奇幻与冒险领跑，大片时代的轮廓慢慢清楚起来。' },
+  { key: 'era3', no: '03', zh: '2010—2014', en: 'The Early 2010s', icon: '◆', from: 2010, to: 2014,
     lead: '第二个十年开场，IP、系列片与高概念类型同时抬头，榜单变得更拥挤。' },
-  { key: 'era6', no: '06', zh: '2015—2019', en: 'The Late 2010s', icon: '◆', from: 2015, to: 2019,
-    lead: '口碑与热度的分岔更明显：有人冲上高分，也有人留在争议里。' },
-  { key: 'era7', no: '07', zh: '2020—2022', en: 'The Pandemic Years', icon: '◆', from: 2020, to: 2022,
+  { key: 'era4', no: '04', zh: '2015—2019', en: 'The Late 2010s', icon: '◆', from: 2015, to: 2019,
+    lead: '收藏量明显变多：口碑与热度的分岔也更清楚，有人冲上高分，也有人留在争议里。' },
+  { key: 'era5', no: '05', zh: '2020—2022', en: 'The Pandemic Years', icon: '◆', from: 2020, to: 2022,
     lead: '特殊三年，产量没有停，类型分布却悄悄换了一副面孔。' },
-  { key: 'era8', no: '08', zh: '2023—2026', en: 'Right Now', icon: '◆', from: 2023, to: 2026,
-    lead: '最新的一段收藏还在增长：这是电影盒子此刻正在记录的银幕。' },
+  { key: 'era6', no: '06', zh: '2023—2024', en: 'The New Normal', icon: '◆', from: 2023, to: 2024,
+    lead: '恢复常态的两年，类型重新洗牌，新片与旧片在同一张榜单上竞争。' },
+  { key: 'era7', no: '07', zh: '2025', en: 'The Year 2025', icon: '◆', from: 2025, to: 2025,
+    lead: '刚刚过去的一年，收藏增长很快：每一类片都能找到自己的位置。' },
+  { key: 'era8', no: '08', zh: '2026', en: 'Right Now', icon: '◆', from: 2026, to: 2026,
+    lead: '今年还在继续：这是电影盒子此刻正在书写的银幕。' },
 ]
 const CHAPTERS = ERAS
 
-/* 页码 → 页面规格：1 扉页 / 2..17 八章 / 18-19 互动折页 / 20 版权页 */
+/* 页码 → 页面规格：1 扉页 / 2..17 八章 / 18 版权页（互动折页已拆进年代页） */
 function pageSpec(pageNo) {
   if (pageNo === 1) return { kind: 'front' }
-  if (pageNo === 18) return { kind: 'lab-left', side: 'left' }
-  if (pageNo === 19) return { kind: 'lab-right', side: 'right' }
-  if (pageNo === 20) return { kind: 'colophon' }
+  if (pageNo === 18) return { kind: 'colophon' }
   if (pageNo >= 2 && pageNo <= 17) {
     if (pageNo % 2 === 0) {
       const ch = CHAPTERS[pageNo / 2 - 1]
@@ -207,26 +142,12 @@ function pageSpec(pageNo) {
   return null
 }
 
-const SPREAD_COUNT = 10         // 最大跨页下标：卷首 + 8 章 + 互动折页 + 版权页
-const PAGE_COUNT = SPREAD_COUNT * 2 + 2 // 首尾各一张衬页，共 22 个单页
+const SPREAD_COUNT = 9          // 最大跨页下标：卷首 + 8 章 + 版权页
+const PAGE_COUNT = SPREAD_COUNT * 2 + 2 // 首尾各一张衬页，共 20 个单页
 
 /* ---------- 书开合 ---------- */
 const bookOpened = ref(false)
 const bookOpening = ref(false)
-/* 类型竞赛浮层（开源 RacingBars） */
-const raceOpen = ref(false)
-/* 三个可视化浮层：network 关系网 / stream 类型流图 / radar 多维雷达 */
-const viz = ref('')
-function openViz(kind) { raceOpen.value = false; viz.value = kind }
-function closeViz() { viz.value = '' }
-function anyOverlayOpen() { return raceOpen.value || !!viz.value }
-/* 书内互动折页统一入口：不再有浮在书页上的按钮 */
-function openLab(kind) {
-  if (kind === 'race') { viz.value = ''; raceOpen.value = true; return }
-  if (kind === 'chat') { characterChat.open(ui.voicePick); return }
-  openViz(kind)
-}
-provide('mag-lab', { open: openLab })
 function openBook() {
   if (bookOpening.value) return
   bookOpening.value = true
@@ -243,7 +164,7 @@ function setPageEl(el, i) {
   if (el) pageEls[i] = el
 }
 
-/* 22 个单页：0 卷首 / 1 扉页 / 2..17 八章 / 18-19 互动折页 / 20 版权页 / 21 空白衬页 */
+/* 20 个单页：0 卷首 / 1 扉页 / 2..17 八章 / 18 版权页 / 19 空白衬页 */
 const bookPages = [
   { kind: 'matter', pageNo: 0 },
   { kind: 'front', pageNo: 1 },
@@ -251,9 +172,7 @@ const bookPages = [
     const spec = pageSpec(i + 2)
     return spec ? { ...spec, pageNo: i + 2 } : { kind: 'blank', pageNo: 0 }
   }),
-  { kind: 'lab-left', side: 'left', pageNo: 18 },
-  { kind: 'lab-right', side: 'right', pageNo: 19 },
-  { kind: 'colophon', pageNo: 20 },
+  { kind: 'colophon', pageNo: 18 },
   { kind: 'blank', pageNo: 0 },
 ]
 
@@ -313,7 +232,6 @@ function specComp(spec) {
   if (spec.kind === 'matter') return FrontMatter
   if (spec.kind === 'front') return FrontPage
   if (spec.kind === 'colophon') return ColophonPage
-  if (spec.kind === 'lab-left' || spec.kind === 'lab-right') return LabSpread
   if (spec.kind === 'blank') return null
   if (spec.chapter?.key.startsWith('era')) {
     return spec.kind === 'chapter-left' ? EraLeftStory : EraRightChart
@@ -321,11 +239,10 @@ function specComp(spec) {
   return spec.kind === 'chapter-left' ? MagChapterLeft : MagChapterRight
 }
 
-/* 进度点：扉页(0) + 8 章 + 互动折页(9) + 版权页(10) */
+/* 进度点：扉页(0) + 8 章 + 版权页(9) */
 const dotItems = computed(() => [
   { key: 'front', no: '封', zh: '目录', flips: 0 },
   ...CHAPTERS.map((c, i) => ({ key: c.key, no: c.no, zh: c.zh, flips: i + 1 })),
-  { key: 'lab', no: '玩', zh: '互动折页', flips: 9 },
   { key: 'colophon', no: '尾', zh: '版权页', flips: SPREAD_COUNT },
 ])
 const activeDot = computed(() => flips.value)
@@ -348,11 +265,6 @@ watch(() => [bookOpened.value, characterChat.visible.value], () => nextTick(fitS
 function onKey(e) {
   // 全局角色抽屉打开时把键盘让给它（Esc 由抽屉自己处理），避免打字触发翻页
   if (characterChat.visible.value) return
-  // 任一浮层打开时：Esc 关闭，其余键让给图表/库，不翻书页
-  if (anyOverlayOpen()) {
-    if (e.key === 'Escape') { raceOpen.value = false; viz.value = '' }
-    return
-  }
   if (!bookOpened.value) return
   if (e.key === 'ArrowRight') flipNext()
   else if (e.key === 'ArrowLeft') flipBack()
@@ -478,52 +390,7 @@ onBeforeUnmount(() => {
   color: #33291C;
   overflow: hidden;
 }
-/* 右上角原先的五个悬浮入口已全部移入书内「互动折页」，这里只留书本身 */
-
-/* ============ 类型竞赛浮层 ============ */
-.race-overlay {
-  position: absolute; inset: 0; z-index: 80;
-  display: flex; flex-direction: column;
-  padding: 22px 28px 14px;
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(139, 115, 85, 0.14), transparent 60%),
-    linear-gradient(180deg, #F2E9D5, #E4D7BC);
-}
-.race-overlay__head {
-  flex: 0 0 auto;
-  display: flex; align-items: flex-start; justify-content: space-between;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #2A1F14;
-}
-.race-overlay__kicker {
-  margin: 0 0 5px;
-  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 3px; color: #A63030;
-}
-.race-overlay__head h2 {
-  margin: 0; font-family: Georgia, 'Songti SC', serif; font-size: 26px; color: #2A1F14;
-}
-.race-overlay__head h2 em {
-  display: inline; margin-left: 12px; font-style: italic; font-size: 14px; color: #9A8264;
-}
-.race-overlay__close {
-  border: none; background: transparent; cursor: pointer;
-  font-size: 30px; line-height: 1; color: #8B4513;
-}
-.race-overlay__close:hover { color: #A63030; }
-.race-overlay__body {
-  flex: 1 1 auto; min-height: 0;
-  margin-top: 12px;
-  padding: 10px 14px;
-  background: #FFFDF6;
-  border: 1px solid rgba(107, 78, 46, 0.3);
-  box-shadow: 0 10px 30px rgba(58, 42, 26, 0.16);
-}
-.race-overlay__foot {
-  flex: 0 0 auto; margin: 8px 0 0; text-align: right;
-  font-size: 9.5px; letter-spacing: 0.5px; color: #9A8264;
-}
-.race-fade-enter-active, .race-fade-leave-active { transition: opacity 0.22s ease; }
-.race-fade-enter-from, .race-fade-leave-to { opacity: 0; }
+/* 原五个悬浮入口与浮层已全部拆进年代右页（EraFeature），这里只留书本身 */
 
 /* ============ 书台 ============ */
 .book__stage {

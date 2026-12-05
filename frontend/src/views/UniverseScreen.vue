@@ -11,7 +11,7 @@
       展厅：顶部馆内导览（回大厅/门牌直达）+ 中央图表 + 左翼 + 右翼 + 底部真实影评流
     ============================================================
   -->
-  <div ref="root" class="dashboard-container" :class="{ 'is-room': mode === 'room', 'is-scroll': isScroll }">
+  <div ref="root" class="dashboard-container" :class="{ 'is-room': mode === 'room', 'is-scroll': isScroll, 'is-rank': mode === 'room' && view === 'rank' }">
 
     <!-- ========== 背景：电影海报墙（仅数据展厅；星图厅自带 3D 星系背景） ========== -->
     <MovieBackdrop v-if="isScroll" :movies="movies" />
@@ -138,7 +138,7 @@
         <div v-else class="stage-panel stage-panel--bare">
           <div class="stage-panel__inner">
             <Transition name="stage-fade" mode="out-in">
-              <RankRoom v-if="view === 'rank'" :matrix="matrix" :douban="douban" :sentiment="sentiment" :movies="movies" :correlations="correlations" :knowledge="knowledge" :movie-total="movieTotal" :review-total="reviewTotal" />
+              <RankRoom v-if="view === 'rank'" :matrix="matrix" :douban="douban" :sentiment="sentiment" :movies="movies" :correlations="correlations" :knowledge="knowledge" :topics="topics" :flows="flows" :movie-total="movieTotal" :review-total="reviewTotal" />
               <FlowRoom v-else-if="view === 'flow'" :matrix="matrix" :trends="trends" :regions="regions" :douban="douban" :movies="movies" :flows="flows" :movie-total="movieTotal" :review-total="reviewTotal" />
               <DivergeRoom
                 v-else-if="view === 'diverge'"
@@ -240,6 +240,7 @@ const hallPosters = ref([])    // 走廊挂画：按类型聚合挑出的真实�
 const knowledge = ref(null)    // 影人×类型知识图谱（共现 + lift）
 const correlations = ref(null) // Pearson 矩阵 / 回归 / ROI 四分位 / 类型画像
 const flows = ref(null)        // 类型→年代→口碑档三层流向 + 热力
+const topics = ref(null)       // 真实主题词（口碑页词云：df 词频 + side 情感）
 
 const reviewTotal = computed(() => sentiment.value?.total || 0)
 const movieTotal = computed(() => trends.value?.total_movies || 0)
@@ -320,7 +321,7 @@ const curView = computed(() => VIEWS[roomIdx.value] || VIEWS[0])
 
 /* 数据展厅 = 可纵向滚动的长页（用户 2026-11-02："数据页面可以加长，不用固定页面大小"）。
    星图厅是 3D 全景，保持一屏不滚；大厅也保持一屏。 */
-const isScroll = computed(() => mode.value === 'room' && view.value !== 'galaxy' && view.value !== 'annual')
+const isScroll = computed(() => mode.value === 'room' && view.value !== 'galaxy' && view.value !== 'annual' && view.value !== 'rank')
 
 /* 切房/回大厅时把滚动位置归零，避免带着上一间展厅的滚动偏移进来 */
 function resetScroll() {
@@ -517,6 +518,8 @@ onMounted(async () => {
   api.knowledgeGraph().then((d) => { knowledge.value = d }).catch(() => {})
   api.correlations().then((d) => { correlations.value = d }).catch(() => {})
   api.flows().then((d) => { flows.value = d }).catch(() => {})
+  // 口碑页词云：真实主题词（topics.json 从 49873 篇影评学出）
+  api.topics(40).then((d) => { topics.value = d }).catch(() => {})
 
   // 底部真实影评流（中文化：lang=zh 走索引 lang 字段，库内共 87 条中文影评，
   // 取两页拿全；CJK 比例兜底过滤防脏数据；sentiment 为 None 的中文影评用

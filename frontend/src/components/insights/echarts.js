@@ -27,6 +27,12 @@ import {
   HeatmapChart,
   RadarChart,
   BoxplotChart,
+  // 2026-12-05 年鉴辅图去柱状化：复用 Apache ECharts 官方图表（GitHub 开源）。
+  // 矩形树图/旭日图/漏斗/仪表盘/南丁格尔玫瑰(PieChart 的 roseType)替掉重复柱条。
+  TreemapChart,
+  SunburstChart,
+  FunnelChart,
+  GaugeChart,
 } from 'echarts/charts'
 
 import {
@@ -65,6 +71,10 @@ use([
   HeatmapChart,
   RadarChart,
   BoxplotChart,
+  TreemapChart,
+  SunburstChart,
+  FunnelChart,
+  GaugeChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,

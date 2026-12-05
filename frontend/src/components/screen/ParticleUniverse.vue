@@ -1,7 +1,7 @@
 <template>
   <!--
     全库星图 · Three.js 粒子宇宙（参考开源 Three.js 粒子星空效果，全部改为真实影片）
-      · 每颗星 = 一部真实影片；颜色 = 评分（plasma 感知均匀色标）或主类型；
+      · 每颗彩色星 = 一部真实影片（当前最热的 200 部）；淡蓝星尘/星云底图只是装饰，不可点；
         大小 = 讨论热度；位置随布局切换平滑过渡。
       · 悬停出真实海报/片名/评分/人数，点击进影片详情。
       · 底层常驻，只暂停动画不卸载 WebGL context（反复销毁会掉显存）。
@@ -78,17 +78,21 @@ function hashUnit(id) {
   return ((h >>> 0) % 100000) / 100000
 }
 
-let scene, camera, renderer, controls, raycaster, ro
+let scene, camera, renderer, controls, ro
 let starGroup, pointCloud, backdropStars
 let geometry, material
 let posAttr, colorAttr, sizeAttr
 let items = []
 let raf = 0
 let hoverIndex = -1
-let pointerDirty = false
+let pointerInside = false
 let pointerX = 0
 let pointerY = 0
-const mouse = new THREE.Vector2()
+let downX = 0
+let downY = 0
+let dragged = false
+const tmpWorld = new THREE.Vector3()
+const tmpProj = new THREE.Vector3()
 const clock = new THREE.Clock()
 
 /* 顶点着色器：每颗星自带尺寸与颜色（PointsMaterial 不支持逐点尺寸） */
@@ -99,7 +103,7 @@ const VERT = `
   void main() {
     vColor = aColor;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = clamp(aSize * (580.0 / max(1.0, -mv.z)), 2.6, 38.0);
+    gl_PointSize = clamp(aSize * (580.0 / max(1.0, -mv.z)), 3.4, 38.0);
     gl_Position = projectionMatrix * mv;
   }
 `
@@ -228,7 +232,6 @@ function rebuildData() {
   pointCloud.frustumCulled = false
   starGroup.add(pointCloud)
   applyColors()
-  raycaster.params.Points.threshold = 2.2
 }
 
 function applyColors() {
@@ -262,7 +265,7 @@ function applyLayout() {
 
 function createBackdropStars() {
   const g = new THREE.BufferGeometry()
-  const n = 2400
+  const n = 1200 // 装饰性星尘：数量与亮度都压低，避免被误认为可点的影片
   const arr = new Float32Array(n * 3)
   for (let i = 0; i < n; i++) {
     arr[i * 3] = (Math.random() - 0.5) * 340
@@ -271,7 +274,7 @@ function createBackdropStars() {
   }
   g.setAttribute('position', new THREE.BufferAttribute(arr, 3))
   const m = new THREE.PointsMaterial({
-    color: 0xa9bde0, size: 1.1, transparent: true, opacity: 0.55, sizeAttenuation: false,
+    color: 0xa9bde0, size: 0.8, transparent: true, opacity: 0.26, sizeAttenuation: false,
   })
   backdropStars = new THREE.Points(g, m)
   scene.add(backdropStars)
@@ -286,14 +289,37 @@ function hideTip() {
   if (host.value) host.value.style.cursor = 'grab'
 }
 
+/* 屏幕空间命中：按星点实际画出来的像素位置找最近的一颗。
+   比 Raycaster 的固定世界阈值更贴合肉眼所见，星群密集时也点得准。 */
+function hitAt(px, py) {
+  if (!items.length || !camera || !starGroup || !host.value) return -1
+  starGroup.updateMatrixWorld()
+  const w = host.value.clientWidth
+  const h = host.value.clientHeight
+  let best = -1
+  let bestD2 = Infinity
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i]
+    tmpWorld.copy(it.current).applyMatrix4(starGroup.matrixWorld)
+    tmpProj.copy(tmpWorld).project(camera)
+    if (tmpProj.z < -1 || tmpProj.z > 1) continue
+    const sx = (tmpProj.x * 0.5 + 0.5) * w
+    const sy = (-tmpProj.y * 0.5 + 0.5) * h
+    const dx = sx - px
+    const dy = sy - py
+    const d2 = dx * dx + dy * dy
+    const dist = Math.max(1, camera.position.distanceTo(tmpWorld))
+    const pxSize = Math.min(38, Math.max(3.4, it.size * (580 / dist)))
+    const radius = Math.max(14, pxSize * 1.1) // 小星点也给 14px 宽容区，手不用瞄准
+    if (d2 <= radius * radius && d2 < bestD2) { best = i; bestD2 = d2 }
+  }
+  return best
+}
+
 function pick() {
-  if (!pointCloud || !host.value || !tipEl.value) return
-  mouse.x = (pointerX / host.value.clientWidth) * 2 - 1
-  mouse.y = -(pointerY / host.value.clientHeight) * 2 + 1
-  raycaster.setFromCamera(mouse, camera)
-  const hits = raycaster.intersectObject(pointCloud, false)
-  const idx = hits.length ? hits[0].index : -1
-  if (idx < 0 || !items[idx]) {
+  if (!tipEl.value) return
+  const idx = hitAt(pointerX, pointerY)
+  if (idx < 0) {
     hideTip()
     return
   }
@@ -308,17 +334,37 @@ function pick() {
   host.value.style.cursor = 'pointer'
 }
 
-function onPointerMove(e) {
-  const rect = host.value?.getBoundingClientRect()
-  if (!rect) return
-  pointerX = e.clientX - rect.left
-  pointerY = e.clientY - rect.top
-  pointerDirty = true
+function localPoint(e) {
+  const rect = renderer?.domElement?.getBoundingClientRect()
+  return rect ? { x: e.clientX - rect.left, y: e.clientY - rect.top } : null
 }
 
-function onClick() {
-  if (hoverIndex >= 0 && items[hoverIndex]) {
-    router.push({ name: 'movie', params: { id: items[hoverIndex].movie.movie_id } })
+function onPointerDown(e) {
+  downX = e.clientX
+  downY = e.clientY
+  dragged = false
+}
+
+function onPointerMove(e) {
+  pointerInside = true
+  const p = localPoint(e)
+  if (!p) return
+  pointerX = p.x
+  pointerY = p.y
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) dragged = true
+}
+
+function onPointerLeave() {
+  pointerInside = false
+  hideTip()
+}
+
+function onClick(e) {
+  if (dragged) return // 拖动旋转时不要误进详情
+  const p = localPoint(e)
+  const idx = p ? hitAt(p.x, p.y) : -1
+  if (idx >= 0 && items[idx]) {
+    router.push({ name: 'movie', params: { id: items[idx].movie.movie_id } })
   }
 }
 
@@ -329,7 +375,8 @@ function renderOnce() {
 function animate() {
   raf = requestAnimationFrame(animate)
   const dt = Math.min(0.05, clock.getDelta())
-  if (pointerDirty) { pointerDirty = false; pick() }
+  // 星点在缓慢旋转：即使鼠标不动，也要每帧重算，星星转到指针下就会亮起来
+  if (pointerInside) pick()
   if (props.paused) return
   if (posAttr && items.length) {
     const arr = posAttr.array
@@ -375,17 +422,15 @@ onMounted(() => {
   controls.maxDistance = 260
   controls.enablePan = false
 
-  raycaster = new THREE.Raycaster()
-  raycaster.params.Points.threshold = 2.2
-
   starGroup = new THREE.Group()
   scene.add(starGroup)
   createBackdropStars()
   rebuildData()
   resize()
 
+  renderer.domElement.addEventListener('pointerdown', onPointerDown)
   renderer.domElement.addEventListener('pointermove', onPointerMove)
-  renderer.domElement.addEventListener('pointerleave', hideTip)
+  renderer.domElement.addEventListener('pointerleave', onPointerLeave)
   renderer.domElement.addEventListener('click', onClick)
   ro = new ResizeObserver(resize)
   ro.observe(host.value)
@@ -401,8 +446,9 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
   ro?.disconnect()
   if (renderer) {
+    renderer.domElement.removeEventListener('pointerdown', onPointerDown)
     renderer.domElement.removeEventListener('pointermove', onPointerMove)
-    renderer.domElement.removeEventListener('pointerleave', hideTip)
+    renderer.domElement.removeEventListener('pointerleave', onPointerLeave)
     renderer.domElement.removeEventListener('click', onClick)
   }
   controls?.dispose()
