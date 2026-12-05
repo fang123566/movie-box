@@ -1,67 +1,86 @@
 <template>
   <!--
     ============================================================
-    年代流向展厅 · 上主图 + 下双栏（参考 itomdev 一张大图配两张副卡）
+    年代流向展厅 · 单屏数据大屏（2026-12-05 三版）
     ------------------------------------------------------------
-    与"左中右三块"不同：上方一整张类型→年代桑基流向图为主视觉，下方并排两张
-    手绘副卡——左「年代故事」（StoryTimeline）、右「地区画像」（RegionsPanel），
-    像展览里的两块说明牌，不再塞进左右两翼。
+    用户诉求：「太丑了，不要这种页面纵向分布，要像一个数据大屏一样」。
+    新版：刊头 + 三栏主舞台（河流 / 年代剖面 / 地区画像）+ 底部胶片轨，
+    四块内容同屏可见，窗口内零纵向滚动。河流动画与点选联动全部保留。
+    数据全部来自真实接口；暖白纸面、发丝分隔、无手绘大框。
     ============================================================
   -->
-  <div ref="root" class="flow-room" v-sketch="{ sel:'.room-hero, .float-card', stagger:0.07, maxDelay:0.9 }">
-    <RoomHero
-      icon="🌊"
-      kicker="Currents of Time"
-      title="年代流向"
-      en="Where genres drifted"
-      lead="类型与年代之间的影片流向：哪些类型在新时代崛起，哪些慢慢退潮——一张桑基图讲完九十年的取舍。"
-      :tags="['桑基流向', '年代胶片', '地区画像']"
-      :stats="heroStats"
-    />
-    <RoomSection no="01" zh="类型与年代流向" en="Genre × Era Flow" lead="一张桑基图，看清类型如何在年代之间迁移、哪些类型在新时代崛起。" />
-    <section class="fr__top float-card">
-      <SankeyFlow :matrix="matrix" />
-    </section>
-    <RoomSection no="02" zh="年代故事 · 地区画像" en="Story · Regions" lead="每个年代的代表叙事，以及影片来自哪里。" />
-    <div class="fr__bottom u-reveal">
-      <section class="fr__cell float-card">
-        <StoryTimeline :trends="trends" />
+  <div ref="root" class="frv">
+    <!-- ============ 刊头：一条横带 ============ -->
+    <header class="frv__masthead">
+      <div class="frv__masthead-l">
+        <p class="frv__kicker">
+          <span class="frv__kicker-icon">🌊</span>
+          <span>CURRENTS OF TIME</span>
+          <i class="frv__kicker-rule" />
+          <span class="frv__kicker-meta">电影盒子 · 数据展厅 / 02</span>
+        </p>
+        <h1 class="frv__title">年代流向<small>Where genres drifted</small></h1>
+      </div>
+      <div class="frv__masthead-side">
+        <div v-for="(s, i) in heroStats" :key="s.label" class="frv__stat">
+          <span class="frv__stat-label">{{ s.label }}</span>
+          <strong class="frv__stat-num"><RollingNumber :value="s.value" :duration="1400 + i * 160" /></strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ 主舞台：三栏同屏 ============ -->
+    <div class="frv__grid">
+      <!-- 01 河流主图：占最宽一栏 -->
+      <section class="frv__cell frv__cell--river">
+        <div class="frv__cell-head">
+          <span class="frv__cell-no">01</span>
+          <span class="frv__cell-zh">类型如何改道</span>
+          <span class="frv__cell-en">GENRE CURRENTS</span>
+        </div>
+        <div class="frv__cell-body"><EraRiver :matrix="matrix" @pick="onPick" /></div>
       </section>
-      <section class="fr__cell float-card">
-        <CoveragePanel :douban="douban" />
+
+      <!-- 02 年代剖面：跟随河流点选 -->
+      <section class="frv__cell frv__cell--profile">
+        <div class="frv__cell-head">
+          <span class="frv__cell-no">02</span>
+          <span class="frv__cell-zh">年代剖面</span>
+          <span class="frv__cell-en">DECADE PROFILE</span>
+        </div>
+        <div class="frv__cell-body"><EraProfile :matrix="matrix" :movies="movies" :pick="picked" /></div>
       </section>
-      <section class="fr__cell float-card">
-        <RegionsPanel :regions="regions" />
+
+      <!-- 03 地区画像 -->
+      <section class="frv__cell frv__cell--region">
+        <div class="frv__cell-head">
+          <span class="frv__cell-no">03</span>
+          <span class="frv__cell-zh">谁在拍电影</span>
+          <span class="frv__cell-en">WHERE FILMS COME FROM</span>
+        </div>
+        <div class="frv__cell-body"><RegionsPanel :regions="regions" /></div>
       </section>
     </div>
 
-    <RoomSection no="03" zh="年代胶片" en="Era Reels" lead="每个年代的代表作，横滑回看九十年的银幕记忆。" />
-    <!-- 底部：年代胶片（每个年代的代表作，横滑可看） -->
-    <section class="fr__rail float-card">
-      <EraRail :movies="movies" />
-    </section>
-
-    <RoomSection no="04" zh="三层流向 · 热力" en="Triple Flow · Heatmap" lead="类型→年代→口碑档的三层流向，叠加类型×年代均分热力。" />
-    <!-- 第四层：类型→年代→口碑档三层桑基 + 类型×年代均分热力 -->
-    <section class="fr__deep u-reveal" style="--d:.08s">
-      <TripleFlowPanel :flows="flows" />
-    </section>
+    <!-- ============ 底部胶片轨：常驻 ============ -->
+    <footer class="frv__railbar">
+      <div class="frv__railbar-head">
+        <span class="frv__cell-no">04</span>
+        <span class="frv__railbar-title">年代胶片 <b>ERA REELS</b></span>
+        <span class="frv__railbar-hint">点河流或年代，胶片跟着换 · 滚轮 / 拖动横向浏览</span>
+      </div>
+      <div class="frv__railbar-body"><EraRail :movies="railMovies" /></div>
+    </footer>
   </div>
 </template>
 
 <script setup>
-// ============================================================
-// 年代流向：桑基主图 + 年代故事 / 预告覆盖 / 地区画像 三副卡 + 年代胶片
-// ============================================================
 import { computed, ref } from 'vue'
-import SankeyFlow from './SankeyFlow.vue'
-import StoryTimeline from './StoryTimeline.vue'
-import CoveragePanel from './CoveragePanel.vue'
-import RegionsPanel from './RegionsPanel.vue'
+import EraRiver from './EraRiver.vue'
+import EraProfile from './EraProfile.vue'
 import EraRail from './EraRail.vue'
-import TripleFlowPanel from './TripleFlowPanel.vue'
-import RoomHero from './RoomHero.vue'
-import RoomSection from './RoomSection.vue'
+import RegionsPanel from './RegionsPanel.vue'
+import RollingNumber from './RollingNumber.vue'
 import { useReveal } from '../../composables/useReveal.js'
 
 const root = ref(null)
@@ -83,34 +102,141 @@ const heroStats = computed(() => [
   { value: props.reviewTotal || 0, label: '影评总数' },
   { value: props.flows?.genres?.length || 0, label: '类型维度' },
 ])
+
+const picked = ref(null)
+function onPick(p) {
+  picked.value = p ? { ...p } : null
+}
+
+/* 胶片跟随河流点选：选中年代在前，其余年代仍在后面可横滑 */
+const railMovies = computed(() => {
+  const d = picked.value?.decade
+  if (!d) return props.movies
+  const g = picked.value?.genre
+  const rank = (m) => {
+    const y = Number(m.year)
+    const sameDecade = y && Math.floor(y / 10) * 10 === d
+    const sameGenre = g && ((m.genres_zh || []).includes(g) || (m.genres || []).includes(g))
+    return (sameDecade ? 2 : 0) + (sameGenre ? 1 : 0)
+  }
+  return [...props.movies].sort((a, b) => rank(b) - rank(a))
+})
 </script>
 
 <style scoped>
-/* 2026-11-06 大调整：Hero/章节放大后，原来 flex:1 的桑基主图被压成扁条。
-   改为 height:auto + 每层明确高度，长页按内容自然舒展，图表不再被挤压。 */
-.flow-room {
-  height: auto;
+.frv {
+  position: relative;
+  z-index: 2;
+  height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  background: #FBF8F1;
 }
-.fr__top {
-  flex: 0 0 clamp(400px, 48vh, 520px);
-  min-height: 0;
-  overflow: hidden;
+
+/* ---------- 刊头 ---------- */
+.frv__masthead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 88px;
+  padding: 0 8px 10px;
+  border-bottom: 1px solid rgba(107, 78, 46, .22);
 }
-.fr__bottom {
-  flex: 0 0 clamp(300px, 36vh, 380px);
+.frv__masthead-l { min-width: 0; }
+.frv__kicker {
+  margin: 0; display: flex; align-items: center; gap: 9px;
+  font-family: var(--u-font-tech, 'Orbitron'), sans-serif;
+  font-size: 10.5px; letter-spacing: 2px; font-weight: 700; color: #9A3412;
+}
+.frv__kicker-icon { font-size: 13px; }
+.frv__kicker-rule { width: 28px; height: 1px; background: rgba(154, 52, 18, .45); }
+.frv__kicker-meta { color: #A69072; letter-spacing: 1.2px; }
+.frv__title {
+  margin: 6px 0 0; font-size: clamp(30px, 3.1vw, 44px); line-height: 1;
+  font-weight: 900; letter-spacing: 3px; color: #7C2D12;
+}
+.frv__title small {
+  margin-left: 14px; font-family: Georgia, serif; font-style: italic;
+  font-size: clamp(12px, 1.2vw, 17px); font-weight: 400;
+  letter-spacing: .4px; color: #A69072;
+}
+.frv__masthead-side { flex: none; display: flex; align-items: stretch; gap: 26px; }
+.frv__stat {
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+  min-width: 90px; padding-left: 20px; border-left: 1px solid rgba(107, 78, 46, .2);
+}
+.frv__stat-label { font-size: 11.5px; letter-spacing: 1.4px; color: #6B5238; }
+.frv__stat-num {
+  margin-top: 3px; font-family: Georgia, serif; font-size: clamp(27px, 3vw, 40px);
+  line-height: 1; color: #8B4513; font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 三栏主舞台 ---------- */
+.frv__grid {
+  flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(260px, .86fr) minmax(260px, .92fr);
 }
-.fr__cell { min-height: 0; overflow: auto; }
+.frv__cell {
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  padding: 10px 18px 8px;
+  border-right: 1px solid rgba(107, 78, 46, .18);
+}
+.frv__cell:last-child { border-right: 0; }
+.frv__cell-head { flex: none; display: flex; align-items: baseline; gap: 9px; padding-bottom: 8px; }
+.frv__cell-no {
+  font-family: Georgia, serif; font-size: 19px; font-weight: 700;
+  line-height: 1; color: #C8B79D;
+}
+.frv__cell-zh { font-size: 15px; font-weight: 800; letter-spacing: .8px; color: #6B4E2E; white-space: nowrap; }
+.frv__cell-en {
+  font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 9px;
+  letter-spacing: 1.2px; color: #A69072; white-space: nowrap;
+}
+.frv__cell-body { flex: 1 1 auto; min-height: 0; }
+/* 子组件的抬头与三栏编号重复：只留控件与图例 */
+.frv__cell--river :deep(.erv__title em) { display: none; }
+.frv__cell--region :deep(.rg__head) { display: none; }
 
-/* 年代胶片：纸面接触印相条，固定高度铺满页面底部 */
-.fr__rail { flex: 0 0 clamp(178px, 21vh, 204px); min-height: 0; overflow: hidden; padding: 9px 14px; }
-/* 三层桑基 / 年代热力：固定高度，页面自然变长，不挤压上方主图 */
-.fr__deep { flex: 0 0 clamp(300px, 36vh, 380px); min-height: 0; }
+/* ---------- 底部胶片轨 ---------- */
+.frv__railbar {
+  flex: none;
+  height: clamp(150px, 19vh, 184px);
+  display: flex; flex-direction: column;
+  padding: 7px 0 0;
+  border-top: 1px solid rgba(107, 78, 46, .22);
+}
+.frv__railbar-head { flex: none; display: flex; align-items: baseline; gap: 10px; padding: 0 6px 4px; }
+.frv__railbar-title { font-size: 14px; font-weight: 800; letter-spacing: .8px; color: #6B4E2E; }
+.frv__railbar-title b {
+  margin-left: 6px; font-family: var(--u-font-tech, 'Orbitron'), sans-serif;
+  font-size: 9.5px; font-weight: 400; letter-spacing: 1.6px; color: #A69072;
+}
+.frv__railbar-hint { font-size: 11.5px; color: rgba(107, 78, 46, .62); }
+.frv__railbar-body { flex: 1 1 auto; min-height: 0; }
+.frv__railbar-body :deep(.erail) { height: 100%; min-height: 0; }
+.frv__railbar-body :deep(.erail__zh),
+.frv__railbar-body :deep(.erail__en),
+.frv__railbar-body :deep(.erail__hint) { display: none; }
+.frv__railbar-body :deep(.erail__nav) { margin-left: auto; }
+.frv__railbar-body :deep(.erail__strip) { padding: 6px 2px 0; }
+/* 2:3 完整海报，不裁切 */
+.frv__railbar-body :deep(.erail__frame) {
+  width: auto; height: 100%; aspect-ratio: 2 / 3; max-width: 60px;
+}
+
+@media (max-width: 1200px) {
+  .frv__grid { grid-template-columns: minmax(0, 1.5fr) minmax(230px, .9fr) minmax(230px, .95fr); }
+  .frv__cell { padding: 8px 12px 6px; }
+  .frv__cell-en { display: none; }
+  .frv__masthead-side { gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frv__hero-river path { animation: none; }
+}
 </style>

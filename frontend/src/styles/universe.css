@@ -1286,3 +1286,39 @@ body.u-body-lock .app-main > * { flex: 1; min-height: 0; }
   .dashboard-container.is-rank .stage-dock { padding: 4px 0 0; }
   .dashboard-container.is-rank .stage-panel--bare { padding: 4px 16px 8px; }
 }
+
+/* ==================================================================
+   2026-12-05「年代流向也要像数据大屏，不要纵向分布」：
+   与口碑页同级切回单屏模式。解除 is-scroll 给房间强制的 1620px，
+   舞台通栏、纸面铺满，四块内容（河流 / 剖面 / 地区 / 胶片）同屏可见。
+   ================================================================== */
+.dashboard-container.is-flow .stage-dock {
+  left: 0;
+  right: 0;
+  max-width: none;
+  padding: 6px 0 0;
+  background: #FBF8F1;
+}
+.dashboard-container.is-flow .stage-panel--bare {
+  padding: 4px 30px 10px;
+  background: #FBF8F1;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.dashboard-container.is-flow .stage-panel__inner,
+.dashboard-container.is-flow .stage-panel__inner > .frv {
+  min-height: 0;
+  height: 100%;
+}
+.dashboard-container.is-flow .stage-panel__inner > .frv {
+  z-index: 2;
+  background: transparent;
+  box-shadow: none;
+}
+@media (max-width: 900px) {
+  .dashboard-container.is-flow .stage-dock { padding: 4px 0 0; }
+  .dashboard-container.is-flow .stage-panel--bare { padding: 4px 16px 8px; }
+}

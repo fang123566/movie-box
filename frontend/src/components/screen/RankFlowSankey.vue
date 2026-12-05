@@ -36,11 +36,11 @@ const NODE_COLOR = { genre: U.orange, decade: U.gold, tier: U.cyan }
 
 const option = computed(() => ({
   backgroundColor: 'transparent',
-  textStyle: { fontFamily: U.cn, color: U.text2, fontSize: 10 },
+  textStyle: { fontFamily: U.cn, color: U.text2, fontSize: 12 },
   tooltip: {
     trigger: 'item',
     backgroundColor: 'rgba(253,250,244,.97)', borderColor: 'rgba(139,69,19,.35)',
-    textStyle: { color: U.text, fontSize: 11, fontFamily: U.cn },
+    textStyle: { color: U.text, fontSize: 13, fontFamily: U.cn },
     formatter: (p) => {
       if (p.dataType === 'edge') {
         return `${p.data.source} → ${p.data.target}<br/>${p.data.value} 部影片`
@@ -60,7 +60,7 @@ const option = computed(() => ({
       source: l.source, target: l.target, value: l.value,
     })),
     emphasis: { focus: 'adjacency' },
-    label: { color: U.text, fontSize: 10 },
+    label: { color: U.text, fontSize: 12 },
     lineStyle: { color: 'gradient', opacity: 0.42, curveness: 0.5 },
   }],
 }))
@@ -80,11 +80,11 @@ watch(option, (o) => set(o))
 .rfs { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .rfs__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rfs__head-l { display: flex; align-items: center; gap: 8px; }
-.rfs__head-bar { width: 3px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, #C2410C, #A67C2E); }
-.rfs__zh { font-size: 13px; font-weight: 800; color: #6B4E2E; letter-spacing: 1px; }
-.rfs__en { font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 9px; letter-spacing: 1.6px; color: #A69072; }
-.rfs__hint { font-size: 10px; color: #8B7355; }
+.rfs__head-bar { width: 3px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, #A0522D, #9C7A47); }
+.rfs__zh { font-size: 15px; font-weight: 800; color: #6B4E2E; letter-spacing: 1px; }
+.rfs__en { font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 11px; letter-spacing: 1.6px; color: #A69072; }
+.rfs__hint { font-size: 12px; color: #8B7355; }
 .rfs__chart { flex: 1 1 auto; min-height: 0; width: 100%; }
-.rfs__empty { margin: auto; font-size: 11px; color: #8B7355; }
+.rfs__empty { margin: auto; font-size: 13px; color: #8B7355; }
 @media (max-width: 900px) { .rfs__hint { display: none; } }
 </style>

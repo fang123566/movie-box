@@ -1,5 +1,6 @@
-/* 口碑页「单屏固定」回归：
-   11 张真数据图全部压在一屏、零纵向滚动、全部真绘制、无外框、控制台无错。 */
+/* 口碑页「单屏固定」回归（2026-12-05 分章后适配）：
+   5 个章节 Tab 每次显示 2–3 张大图，一屏零滚动、当前章真绘制、无外框、控制台无错。
+   逐章绘制/键盘/联动见 verify_rank_tabs.js；本脚本只守「单屏不滚」这条性质。 */
 const puppeteer = require('puppeteer-core')
 const path = require('path')
 const SHOT = path.join(__dirname, '..', '.workbuddy', 'screenshots')
@@ -46,20 +47,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   }, sel)
   r.charts = {}
   for (const [k, sel] of Object.entries({
-    bump: '.bump__chart', scatter: '.rsc__chart', cloud: '.rwc__chart', rose: '.rmr__chart',
-    flow: '.rgf__chart', radar: '.rsr__chart', sankey: '.rsq__chart', douban: '.dbp__ring',
+    bump: '.bump__chart', scatter: '.rsc__chart',
   })) r.charts[k] = await painted(sel)
 
-  // 3) 非 canvas 组件真渲染
-  r.railCards = await page.evaluate(() => document.querySelectorAll('.prail__card').length)
-  r.ribbons = await page.evaluate(() => document.querySelectorAll('.gch__ribbon').length)
-  r.flowSankey = await painted('.rfs__chart')
+  // 3) 常驻海报轨真渲染（分章后底部轨始终在）
+  r.railCards = await page.evaluate(() => document.querySelectorAll('.rr__railbar .prail__card').length)
+  r.tabs = await page.evaluate(() => document.querySelectorAll('.rr__tab').length)
 
-  // 4) 11 张图全部落在视口内（顶 64 / 底 104 之间可见）
+  // 4) 当前章两图 + 常驻海报轨全部落在视口内（顶 64 / 底 104 之间可见）
   r.inView = await page.evaluate(() => {
-    const sels = ['.bump__chart', '.rsc__chart', '.rwc__chart', '.rmr__chart',
-      '.rgf__chart', '.rsr__chart', '.rsq__chart', '.dbp__ring', '.prail__track',
-      '.gch__stage', '.rfs__chart']
+    const sels = ['.bump__chart', '.rsc__chart', '.rr__railbar .prail__track']
     return sels.map((s) => {
       const el = document.querySelector(s)
       if (!el) return { s, ok: false }

@@ -61,15 +61,17 @@ export function useChart(getOption, opts = {}) {
 /* 大屏图表通用字/色（与 universe.css 令牌同源，ECharts 不吃 CSS 变量）。
    2026-10-19 浅色版：随整体暖白纸化，文字深咖、强调色加深一档 */
 export const U = {
-  gold: '#A67C2E',
-  goldSoft: 'rgba(166, 124, 46, 0.55)',
-  orange: '#C2410C',
-  orangeSoft: 'rgba(194, 65, 12, 0.5)',
-  cyan: '#0F766E',
-  blue: '#4A7FB5',
-  blueSoft: 'rgba(74, 127, 181, 0.5)',
-  sky: '#0369A1',
-  violet: '#6D28D9',
+  gold: '#9C7A47',
+  goldSoft: 'rgba(156, 122, 71, 0.45)',
+  /* 2026-12-05 配色升级：原 #C2410C/#0F766E 对比过跳、显廉价；
+     统一换成低饱和大地色系（陶土 / 雾青 / 灰蓝 / 灰紫），与暖白纸面更合 */
+  orange: '#A0522D',
+  orangeSoft: 'rgba(160, 82, 45, 0.42)',
+  cyan: '#5B7A70',
+  blue: '#6C839B',
+  blueSoft: 'rgba(108, 131, 155, 0.42)',
+  sky: '#4A7189',
+  violet: '#85749A',
   text: '#3A2E20',
   text2: '#7D6B52',
   grid: 'rgba(154, 96, 40, 0.16)',

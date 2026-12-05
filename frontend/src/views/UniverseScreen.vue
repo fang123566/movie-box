@@ -11,7 +11,7 @@
       展厅：顶部馆内导览（回大厅/门牌直达）+ 中央图表 + 左翼 + 右翼 + 底部真实影评流
     ============================================================
   -->
-  <div ref="root" class="dashboard-container" :class="{ 'is-room': mode === 'room', 'is-scroll': isScroll, 'is-rank': mode === 'room' && view === 'rank' }">
+  <div ref="root" class="dashboard-container" :class="{ 'is-room': mode === 'room', 'is-scroll': isScroll, 'is-rank': mode === 'room' && view === 'rank', 'is-flow': mode === 'room' && view === 'flow' }">
 
     <!-- ========== 背景：电影海报墙（仅数据展厅；星图厅自带 3D 星系背景） ========== -->
     <MovieBackdrop v-if="isScroll" :movies="movies" />
@@ -321,7 +321,7 @@ const curView = computed(() => VIEWS[roomIdx.value] || VIEWS[0])
 
 /* 数据展厅 = 可纵向滚动的长页（用户 2026-11-02："数据页面可以加长，不用固定页面大小"）。
    星图厅是 3D 全景，保持一屏不滚；大厅也保持一屏。 */
-const isScroll = computed(() => mode.value === 'room' && view.value !== 'galaxy' && view.value !== 'annual' && view.value !== 'rank')
+const isScroll = computed(() => mode.value === 'room' && view.value !== 'galaxy' && view.value !== 'annual' && view.value !== 'rank' && view.value !== 'flow')
 
 /* 切房/回大厅时把滚动位置归零，避免带着上一间展厅的滚动偏移进来 */
 function resetScroll() {

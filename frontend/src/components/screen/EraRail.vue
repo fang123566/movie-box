@@ -11,7 +11,7 @@
 <template>
   <div class="erail">
     <header class="erail__head">
-      <span class="erail__zh">年代胶片</span>
+      <span class="erail__zh">按年代翻看</span>
       <em class="erail__en">EACH DECADE, IN FRAMES</em>
       <span class="erail__hint">滚轮 / 拖动 横向浏览</span>
       <div class="erail__nav">

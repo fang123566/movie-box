@@ -38,7 +38,7 @@ const option = computed(() => ({
   tooltip: {
     trigger: 'item',
     backgroundColor: 'rgba(253,250,244,.97)', borderColor: 'rgba(139,69,19,.35)',
-    textStyle: { color: U.text, fontSize: 11, fontFamily: U.cn },
+    textStyle: { color: U.text, fontSize: 13, fontFamily: U.cn },
     formatter: (p) => {
       const w = list.value.find((x) => x.word === p.name)
       if (!w) return p.name
@@ -76,11 +76,11 @@ watch(option, (o) => set(o))
 .rwc { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .rwc__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rwc__head-l { display: flex; align-items: center; gap: 8px; }
-.rwc__head-bar { width: 3px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, #C2410C, #A67C2E); }
-.rwc__zh { font-size: 13px; font-weight: 800; color: #6B4E2E; letter-spacing: 1px; }
-.rwc__en { font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 9px; letter-spacing: 1.6px; color: #A69072; }
-.rwc__hint { font-size: 10px; color: #8B7355; }
+.rwc__head-bar { width: 3px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, #A0522D, #9C7A47); }
+.rwc__zh { font-size: 15px; font-weight: 800; color: #6B4E2E; letter-spacing: 1px; }
+.rwc__en { font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 11px; letter-spacing: 1.6px; color: #A69072; }
+.rwc__hint { font-size: 12px; color: #8B7355; }
 .rwc__chart { flex: 1 1 auto; min-height: 0; width: 100%; }
-.rwc__empty { margin: auto; font-size: 11px; color: #8B7355; }
+.rwc__empty { margin: auto; font-size: 13px; color: #8B7355; }
 @media (max-width: 900px) { .rwc__hint { display: none; } }
 </style>

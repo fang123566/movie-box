@@ -47,17 +47,17 @@ const option = computed(() => ({
   tooltip: {
     trigger: 'item',
     backgroundColor: 'rgba(253,250,244,.97)', borderColor: 'rgba(139,69,19,.35)',
-    textStyle: { color: U.text, fontSize: 11, fontFamily: U.cn },
+    textStyle: { color: U.text, fontSize: 13, fontFamily: U.cn },
     formatter: (p) => `${p.name}<br/>${p.value.toLocaleString()} 篇 · 占 ${p.percent}%`,
   },
   legend: {
     bottom: 0, left: 'center', itemWidth: 10, itemHeight: 8,
-    textStyle: { fontSize: 10, color: U.text2 },
+    textStyle: { fontSize: 12, color: U.text2 },
   },
   series: [{
     type: 'pie', roseType: 'area', radius: ['10%', '62%'], center: ['50%', '44%'],
     itemStyle: { borderColor: '#FBF6E9', borderWidth: 1.4 },
-    label: { fontSize: 9, color: U.text, formatter: (p) => `${p.name} ${p.percent}%` },
+    label: { fontSize: 11, color: U.text, formatter: (p) => `${p.name} ${p.percent}%` },
     labelLine: { length: 4, length2: 4 },
     data: slices.value,
   }],
@@ -71,10 +71,10 @@ watch(option, (o) => set(o))
 .rmr { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .rmr__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rmr__head-l { display: flex; align-items: center; gap: 8px; }
-.rmr__head-bar { width: 3px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, #C2410C, #A67C2E); }
-.rmr__zh { font-size: 13px; font-weight: 800; color: #6B4E2E; letter-spacing: 1px; }
-.rmr__en { font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 9px; letter-spacing: 1.6px; color: #A69072; }
-.rmr__total { font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #7C2D12; }
+.rmr__head-bar { width: 3px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, #A0522D, #9C7A47); }
+.rmr__zh { font-size: 15px; font-weight: 800; color: #6B4E2E; letter-spacing: 1px; }
+.rmr__en { font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 11px; letter-spacing: 1.6px; color: #A69072; }
+.rmr__total { font-family: Georgia, serif; font-size: 18px; font-weight: 700; color: #7C2D12; }
 .rmr__chart { flex: 1 1 auto; min-height: 0; width: 100%; }
-.rmr__empty { margin: auto; font-size: 11px; color: #8B7355; }
+.rmr__empty { margin: auto; font-size: 13px; color: #8B7355; }
 </style>

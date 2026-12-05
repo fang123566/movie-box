@@ -72,18 +72,18 @@ const topRated = computed(() => (props.douban?.top_rated || []).slice(0, 12))
 .dbp__ring { height: clamp(96px, 13vh, 132px); }
 .dbp__chart { width: 100%; height: 100%; }
 .dbp__legend { display: flex; flex-wrap: wrap; gap: 5px 12px; justify-content: center; margin-top: -3px; }
-.dbp__leg { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--u-text-2); }
+.dbp__leg { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--u-text-2); }
 .dbp__leg i { width: 9px; height: 9px; border-radius: 3px; }
 .dbp__leg b { color: var(--u-text); }
-.dbp__leg-p { font-style: normal; font-size: 9.5px; color: rgba(125, 107, 82, .8); }
+.dbp__leg-p { font-style: normal; font-size: 11.5px; color: rgba(125, 107, 82, .8); }
 .dbp__top-h {
-  margin-top: 1px; font-size: 12px; font-weight: 700; color: var(--u-text);
+  margin-top: 1px; font-size: 14px; font-weight: 700; color: var(--u-text);
   border-top: 1px solid var(--u-line); padding-top: 4px;
 }
 .dbp__rows { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; flex: 1; min-height: 48px; }
 .dbp__row {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  font-size: 11.5px; height: 22px; line-height: 22px;
+  font-size: 13.5px; height: 24px; line-height: 24px;
   padding: 0 6px; margin: 0 -6px; border-radius: 6px;
   transition: background .18s ease, transform .18s ease;
 }
@@ -93,5 +93,5 @@ const topRated = computed(() => (props.douban?.top_rated || []).slice(0, 12))
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dbp__row-v { color: var(--u-gold); font-weight: 700; }
-.dbp__empty { font-size: 12px; color: var(--u-text-2); }
+.dbp__empty { font-size: 13px; color: var(--u-text-2); }
 </style>

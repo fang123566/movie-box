@@ -33,6 +33,9 @@ import {
   SunburstChart,
   FunnelChart,
   GaugeChart,
+  // 2026-12-05 口碑页「年代流向」：Apache ECharts 官方主题河流图，
+  // 用真实类型×年代矩阵画分叉河流（替代旧堆叠面积图），零新增依赖。
+  ThemeRiverChart,
 } from 'echarts/charts'
 
 import {
@@ -48,6 +51,8 @@ import {
   DatasetComponent,
   DataZoomComponent,
   GraphicComponent, // 年鉴类型环图中心的卷号文字
+  // themeRiver 必须配 singleAxis 坐标系，否则报 "Coordinate system singleAxis not exists"
+  SingleAxisComponent,
 } from 'echarts/components'
 
 import { LabelLayout, UniversalTransition } from 'echarts/features'
@@ -75,6 +80,7 @@ use([
   SunburstChart,
   FunnelChart,
   GaugeChart,
+  ThemeRiverChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,
@@ -87,6 +93,7 @@ use([
   DatasetComponent,
   DataZoomComponent,
   GraphicComponent,
+  SingleAxisComponent,
   LabelLayout,
   UniversalTransition,
 ])

@@ -71,9 +71,9 @@
         </div>
 
         <div class="gch__legend">
-          <span><i style="background:#C2410C" />类型</span>
-          <span><i style="background:#0F766E" />导演</span>
-          <span><i style="background:#6D28D9" />演员</span>
+          <span><i style="background:#A0522D" />类型</span>
+          <span><i style="background:#5B7A70" />导演</span>
+          <span><i style="background:#85749A" />演员</span>
           <span class="gch__hint">悬停看合作影片数 · 点击锁定</span>
         </div>
       </div>
@@ -95,7 +95,7 @@ const size = 460          // viewBox 边长（模板要用小写）
 const RADIUS = 168
 const THICK = 15
 
-const COLOR = { genre: '#C2410C', director: '#0F766E', actor: '#6D28D9' }
+const COLOR = { genre: '#A0522D', director: '#5B7A70', actor: '#85749A' }
 const tabs = [
   { key: 'all', label: '全部合作' },
   { key: 'director', label: '类型 × 导演' },
@@ -194,7 +194,7 @@ function ribbonPath(c) { return ribbonGen(c) || '' }
 function ribbonColor(c) {
   const s = groupOf(c.source.index)
   const t = groupOf(c.target.index)
-  const color = (s?.kind === 'genre' ? t : s)?.kind === 'director' ? '#0F766E' : '#6D28D9'
+  const color = (s?.kind === 'genre' ? t : s)?.kind === 'director' ? '#5B7A70' : '#85749A'
   return color
 }
 
@@ -208,7 +208,10 @@ function hotChord(c) {
   return focus !== null && focus !== undefined && (c.source.index === focus || c.target.index === focus)
 }
 
-/* 环外标签：取每段宽 > 0.09 弧度的节点，名字太长截断 */
+/* 环外标签：取每段宽 > 0.09 弧度的节点，名字太长截断
+   坑：d3 弦图角度 0 在正上方、顺时针增大。旧写法按「>180°」翻转，
+   把左上半圈（180°~270°）的文字转成 90°~180° 倒着读。
+   正确做法：只在左半圈（90°~270°）翻 180°，让所有文字保持在 -90°~90° 可读区。 */
 const labels = computed(() => {
   const m = model.value
   if (!m) return []
@@ -218,15 +221,18 @@ const labels = computed(() => {
     if (span < 0.09) return
     const node = m.nodes[g.index]
     if (!node) return
-    const a = (g.startAngle + g.endAngle) / 2 - Math.PI / 2
+    const mid = (g.startAngle + g.endAngle) / 2
+    const theta = ((mid * 180 / Math.PI) % 360 + 360) % 360 // d3 角度：0 正上、顺时针
+    const flip = theta > 90 && theta <= 270               // 左半圈才翻转，避免倒字
+    const a = mid - Math.PI / 2
     const r = RADIUS + THICK + 12
     const x = Math.cos(a) * r
     const y = Math.sin(a) * r
     out.push({
       x, y, group: g,
-      rot: (a * 180 / Math.PI + 90) % 360 > 180 ? a * 180 / Math.PI + 90 + 180 : a * 180 / Math.PI + 90,
-      anchor: Math.cos(a) >= 0 ? 'start' : 'end',
-      text: node.name.length > 9 ? node.name.slice(0, 8) + '…' : node.name,
+      rot: flip ? theta - 180 : theta,
+      anchor: flip ? 'end' : 'start',
+      text: node.name.length > 10 ? node.name.slice(0, 9) + '…' : node.name,
     })
   })
   return out
@@ -291,21 +297,21 @@ function nextTickReady() { Promise.resolve().then(onResize) }
 .gch__stage { position: relative; flex: 1 1 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
 /* viewBox 固定 460 正方形，取容器短边等比缩放居中，避免被 flex 拉成宽扁导致图形跑偏 */
 .gch__svg { width: 100%; height: 100%; max-width: min(100%, 68vh); max-height: 100%; overflow: visible; }
-.gch__empty { font-size: 11px; color: #8B7355; }
+.gch__empty { font-size: 13px; color: #8B7355; }
 .gch__ribbon { fill-opacity: 0.5; stroke: rgba(74,60,44,.22); stroke-width: .5; transition: fill-opacity .2s; cursor: pointer; }
 .gch__ribbon.is-dim { fill-opacity: 0.07; }
 .gch__ribbon.is-hot { fill-opacity: 0.82; stroke: #4A3C2C; stroke-width: .8; }
 .gch__arc { stroke: #FFFCF4; stroke-width: 1; cursor: pointer; transition: opacity .2s; }
 .gch__arc.is-pick { stroke: #2A1F14; stroke-width: 2; }
 .gch__arc.is-fade { opacity: .34; }
-.gch__label { font-size: 9.5px; font-family: 'Kaiti SC', KaiTi, Georgia, serif; font-weight: 700; pointer-events: none; }
+.gch__label { font-size: 13px; font-family: 'Kaiti SC', KaiTi, Georgia, serif; font-weight: 700; pointer-events: none; }
 .gch__tip {
   position: absolute; z-index: 5; pointer-events: none; white-space: pre-line;
-  max-width: 230px; padding: 7px 10px; font-size: 10px; line-height: 1.5;
+  max-width: 260px; padding: 8px 12px; font-size: 12px; line-height: 1.55;
   color: #FFF6E9; background: rgba(42, 31, 20, .94); border: 1px solid #A0522D;
   border-radius: 3px 9px 3px 9px; box-shadow: 0 6px 18px rgba(0,0,0,.2);
 }
-.gch__legend { flex: none; display: flex; align-items: center; gap: 14px; padding: 5px 0 0; font-size: 9.5px; color: #6F5C44; }
+.gch__legend { flex: none; display: flex; align-items: center; gap: 16px; padding: 6px 0 0; font-size: 11.5px; color: #6F5C44; }
 .gch__legend span { display: inline-flex; align-items: center; gap: 5px; }
 .gch__legend i { width: 8px; height: 8px; border-radius: 50%; }
 .gch__hint { margin-left: auto; color: #9A8264; }

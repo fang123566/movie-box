@@ -76,7 +76,7 @@ const option = computed(() => ({
   tooltip: {
     trigger: 'item',
     backgroundColor: 'rgba(253,250,244,.97)', borderColor: 'rgba(139,69,19,.35)',
-    textStyle: { color: U.text, fontSize: 11, fontFamily: U.cn },
+    textStyle: { color: U.text, fontSize: 13, fontFamily: U.cn },
     formatter: () => {
       const p = current.value
       if (!p) return ''
@@ -87,7 +87,7 @@ const option = computed(() => ({
     center: ['50%', '54%'], radius: '66%',
     indicator: DIM.map((d) => ({ name: d.name, max: 100 })),
     shape: 'polygon', splitNumber: 4,
-    axisName: { color: U.text2, fontSize: 10 },
+    axisName: { color: U.text2, fontSize: 12 },
     splitLine: { lineStyle: { color: 'rgba(107,78,46,0.16)' } },
     splitArea: { areaStyle: { color: ['rgba(194,65,12,0.03)', 'rgba(15,118,110,0.03)'] } },
     axisLine: { lineStyle: { color: 'rgba(107,78,46,0.2)' } },
@@ -113,16 +113,16 @@ watch(option, (o) => set(o))
 .rsr { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .rsr__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .rsr__head-l { display: flex; align-items: center; gap: 8px; }
-.rsr__head-bar { width: 3px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, #C2410C, #A67C2E); }
-.rsr__zh { font-size: 13px; font-weight: 800; color: #6B4E2E; letter-spacing: 1px; }
-.rsr__en { font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 9px; letter-spacing: 1.6px; color: #A69072; }
+.rsr__head-bar { width: 3px; height: 13px; border-radius: 2px; background: linear-gradient(180deg, #A0522D, #9C7A47); }
+.rsr__zh { font-size: 15px; font-weight: 800; color: #6B4E2E; letter-spacing: 1px; }
+.rsr__en { font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 11px; letter-spacing: 1.6px; color: #A69072; }
 .rsr__switch { display: flex; flex-wrap: wrap; gap: 4px; }
 .rsr__btn {
   border: 1px solid rgba(139, 94, 28, .4); border-radius: 14px;
   padding: 3px 9px; cursor: pointer; font-family: inherit;
-  font-size: 10px; color: #6B4A22; background: rgba(255, 252, 244, .9);
+  font-size: 12px; color: #6B4A22; background: rgba(255, 252, 244, .9);
 }
 .rsr__btn.is-on { color: #FFF6E9; background: linear-gradient(160deg, #A0522D, #8B4513); border-color: #8B4513; }
 .rsr__chart { flex: 1 1 auto; min-height: 0; width: 100%; }
-.rsr__empty { margin: auto; font-size: 11px; color: #8B7355; }
+.rsr__empty { margin: auto; font-size: 13px; color: #8B7355; }
 </style>

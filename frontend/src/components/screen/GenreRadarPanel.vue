@@ -19,7 +19,7 @@ const DIMS = [
   { key: 'median_roi', label: 'ROI' },
   { key: 'avg_runtime', label: '片长' },
 ]
-const PALETTE = ['#C2410C', '#A67C2E', '#0F766E', '#4A7FB5', '#6D28D9', '#8B4513']
+const PALETTE = ['#A0522D', '#9C7A47', '#5B7A70', '#6C839B', '#85749A', '#8B4513']
 const profiles = computed(() => (props.correlations?.profiles || []).slice(0, 6))
 const maxes = computed(() => {
   const m = {}

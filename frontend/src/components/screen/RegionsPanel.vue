@@ -14,7 +14,7 @@
     <div class="rg__head">
       <div class="rg__head-l">
         <i class="rg__bar" />
-        <span class="rg__zh">谁在拍电影 · 谁拍得好</span>
+        <span class="rg__zh">产量 × 口碑</span>
         <span class="rg__en">OUTPUT vs QUALITY</span>
       </div>
       <span class="rg__note">{{ items.length }} 国/地区</span>
