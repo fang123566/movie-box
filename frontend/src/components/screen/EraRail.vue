@@ -102,12 +102,12 @@ const groups = computed(() => {
   display: flex; align-items: baseline; gap: 9px; flex: none;
   padding-bottom: 6px; border-bottom: 1px solid rgba(58, 46, 32, 0.32);
 }
-.erail__zh { font-size: 12px; font-weight: 700; color: var(--u-text, #3A2E20); letter-spacing: 0.14em; }
-.erail__en { font-family: var(--u-font-tech, "Orbitron"), sans-serif; font-size: 8px; letter-spacing: 0.18em; color: rgba(125, 107, 82, 0.75); }
-.erail__hint { margin-left: auto; font-size: 9.5px; color: rgba(125, 107, 82, 0.8); }
+.erail__zh { font-size: 14px; font-weight: 700; color: var(--u-text, #3A2E20); letter-spacing: 0.14em; }
+.erail__en { font-family: var(--u-font-tech, "Orbitron"), sans-serif; font-size: 10px; letter-spacing: 0.18em; color: rgba(125, 107, 82, 0.75); }
+.erail__hint { margin-left: auto; font-size: 11.5px; color: rgba(125, 107, 82, 0.8); }
 .erail__nav { display: flex; gap: 3px; margin-left: 6px; }
 .erail__nav button {
-  width: 18px; height: 18px; display: grid; place-items: center; font-size: 12px; line-height: 1;
+  width: 18px; height: 18px; display: grid; place-items: center; font-size: 14px; line-height: 1;
   cursor: pointer; color: #6B4E2E; background: transparent;
   border: 1px solid rgba(107, 78, 46, 0.32); border-radius: 50%;
   transition: background 0.18s ease, color 0.18s ease;
@@ -139,11 +139,11 @@ const groups = computed(() => {
 .erail__yr { display: flex; align-items: baseline; gap: 3px; }
 .erail__yr b {
   font-family: var(--u-font-tech, "Orbitron"), sans-serif;
-  font-size: 19px; font-weight: 800; letter-spacing: 0.02em; color: #8B4513;
+  font-size: 21px; font-weight: 800; letter-spacing: 0.02em; color: #8B4513;
   font-variant-numeric: tabular-nums;
 }
-.erail__yr em { font-style: normal; font-size: 9px; color: rgba(125, 107, 82, 0.8); margin-right: 8px; }
-.erail__stat { font-size: 9px; color: rgba(125, 107, 82, 0.85); }
+.erail__yr em { font-style: normal; font-size: 11px; color: rgba(125, 107, 82, 0.8); margin-right: 8px; }
+.erail__stat { font-size: 11px; color: rgba(125, 107, 82, 0.85); }
 
 .erail__frames { flex: 1; min-height: 0; display: flex; gap: 7px; }
 .erail__frame {
@@ -172,10 +172,10 @@ const groups = computed(() => {
 }
 .erail__frame:hover .erail__cap { opacity: 1; transform: none; }
 .erail__cap b {
-  font-size: 8.5px; font-weight: 700; line-height: 1.25; color: #FFF6E9;
+  font-size: 10.5px; font-weight: 700; line-height: 1.25; color: #FFF6E9;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.erail__cap i { font-style: normal; font-family: var(--u-font-tech, "Orbitron"), sans-serif; font-size: 8px; color: #F0B860; }
+.erail__cap i { font-style: normal; font-family: var(--u-font-tech, "Orbitron"), sans-serif; font-size: 10px; color: #F0B860; }
 
 @media (max-width: 900px) {
   .erail__frame { width: 50px; }

@@ -84,6 +84,6 @@ watch(option, (o) => set(o))
 <style scoped>
 .brs { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .brs__chart { flex: 1 1 auto; min-height: 0; }
-.brs__note { margin: 6px 0 0; font-size: 10px; color: #6B5A43; display: flex; justify-content: space-between; gap: 12px; }
-.brs__note span { color: #9A8264; font-size: 9.5px; }
+.brs__note { margin: 6px 0 0; font-size: 11.5px; color: #6B5A43; display: flex; justify-content: space-between; gap: 12px; }
+.brs__note span { color: #9A8264; font-size: 11px; }
 </style>

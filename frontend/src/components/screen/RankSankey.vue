@@ -75,7 +75,7 @@ function buildOption() {
     tooltip: {
       trigger: 'item',
       backgroundColor: 'rgba(253,250,244,.97)', borderColor: 'rgba(139,69,19,.35)',
-      textStyle: { color: U.text, fontSize: 13 },
+      textStyle: { color: U.text, fontSize: 15 },
       formatter: (p) => p.dataType === 'edge'
         ? `${p.data.source} → ${p.data.target}<br/>${p.data.value} 部`
         : `${p.name} · ${p.value ?? ''}`,
@@ -85,7 +85,7 @@ function buildOption() {
       nodeWidth: 10, nodeGap: 9, nodeAlign: 'justify',
       data: nodes, links,
       lineStyle: { color: 'gradient', curveness: 0.5, opacity: 0.42 },
-      label: { color: U.text, fontSize: 12 },
+      label: { color: U.text, fontSize: 14 },
       emphasis: { focus: 'adjacency', lineStyle: { opacity: 0.72 } },
       animationDuration: 800, animationDelay: (i) => i * 30,
     }],
@@ -111,9 +111,9 @@ watch(option, (o) => set(o))
 .rsq__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rsq__head-l { display: flex; align-items: center; gap: 8px; }
 .rsq__head-bar { width: 3px; height: 13px; background: linear-gradient(to bottom, var(--u-gold), var(--u-cyan)); }
-.rsq__zh { font-size: 15px; font-weight: 700; letter-spacing: 1.4px; color: var(--u-text); }
-.rsq__en { font-family: var(--u-font-tech); font-size: 11px; letter-spacing: 1.2px; color: rgba(125,107,82,.9); }
-.rsq__hint { font-size: 11.5px; color: var(--u-text-2); white-space: nowrap; }
+.rsq__zh { font-size: 17px; font-weight: 700; letter-spacing: 1.4px; color: var(--u-text); }
+.rsq__en { font-family: var(--u-font-tech); font-size: 13px; letter-spacing: 1.2px; color: rgba(125,107,82,.9); }
+.rsq__hint { font-size: 13.5px; color: var(--u-text-2); white-space: nowrap; }
 .rsq__chart { flex: 1 1 auto; min-height: 0; }
-.rsq__empty { flex: 1; display: grid; place-items: center; font-size: 13px; color: var(--u-text-2); }
+.rsq__empty { flex: 1; display: grid; place-items: center; font-size: 15px; color: var(--u-text-2); }
 </style>

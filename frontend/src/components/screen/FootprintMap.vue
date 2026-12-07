@@ -191,7 +191,7 @@ watch(() => props.points, () => { if (map) { map.closePopup(); drawMarkers() } }
 /* OSM 标准瓦片压暗去饱和，融进洞察馆暖金 HUD；标记与弹窗保持高亮 */
 .fm__view :deep(.leaflet-tile-pane) { filter: brightness(.52) saturate(.72) sepia(.24) contrast(1.12); }
 .fm__view :deep(.leaflet-control-attribution) {
-  background: rgba(7, 12, 25, .72); color: #C7BBA6; font-size: 8px; padding: 1px 5px;
+  background: rgba(7, 12, 25, .72); color: #C7BBA6; font-size: 10px; padding: 1px 5px;
 }
 .fm__view :deep(.leaflet-control-attribution a) { color: #E8B65A; }
 .fm__view :deep(.leaflet-bar a) {
@@ -200,7 +200,7 @@ watch(() => props.points, () => { if (map) { map.closePopup(); drawMarkers() } }
 .fm__view :deep(.leaflet-bar a:hover) { background: #8B4513; }
 .fm__view :deep(.fm__tip) {
   background: rgba(7, 12, 25, .92); color: #FFF6E9; border: 1px solid rgba(232, 182, 90, .5);
-  box-shadow: none; font-size: 11px; padding: 4px 8px; border-radius: 3px;
+  box-shadow: none; font-size: 13px; padding: 4px 8px; border-radius: 3px;
 }
 .fm__view :deep(.fm__tip::before) { display: none; }
 .fm__view :deep(.fm__popup .leaflet-popup-content-wrapper) {
@@ -220,20 +220,20 @@ watch(() => props.points, () => { if (map) { map.closePopup(); drawMarkers() } }
 .fm__filter.is-collapsed { width: 150px; }
 .fm__filter-head {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 10px; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  padding: 8px 10px; font-size: 13px; font-weight: 700; letter-spacing: .04em;
   border-bottom: 1px solid rgba(107, 78, 46, .22);
 }
-.fm__filter-head button { border: 0; background: transparent; cursor: pointer; font-size: 16px; line-height: 1; color: #8B4513; }
+.fm__filter-head button { border: 0; background: transparent; cursor: pointer; font-size: 18px; line-height: 1; color: #8B4513; }
 .fm__filter-body { display: flex; flex-direction: column; gap: 5px; padding: 9px 10px 11px; }
-.fm__label { font-size: 9.5px; letter-spacing: .04em; color: #8A7355; }
+.fm__label { font-size: 11.5px; letter-spacing: .04em; color: #8A7355; }
 .fm__select, .fm__input {
-  width: 100%; padding: 5px 7px; font-size: 11px; color: #2A1F14;
+  width: 100%; padding: 5px 7px; font-size: 13px; color: #2A1F14;
   background: #FFFDF6; border: 1px solid rgba(107, 78, 46, .32); border-radius: 2px;
 }
 .fm__range { width: 100%; accent-color: #8B4513; }
 .fm__random {
   position: absolute; right: 12px; top: 70px; z-index: 500;
-  padding: 7px 13px; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  padding: 7px 13px; font-size: 13px; font-weight: 700; letter-spacing: .04em;
   color: #FFF6E9; cursor: pointer;
   border: 2px solid #5C4326; border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
   background: linear-gradient(160deg, #A0522D, #8B4513);
@@ -243,13 +243,13 @@ watch(() => props.points, () => { if (map) { map.closePopup(); drawMarkers() } }
 .fm__stat {
   position: absolute; left: 12px; bottom: 10px; z-index: 500;
   max-width: calc(100% - 24px); padding: 6px 10px;
-  font-size: 10px; color: #F6EFE3; letter-spacing: .03em;
+  font-size: 12px; color: #F6EFE3; letter-spacing: .03em;
   background: rgba(7, 12, 25, .82); border-left: 2px solid #E8B65A;
 }
 .fm__note { color: #C7BBA6; }
 .fm__view :deep(.mappop) { min-width: 220px; max-width: 268px; }
-.fm__view :deep(.mappop__kind) { display: inline-block; margin-bottom: 3px; font-size: 9px; letter-spacing: 2px; color: #A63030; }
-.fm__view :deep(.mappop__name) { font-family: Georgia, 'Songti SC', serif; font-size: 17px; }
+.fm__view :deep(.mappop__kind) { display: inline-block; margin-bottom: 3px; font-size: 11px; letter-spacing: 2px; color: #A63030; }
+.fm__view :deep(.mappop__name) { font-family: Georgia, 'Songti SC', serif; font-size: 19px; }
 .fm__view :deep(.mappop__list) { max-height: 210px; overflow-y: auto; margin-top: 7px; }
 
 @media (max-width: 1180px) { .fm__view { left: 300px; } }

@@ -73,7 +73,7 @@ function open(m) {
   position: absolute;
   left: 0; right: 0; bottom: 0;
   padding: 12px 5px 4px;
-  font-size: 9px;
+  font-size: 10.5px;
   line-height: 1.25;
   color: #FFF6E6;
   text-align: center;
@@ -82,7 +82,7 @@ function open(m) {
   text-overflow: ellipsis;
   background: linear-gradient(180deg, transparent, rgba(42, 31, 20, 0.92));
 }
-.pc__hint { margin: 0; font-size: 8.5px; letter-spacing: 0.8px; color: #9A8264; text-align: center; }
+.pc__hint { margin: 0; font-size: 10px; letter-spacing: 0.8px; color: #9A8264; text-align: center; }
 .pc :deep(.swiper-pagination-bullet) { background: #8B4513; }
 .pc :deep(.swiper-pagination-bullet-active) { background: #A63030; }
 </style>

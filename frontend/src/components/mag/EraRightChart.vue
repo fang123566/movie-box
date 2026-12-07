@@ -449,7 +449,7 @@ const conclusion = computed(() => {
 <style scoped>
 .erc { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .erc__head { flex: 0 0 auto; margin-bottom: 7px; }
-.erc__kicker { font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 2.4px; color: #9A8264; }
+.erc__kicker { font-family: 'Orbitron', sans-serif; font-size: 9.5px; letter-spacing: 2.4px; color: #9A8264; }
 .erc__head h3 { margin: 3px 0 0; font-family: Georgia, 'Songti SC', serif; font-size: 20px; color: #2A1F14; }
 /* 上半：原互动折页拆进来的年代特色效果（占约 62% 高）；下半：三张辅助小图 */
 .erc__feature {
@@ -464,5 +464,5 @@ const conclusion = computed(() => {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr;
   gap: 7px;
 }
-.erc__note { flex: 0 0 auto; margin: 7px 0 0; padding-top: 6px; border-top: 1px solid rgba(107, 78, 46, 0.2); font-size: 9px; line-height: 1.5; color: #8A7355; }
+.erc__note { flex: 0 0 auto; margin: 7px 0 0; padding-top: 6px; border-top: 1px solid rgba(107, 78, 46, 0.2); font-size: 10.5px; line-height: 1.5; color: #8A7355; }
 </style>

@@ -41,31 +41,72 @@
         <div class="frv__cell-body"><EraRiver :matrix="matrix" @pick="onPick" /></div>
       </section>
 
-      <!-- 02 年代剖面：跟随河流点选 -->
+      <!-- 02 年代剖面 / 地区画像：同一栏切换，省出两栏给开源新图表 -->
       <section class="frv__cell frv__cell--profile">
         <div class="frv__cell-head">
           <span class="frv__cell-no">02</span>
-          <span class="frv__cell-zh">年代剖面</span>
-          <span class="frv__cell-en">DECADE PROFILE</span>
+          <button
+            type="button"
+            class="frv__cell-tab"
+            :class="{ 'is-on': sideTab === 'profile' }"
+            @click="sideTab = 'profile'"
+          >年代剖面</button>
+          <button
+            type="button"
+            class="frv__cell-tab"
+            :class="{ 'is-on': sideTab === 'region' }"
+            @click="sideTab = 'region'"
+          >地区画像</button>
         </div>
-        <div class="frv__cell-body"><EraProfile :matrix="matrix" :movies="movies" :pick="picked" /></div>
+        <div class="frv__cell-body">
+          <EraProfile v-if="sideTab === 'profile'" :matrix="matrix" :movies="movies" :pick="picked" />
+          <RegionsPanel v-else :regions="regions" />
+        </div>
       </section>
 
-      <!-- 03 地区画像 -->
-      <section class="frv__cell frv__cell--region">
+      <!-- 03 开源变形 / 关系网：同一栏两种开源效果切换，单屏不增宽 -->
+      <section class="frv__cell frv__cell--morph">
         <div class="frv__cell-head">
           <span class="frv__cell-no">03</span>
-          <span class="frv__cell-zh">谁在拍电影</span>
-          <span class="frv__cell-en">WHERE FILMS COME FROM</span>
+          <button
+            type="button" class="frv__cell-tab"
+            :class="{ 'is-on': morphTab === 'vizzu' }" @click="morphTab = 'vizzu'"
+          >形态变形</button>
+          <button
+            type="button" class="frv__cell-tab"
+            :class="{ 'is-on': morphTab === 'network' }" @click="morphTab = 'network'"
+          >关系网</button>
         </div>
-        <div class="frv__cell-body"><RegionsPanel :regions="regions" /></div>
+        <div class="frv__cell-body">
+          <MorphFlow v-if="morphTab === 'vizzu'" :matrix="matrix" />
+          <GenreNetwork v-else :matrix="matrix" :movies="movies" @pick="onPick" />
+        </div>
+      </section>
+
+      <!-- 04 开源叙事 / D3 山峦：同一栏两种开源效果切换 -->
+      <section class="frv__cell frv__cell--narrative">
+        <div class="frv__cell-head">
+          <span class="frv__cell-no">04</span>
+          <button
+            type="button" class="frv__cell-tab"
+            :class="{ 'is-on': narrativeTab === 'vchart' }" @click="narrativeTab = 'vchart'"
+          >数据叙事</button>
+          <button
+            type="button" class="frv__cell-tab"
+            :class="{ 'is-on': narrativeTab === 'ridgeline' }" @click="narrativeTab = 'ridgeline'"
+          >类型起伏</button>
+        </div>
+        <div class="frv__cell-body">
+          <EraNarrative v-if="narrativeTab === 'vchart'" :matrix="matrix" />
+          <EraRidgeline v-else :matrix="matrix" @pick="onPick" />
+        </div>
       </section>
     </div>
 
     <!-- ============ 底部胶片轨：常驻 ============ -->
     <footer class="frv__railbar">
       <div class="frv__railbar-head">
-        <span class="frv__cell-no">04</span>
+        <span class="frv__cell-no">05</span>
         <span class="frv__railbar-title">年代胶片 <b>ERA REELS</b></span>
         <span class="frv__railbar-hint">点河流或年代，胶片跟着换 · 滚轮 / 拖动横向浏览</span>
       </div>
@@ -80,6 +121,10 @@ import EraRiver from './EraRiver.vue'
 import EraProfile from './EraProfile.vue'
 import EraRail from './EraRail.vue'
 import RegionsPanel from './RegionsPanel.vue'
+import MorphFlow from './MorphFlow.vue'
+import GenreNetwork from './GenreNetwork.vue'
+import EraNarrative from './EraNarrative.vue'
+import EraRidgeline from './EraRidgeline.vue'
 import RollingNumber from './RollingNumber.vue'
 import { useReveal } from '../../composables/useReveal.js'
 
@@ -104,6 +149,9 @@ const heroStats = computed(() => [
 ])
 
 const picked = ref(null)
+const sideTab = ref('profile')
+const morphTab = ref('vizzu')
+const narrativeTab = ref('vchart')
 function onPick(p) {
   picked.value = p ? { ...p } : null
 }
@@ -149,9 +197,9 @@ const railMovies = computed(() => {
 .frv__kicker {
   margin: 0; display: flex; align-items: center; gap: 9px;
   font-family: var(--u-font-tech, 'Orbitron'), sans-serif;
-  font-size: 10.5px; letter-spacing: 2px; font-weight: 700; color: #9A3412;
+  font-size: 12.5px; letter-spacing: 2px; font-weight: 700; color: #9A3412;
 }
-.frv__kicker-icon { font-size: 13px; }
+.frv__kicker-icon { font-size: 15px; }
 .frv__kicker-rule { width: 28px; height: 1px; background: rgba(154, 52, 18, .45); }
 .frv__kicker-meta { color: #A69072; letter-spacing: 1.2px; }
 .frv__title {
@@ -168,7 +216,7 @@ const railMovies = computed(() => {
   display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
   min-width: 90px; padding-left: 20px; border-left: 1px solid rgba(107, 78, 46, .2);
 }
-.frv__stat-label { font-size: 11.5px; letter-spacing: 1.4px; color: #6B5238; }
+.frv__stat-label { font-size: 13.5px; letter-spacing: 1.4px; color: #6B5238; }
 .frv__stat-num {
   margin-top: 3px; font-family: Georgia, serif; font-size: clamp(27px, 3vw, 40px);
   line-height: 1; color: #8B4513; font-variant-numeric: tabular-nums;
@@ -179,7 +227,7 @@ const railMovies = computed(() => {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(260px, .86fr) minmax(260px, .92fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(215px, .72fr) minmax(235px, .82fr) minmax(235px, .82fr);
 }
 .frv__cell {
   min-width: 0; min-height: 0;
@@ -190,14 +238,20 @@ const railMovies = computed(() => {
 .frv__cell:last-child { border-right: 0; }
 .frv__cell-head { flex: none; display: flex; align-items: baseline; gap: 9px; padding-bottom: 8px; }
 .frv__cell-no {
-  font-family: Georgia, serif; font-size: 19px; font-weight: 700;
+  font-family: Georgia, serif; font-size: 21px; font-weight: 700;
   line-height: 1; color: #C8B79D;
 }
-.frv__cell-zh { font-size: 15px; font-weight: 800; letter-spacing: .8px; color: #6B4E2E; white-space: nowrap; }
+.frv__cell-zh { font-size: 17px; font-weight: 800; letter-spacing: .8px; color: #6B4E2E; white-space: nowrap; }
 .frv__cell-en {
-  font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 9px;
+  font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-size: 11px;
   letter-spacing: 1.2px; color: #A69072; white-space: nowrap;
 }
+.frv__cell-tab {
+  padding: 2px 9px; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700;
+  color: #8B7355; background: transparent;
+  border: 1px solid rgba(107, 78, 46, .24); border-radius: 13px;
+}
+.frv__cell-tab.is-on { color: #FFF6E9; background: linear-gradient(160deg, #A0522D, #8B4513); border-color: #8B4513; }
 .frv__cell-body { flex: 1 1 auto; min-height: 0; }
 /* 子组件的抬头与三栏编号重复：只留控件与图例 */
 .frv__cell--river :deep(.erv__title em) { display: none; }
@@ -212,12 +266,12 @@ const railMovies = computed(() => {
   border-top: 1px solid rgba(107, 78, 46, .22);
 }
 .frv__railbar-head { flex: none; display: flex; align-items: baseline; gap: 10px; padding: 0 6px 4px; }
-.frv__railbar-title { font-size: 14px; font-weight: 800; letter-spacing: .8px; color: #6B4E2E; }
+.frv__railbar-title { font-size: 16px; font-weight: 800; letter-spacing: .8px; color: #6B4E2E; }
 .frv__railbar-title b {
   margin-left: 6px; font-family: var(--u-font-tech, 'Orbitron'), sans-serif;
-  font-size: 9.5px; font-weight: 400; letter-spacing: 1.6px; color: #A69072;
+  font-size: 11.5px; font-weight: 400; letter-spacing: 1.6px; color: #A69072;
 }
-.frv__railbar-hint { font-size: 11.5px; color: rgba(107, 78, 46, .62); }
+.frv__railbar-hint { font-size: 13.5px; color: rgba(107, 78, 46, .62); }
 .frv__railbar-body { flex: 1 1 auto; min-height: 0; }
 .frv__railbar-body :deep(.erail) { height: 100%; min-height: 0; }
 .frv__railbar-body :deep(.erail__zh),
@@ -230,11 +284,19 @@ const railMovies = computed(() => {
   width: auto; height: 100%; aspect-ratio: 2 / 3; max-width: 60px;
 }
 
-@media (max-width: 1200px) {
-  .frv__grid { grid-template-columns: minmax(0, 1.5fr) minmax(230px, .9fr) minmax(230px, .95fr); }
+@media (max-width: 1400px) {
+  .frv__grid { grid-template-columns: minmax(0, 1.3fr) minmax(190px, .7fr) minmax(205px, .8fr) minmax(205px, .8fr); }
   .frv__cell { padding: 8px 12px 6px; }
   .frv__cell-en { display: none; }
   .frv__masthead-side { gap: 14px; }
+}
+@media (max-width: 1100px) {
+  .frv__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .frv__cell--river { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .frv__grid { grid-template-columns: 1fr; }
+  .frv__cell--river { grid-column: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .frv__hero-river path { animation: none; }

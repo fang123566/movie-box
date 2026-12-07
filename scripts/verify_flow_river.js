@@ -26,14 +26,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
     cells: document.querySelectorAll('.frv__grid > .frv__cell').length,
     ok: (document.querySelector('.frv__title')?.textContent || '').includes('年代流向') &&
       [...document.querySelectorAll('.frv__stat-num')].every((e) => Number(e.textContent.replace(/,/g, '')) > 0) &&
-      document.querySelectorAll('.frv__grid > .frv__cell').length === 3,
+      document.querySelectorAll('.frv__grid > .frv__cell').length === 4,
   }))
   await page.screenshot({ path: '.workbuddy/screenshots/flow-dashboard.png' })
 
   // 单屏：容器与窗口都不纵向滚动，四块内容同屏可见
   r.onescreen = await page.evaluate(() => {
     const c = document.querySelector('.dashboard-container')
-    const rects = ['.frv__cell--river', '.frv__cell--profile', '.frv__cell--region', '.frv__railbar']
+    const rects = ['.frv__cell--river', '.frv__cell--profile', '.frv__cell--morph', '.frv__cell--narrative', '.frv__railbar']
       .map((s) => document.querySelector(s)?.getBoundingClientRect())
     const vh = window.innerHeight
     return {
@@ -137,14 +137,46 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   })
   await page.screenshot({ path: '.workbuddy/screenshots/flow-new-profile.png' })
 
-  // 胶片 + 地区画像
+  // 胶片 + 地区画像（02 栏切 tab）
+  await page.evaluate(() => {
+    [...document.querySelectorAll('.frv__cell--profile .frv__cell-tab')]
+      .find((b) => b.textContent.includes('地区画像'))?.click()
+  })
+  await sleep(1400)
   r.tail = await page.evaluate(() => ({
     rail: document.querySelectorAll('.erail__frame').length,
     railLoaded: [...document.querySelectorAll('.erail__frame img')].some((i) => i.complete && i.naturalHeight > 0),
-    regionCanvas: !!document.querySelector('.frv__cell--region canvas'),
+    regionCanvas: !!document.querySelector('.frv__cell--profile canvas'),
     ok: document.querySelectorAll('.erail__frame').length >= 6 &&
-      !!document.querySelector('.frv__cell--region canvas'),
+      !!document.querySelector('.frv__cell--profile canvas'),
   }))
+
+  // 04 栏：D3 山峦图（真矩阵曲线）+ 悬停联动
+  await page.evaluate(() => {
+    [...document.querySelectorAll('.frv__cell--narrative .frv__cell-tab')]
+      .find((b) => b.textContent.includes('类型起伏'))?.click()
+  })
+  await sleep(1400)
+  r.ridgeline = await page.evaluate(() => {
+    const paths = [...document.querySelectorAll('.er__svg path')]
+    const hit = document.querySelectorAll('.er__svg rect')
+    return {
+      ridges: paths.length,
+      labels: document.querySelectorAll('.er__svg text').length,
+      hits: hit.length,
+      mode: document.querySelector('.er__mode')?.textContent,
+      ok: paths.length >= 5 && hit.length > 20,
+    }
+  })
+  // 看份额切换 + 悬停读数
+  await page.evaluate(() => document.querySelector('.er__mode')?.click())
+  await sleep(700)
+  r.ridgeMode = await page.evaluate(() => ({
+    mode: document.querySelector('.er__mode')?.textContent,
+    ridges: document.querySelectorAll('.er__svg path').length,
+    ok: document.querySelector('.er__mode')?.textContent === '看份额',
+  }))
+  await page.screenshot({ path: '.workbuddy/screenshots/flow-ridgeline.png' })
 
   r.errors = errors
   const checks = [
@@ -157,6 +189,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
     ['点河流联动年代剖面', r.pick.ok],
     ['剖面玫瑰图与真海报', r.profile.ok],
     ['年代胶片与地区画像', r.tail.ok],
+    ['D3 山峦图真曲线', r.ridgeline.ok],
+    ['看数量/看份额切换', r.ridgeMode.ok],
     ['零控制台错误', r.errors.length === 0],
   ]
   console.log(JSON.stringify({ r, checks }, null, 2))

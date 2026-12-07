@@ -95,5 +95,5 @@ watch(option, (o) => set(o))
 <style scoped>
 .gbc { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .gbc__chart { flex: 1 1 auto; min-height: 0; }
-.gbc__note { margin: 6px 0 0; font-size: 9.5px; color: #9A8264; line-height: 1.7; }
+.gbc__note { margin: 6px 0 0; font-size: 11px; color: #9A8264; line-height: 1.7; }
 </style>

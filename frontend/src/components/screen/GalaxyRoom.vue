@@ -15,9 +15,10 @@
         <button type="button" role="tab" :aria-selected="mode === 'globe'" :class="{ 'is-on': mode === 'globe' }" @click="$emit('update:mode', 'globe')">全球版图</button>
       </div>
 
-      <!-- 全球版图的两种看法：3D 地球 / 平面足迹（原独立 /map 页收进这里） -->
+      <!-- 全球版图的三种看法：globe.gl 地球 / deck.gl 3D 地球 / 平面足迹（原独立 /map 页收进这里） -->
       <div v-if="mode === 'globe'" class="gm__globe-sub" role="tablist" aria-label="全球版图看法">
-        <button type="button" role="tab" :aria-selected="globeView === 'earth'" :class="{ 'is-on': globeView === 'earth' }" @click="$emit('update:globeView', 'earth')">3D 地球</button>
+        <button type="button" role="tab" :aria-selected="globeView === 'earth'" :class="{ 'is-on': globeView === 'earth' }" @click="$emit('update:globeView', 'earth')">卫星地球</button>
+        <button type="button" role="tab" :aria-selected="globeView === 'deck'" :class="{ 'is-on': globeView === 'deck' }" @click="$emit('update:globeView', 'deck')">数据地球</button>
         <button type="button" role="tab" :aria-selected="globeView === 'footprint'" :class="{ 'is-on': globeView === 'footprint' }" @click="$emit('update:globeView', 'footprint')">平面足迹</button>
       </div>
 
@@ -162,12 +163,19 @@
 
     <section v-else-if="mode === 'network'" class="gm__network">
       <div class="gm__net-head">
-        <div class="gm__kicker">关系网 · 点击任一节点看它的故事</div>
-        <h3>谁和谁，常被一起提起</h3>
+        <div class="gm__net-kicker-row">
+          <div class="gm__kicker">关系网 · 点击任一节点看它的故事</div>
+          <div class="gm__net-views" role="tablist" aria-label="类型关系看法">
+            <button type="button" :class="{ 'is-on': networkView === 'graph' }" :aria-pressed="networkView === 'graph'" @click="networkView = 'graph'">节点网</button>
+            <button type="button" :class="{ 'is-on': networkView === 'tree' }" :aria-pressed="networkView === 'tree'" @click="networkView = 'tree'">环形谱系</button>
+          </div>
+        </div>
+        <h3>{{ networkView === 'graph' ? '谁和谁，常被一起提起' : '一种类型下，站着哪些人' }}</h3>
         <p class="gm__net-lead">{{ graphLead }}</p>
       </div>
-      <div class="gm__net-canvas">
-        <SigmaGraph :knowledge="knowledge" />
+      <div class="gm__net-canvas" :class="{ 'is-tree': networkView === 'tree' }">
+        <SigmaGraph v-if="networkView === 'graph'" :knowledge="knowledge" />
+        <GenreRadialTree v-else :knowledge="knowledge" dark />
       </div>
       <div class="gm__net-foot">
         <span v-for="ins in graphInsights" :key="ins.label" class="gm__fact">
@@ -191,9 +199,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { geoOf } from './countryGeo'
 import SigmaGraph from './SigmaGraph.vue'
+import GenreRadialTree from './GenreRadialTree.vue'
 import { toZh } from '../../utils/wordZhMap'
 
 const props = defineProps({
@@ -211,6 +220,9 @@ const props = defineProps({
   footprint: { type: Object, default: null },
 })
 defineEmits(['update:mode', 'update:layout', 'update:colorMode', 'update:globeView'])
+
+/* 类型关系两种看法：节点网（Sigma.js）/ 环形谱系树（D3 Radial Tidy Tree） */
+const networkView = ref('graph')
 
 const layouts = [
   { id: 'sphere', zh: '球面' },
@@ -337,7 +349,7 @@ const graphLead = computed(() => {
 .gm__modes { display: flex; gap: 6px; padding-left: 16px; flex: none; }
 .gm__modes button {
   padding: 6px 14px 6px;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 1px;
   color: rgba(246, 239, 227, 0.78);
   background: rgba(7, 12, 25, 0.5);
@@ -356,7 +368,7 @@ const graphLead = computed(() => {
 /* 全球版图子看法：3D 地球 / 平面足迹（原 /map 页并入） */
 .gm__globe-sub { display: flex; gap: 5px; padding: 0 0 0 16px; flex: none; pointer-events: auto; }
 .gm__globe-sub button {
-  padding: 4px 11px; font-size: 9.5px; letter-spacing: .08em; cursor: pointer;
+  padding: 4px 11px; font-size: 11.5px; letter-spacing: .08em; cursor: pointer;
   color: rgba(246, 239, 227, .78); background: rgba(7, 12, 25, .56);
   border: 1px solid rgba(148, 226, 213, .34); border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px;
 }
@@ -384,11 +396,11 @@ const graphLead = computed(() => {
   border-left: 2px solid var(--gold);
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
 }
-.gm__kicker { font-family: var(--u-font-tech); font-size: 9.5px; letter-spacing: 2.6px; color: var(--gold); }
+.gm__kicker { font-family: var(--u-font-tech); font-size: 11.5px; letter-spacing: 2.6px; color: var(--gold); }
 .gm__title { margin: 6px 0 8px; font-family: Georgia, 'Songti SC', serif; font-size: 36px; line-height: 1.08; font-weight: 400; letter-spacing: 2px; color: var(--cream); }
-.gm__lead { margin: 0; max-width: 268px; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.gm__lead { margin: 0; max-width: 268px; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
 .gm__legend { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(232, 182, 90, 0.22); }
-.gm__legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--cream); }
+.gm__legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--cream); }
 .lg-dot { display: inline-block; flex: none; border-radius: 50%; }
 .lg-dot--warm { width: 9px; height: 9px; background: linear-gradient(90deg, #4C02A1, #CC4778 52%, #F0F921); }
 .lg-dot--big { width: 12px; height: 12px; background: #E8B65A; box-shadow: 0 0 0 3px rgba(232, 182, 90, 0.2); }
@@ -398,7 +410,7 @@ const graphLead = computed(() => {
 .gm__figures { display: flex; align-items: flex-end; gap: 16px; padding: 0 0 0 16px; }
 .gm__figure { display: flex; flex-direction: column; gap: 3px; }
 .gm__figure b { font-family: var(--u-font-tech); font-size: 22px; font-weight: 500; color: var(--gold); line-height: 1; }
-.gm__figure span { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+.gm__figure span { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 
 /* 影评情绪：渐变衬底，无边框 */
 .gm__echo {
@@ -407,10 +419,10 @@ const graphLead = computed(() => {
   background: linear-gradient(180deg, rgba(7, 12, 25, 0) 0%, rgba(7, 12, 25, 0.6) 18%, rgba(7, 12, 25, 0.78) 100%);
   border-top: 1px solid rgba(232, 182, 90, 0.28);
 }
-.gm__sec-head { font-family: Georgia, 'Songti SC', serif; font-size: 16px; color: var(--cream); letter-spacing: 1px; }
-.gm__echo-lead { margin: 6px 0 12px; font-size: 11px; line-height: 1.65; color: var(--muted); }
+.gm__sec-head { font-family: Georgia, 'Songti SC', serif; font-size: 18px; color: var(--cream); letter-spacing: 1px; }
+.gm__echo-lead { margin: 6px 0 12px; font-size: 13px; line-height: 1.65; color: var(--muted); }
 .gm__echo-bars { display: flex; flex-direction: column; gap: 7px; }
-.gm__echo-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; color: var(--cream); }
+.gm__echo-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--cream); }
 .gm__echo-name { width: 30px; flex: none; }
 .gm__echo-track { flex: 1; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; }
 .gm__echo-track i { display: block; height: 100%; border-radius: 3px; transition: width 1s cubic-bezier(0.16, 0.84, 0.44, 1); }
@@ -419,8 +431,8 @@ const graphLead = computed(() => {
 .gm__echo-track i.is-unknown { background: rgba(199, 187, 166, 0.4); }
 .gm__echo-pct { width: 32px; text-align: right; font-family: var(--u-font-tech); color: var(--gold); }
 .gm__words { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(232, 182, 90, 0.16); }
-.gm__words-title { width: 100%; font-size: 9px; letter-spacing: 1.5px; color: rgba(199, 187, 166, 0.8); }
-.gm__word { font-size: 10.5px; padding: 2px 7px; border-radius: 11px; }
+.gm__words-title { width: 100%; font-size: 11px; letter-spacing: 1.5px; color: rgba(199, 187, 166, 0.8); }
+.gm__word { font-size: 12.5px; padding: 2px 7px; border-radius: 11px; }
 .gm__word.is-pos { color: #F0C878; background: rgba(232, 182, 90, 0.13); }
 .gm__word.is-neg { color: #8FD6CB; background: rgba(95, 194, 181, 0.12); }
 
@@ -436,14 +448,14 @@ const graphLead = computed(() => {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
   pointer-events: none;
 }
-.gm__gg-head { font-family: Georgia, 'Songti SC', serif; font-size: 15px; letter-spacing: 1px; color: var(--cream); }
-.gm__gg-note { margin-top: 4px; font-size: 10px; letter-spacing: .4px; color: rgba(246, 239, 227, .58); }
+.gm__gg-head { font-family: Georgia, 'Songti SC', serif; font-size: 17px; letter-spacing: 1px; color: var(--cream); }
+.gm__gg-note { margin-top: 4px; font-size: 12px; letter-spacing: .4px; color: rgba(246, 239, 227, .58); }
 /* 布局/配色小胶囊：只有按钮接鼠标，卡片其余部分仍穿透给 3D 画布 */
 .gm__gg-btns, .gm__gg-colors { display: flex; justify-content: flex-end; gap: 5px; margin-top: 9px; }
 .gm__gg-btns button, .gm__gg-colors button {
   pointer-events: auto;
   padding: 4px 10px;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: .5px;
   color: rgba(246, 239, 227, .82);
   background: rgba(9, 15, 30, .62);
@@ -459,10 +471,10 @@ const graphLead = computed(() => {
   border-color: transparent;
 }
 .gm__gg-colors { margin-top: 5px; }
-.gm__gg-colors button { padding: 3px 9px; font-size: 9.5px; }
-.gm__gg-scale { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 8px; font-size: 9.5px; color: var(--muted); }
+.gm__gg-colors button { padding: 3px 9px; font-size: 11.5px; }
+.gm__gg-scale { display: flex; align-items: center; justify-content: flex-end; gap: 9px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
 .gm__gg-scale i { width: 96px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #0D0887, #7E03A8 26%, #CC4778 52%, #F89540 78%, #F0F921); }
-.gm__gg-tip { margin-top: 8px; font-size: 9.5px; letter-spacing: 1px; color: rgba(232, 182, 90, 0.85); }
+.gm__gg-tip { margin-top: 8px; font-size: 11.5px; letter-spacing: 1px; color: rgba(232, 182, 90, 0.85); }
 /* 全球版图读图卡：同款编辑式排布，位置在右下 */
 .gm__globe-guide {
   position: absolute;
@@ -481,29 +493,29 @@ const graphLead = computed(() => {
 .gm__masthead--globe { border-left-color: #94E2D5; }
 .gm__globe-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding-left: 16px; }
 .gm__gstat { display: flex; flex-direction: column; gap: 2px; }
-.gm__gstat b { font-family: var(--u-font-tech); font-size: 20px; color: var(--gold); line-height: 1; }
-.gm__gstat span { font-size: 9.5px; color: var(--muted); }
+.gm__gstat b { font-family: var(--u-font-tech); font-size: 22px; color: var(--gold); line-height: 1; }
+.gm__gstat span { font-size: 11.5px; color: var(--muted); }
 .gm__region-list { margin-top: auto; padding: 14px 16px 16px; background: linear-gradient(180deg, rgba(7,12,25,0), rgba(7,12,25,.7) 20%, rgba(7,12,25,.86)); border-top: 1px solid rgba(232,182,90,.28); }
 /* 全球版图左栏：两组真实榜单完整可滚动，滚动条隐藏保持纸面干净 */
 .gm__left.is-globe { overflow-y: auto; scrollbar-width: none; }
 .gm__left.is-globe::-webkit-scrollbar { display: none; }
 .gm__left.is-globe .gm__region-list { margin-top: 8px; padding: 8px 16px 10px; }
 .gm__left.is-globe .gm__region-row { margin-top: 6px; }
-.gm__left.is-globe .gm__region-row small { font-size: 9px; }
+.gm__left.is-globe .gm__region-row small { font-size: 11px; }
 .gm__globe-foot { margin-top: 8px; padding: 9px 16px 12px; border-top: 1px solid rgba(232,182,90,.24); background: rgba(7,12,25,.72); }
-.gm__globe-foot > span { display: block; margin-bottom: 5px; font-size: 9px; letter-spacing: 2px; color: var(--gold); }
-.gm__globe-foot b { font-weight: 400; font-size: 10px; color: var(--cream); }
+.gm__globe-foot > span { display: block; margin-bottom: 5px; font-size: 11px; letter-spacing: 2px; color: var(--gold); }
+.gm__globe-foot b { font-weight: 400; font-size: 12px; color: var(--cream); }
 .gm__globe-foot em { font-family: Georgia, serif; font-style: normal; color: var(--gold); }
 .gm__globe-foot i { margin: 0 5px; font-style: normal; color: #6b5a42; }
 .gm__region-row { display: flex; align-items: center; gap: 9px; margin-top: 10px; }
-.gm__region-row > i { width: 14px; font-family: Georgia, serif; font-style: normal; font-size: 13px; color: var(--gold); }
-.gm__region-flag { font-size: 18px; line-height: 1; }
+.gm__region-row > i { width: 14px; font-family: Georgia, serif; font-style: normal; font-size: 15px; color: var(--gold); }
+.gm__region-flag { font-size: 20px; line-height: 1; }
 .gm__region-body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.gm__region-body b { font-size: 11px; color: var(--cream); }
-.gm__region-body small { font-size: 9px; color: var(--muted); }
+.gm__region-body b { font-size: 13px; color: var(--cream); }
+.gm__region-body small { font-size: 11px; color: var(--muted); }
 .gm__region-track { display: block; height: 3px; margin-top: 3px; background: rgba(255,255,255,.1); border-radius: 2px; overflow: hidden; }
 .gm__region-track em { display: block; height: 100%; background: linear-gradient(90deg, #94E2D5, #E8B65A); border-radius: 2px; }
-.gm__globe-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin-top: 10px; font-size: 9.5px; color: var(--muted); text-align: left; }
+.gm__globe-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin-top: 10px; font-size: 11.5px; color: var(--muted); text-align: left; }
 .gm__globe-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .gl { display: inline-block; flex: none; border-radius: 50%; }
 .gl--high { width: 8px; height: 8px; background: #F9E2AF; box-shadow: 0 0 8px #F9E2AF; }
@@ -526,8 +538,15 @@ const graphLead = computed(() => {
   min-width: 0;
 }
 .gm__net-head { flex: none; padding-left: 4px; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8); }
+.gm__net-kicker-row { display: flex; align-items: center; gap: 16px; }
+.gm__net-views { display: inline-flex; gap: 4px; padding: 2px; border: 1px solid rgba(232, 182, 90, .36); border-radius: 18px; background: rgba(14, 22, 40, .6); }
+.gm__net-views button {
+  padding: 4px 12px; cursor: pointer; border: 0; border-radius: 14px;
+  background: transparent; color: #D9CBB2; font-family: inherit; font-size: 13px; font-weight: 700;
+}
+.gm__net-views button.is-on { color: #241B12; background: linear-gradient(160deg, #F0C98A, #D7A957); }
 .gm__net-head h3 { margin: 4px 0 4px; font-family: Georgia, 'Songti SC', serif; font-size: 26px; font-weight: 400; letter-spacing: 1.5px; color: var(--cream); }
-.gm__net-lead { margin: 0; max-width: 640px; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.gm__net-lead { margin: 0; max-width: 640px; font-size: 13px; line-height: 1.6; color: var(--muted); }
 .gm__net-canvas {
   flex: 1;
   min-height: 0;
@@ -537,11 +556,13 @@ const graphLead = computed(() => {
      边缘留一点渐隐，仍与 NASA 星系背景融合 */
   background: radial-gradient(ellipse at 50% 50%, rgba(8, 14, 28, 0.93) 0%, rgba(8, 14, 28, 0.88) 72%, rgba(8, 14, 28, 0.6) 100%);
 }
+/* 环形谱系树要读细枝，压掉底层星点，不要两套星点叠在一起 */
+.gm__net-canvas.is-tree { background: rgba(8, 14, 28, 0.97); }
 .gm__net-foot { flex: none; display: flex; gap: 26px; padding: 10px 4px 0; border-top: 1px solid rgba(232, 182, 90, 0.24); }
 .gm__fact { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.gm__fact em { font-style: normal; font-size: 9px; letter-spacing: 1.6px; color: var(--gold); }
-.gm__fact b { font-family: Georgia, 'Songti SC', serif; font-size: 13px; font-weight: 400; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gm__fact small { font-size: 9.5px; color: var(--muted); }
+.gm__fact em { font-style: normal; font-size: 11px; letter-spacing: 1.6px; color: var(--gold); }
+.gm__fact b { font-family: Georgia, 'Songti SC', serif; font-size: 15px; font-weight: 400; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm__fact small { font-size: 11.5px; color: var(--muted); }
 
 /* 此刻指向：底部无框横条 */
 .gm__focus {
@@ -556,12 +577,12 @@ const graphLead = computed(() => {
   background: linear-gradient(90deg, rgba(7, 12, 25, 0.78), transparent 96%);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
 }
-.gm__focus-label { font-size: 9px; letter-spacing: 2px; color: var(--gold); white-space: nowrap; }
+.gm__focus-label { font-size: 11px; letter-spacing: 2px; color: var(--gold); white-space: nowrap; }
 .gm__focus-link { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--cream); }
-.gm__focus-link b { font-family: Georgia, 'Songti SC', serif; font-size: 14px; font-weight: 400; }
-.gm__focus-link span { font-size: 10px; color: var(--muted); }
-.gm__focus-link i { font-style: normal; font-size: 10px; color: var(--gold); }
-.gm__folio { position: absolute; right: 22px; bottom: 24px; font-family: var(--u-font-tech); font-size: 10px; letter-spacing: 2px; color: rgba(232, 182, 90, 0.62); }
+.gm__focus-link b { font-family: Georgia, 'Songti SC', serif; font-size: 16px; font-weight: 400; }
+.gm__focus-link span { font-size: 12px; color: var(--muted); }
+.gm__focus-link i { font-style: normal; font-size: 12px; color: var(--gold); }
+.gm__folio { position: absolute; right: 22px; bottom: 24px; font-family: var(--u-font-tech); font-size: 12px; letter-spacing: 2px; color: rgba(232, 182, 90, 0.62); }
 
 @media (max-width: 1180px) {
   .gm__left { width: 270px; }

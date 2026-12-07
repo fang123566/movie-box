@@ -75,7 +75,7 @@ const facts = computed(() => {
 .fm__kicker {
   margin: 0 0 8px;
   font-family: 'Orbitron', sans-serif;
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 3px;
   color: #A63030;
 }
@@ -100,7 +100,7 @@ const facts = computed(() => {
 }
 .fm__lead {
   margin: 0;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.9;
   color: #6B5A43;
 }
@@ -125,7 +125,7 @@ const facts = computed(() => {
   color: #2A1F14;
   white-space: nowrap;
 }
-.fm__fact span { font-size: 9px; color: #8A7355; letter-spacing: 0.5px; }
+.fm__fact span { font-size: 10.5px; color: #8A7355; letter-spacing: 0.5px; }
 
 .fm__block { flex: 0 0 auto; }
 .fm__block-head {
@@ -134,21 +134,21 @@ const facts = computed(() => {
   gap: 9px;
   margin: 0 0 6px;
   font-family: Georgia, 'Songti SC', serif;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 700;
   color: #2A1F14;
 }
 .fm__block-head i {
   font-family: 'Orbitron', sans-serif;
   font-style: normal;
-  font-size: 8px;
+  font-size: 9.5px;
   letter-spacing: 2px;
   color: #9A8264;
 }
 .fm__guide {
   margin: 0;
   padding: 0 0 0 16px;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.85;
   color: #6B5A43;
 }
@@ -156,7 +156,7 @@ const facts = computed(() => {
 .fm__guide b { color: #A63030; }
 .fm__sources {
   margin: 0;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.85;
   color: #6B5A43;
 }
@@ -167,7 +167,7 @@ const facts = computed(() => {
   padding-top: 8px;
   border-top: 1px solid rgba(107, 78, 46, 0.25);
   font-family: Georgia, 'Songti SC', serif;
-  font-size: 10px;
+  font-size: 11.5px;
   letter-spacing: 1px;
   color: #8A7355;
 }

@@ -32,7 +32,7 @@ const top = computed(() => groupDirectors(data.movies).filter((g) => g.count >= 
 
 <style scoped>
 .dr { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.dr__head { margin: 0 0 8px; font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 2px; color: #9A8264; }
+.dr__head { margin: 0 0 8px; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: #9A8264; }
 .dr__row {
   display: flex;
   align-items: center;
@@ -47,10 +47,10 @@ const top = computed(() => groupDirectors(data.movies).filter((g) => g.count >= 
 }
 .dr__row:hover, .dr__row.is-on { background: rgba(166, 48, 48, 0.07); }
 .dr__rank { font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #A63030; width: 18px; }
-.dr__name { width: 128px; min-width: 0; font-size: 12.5px; font-weight: 600; color: #2A1F14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr__name { width: 128px; min-width: 0; font-size: 14px; font-weight: 600; color: #2A1F14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dr__bar { flex: 1; height: 9px; background: rgba(107, 78, 46, 0.1); border-radius: 4px; overflow: hidden; }
 .dr__bar u { display: block; height: 100%; background: linear-gradient(90deg, #C4A460, #A63030); border-radius: 4px; }
-.dr__avg { font-family: Georgia, serif; font-size: 13px; color: #A63030; width: 38px; text-align: right; }
-.dr__cnt { font-size: 9.5px; color: #9A8264; width: 40px; text-align: right; }
-.dr__note { margin: 10px 0 0; font-size: 9.5px; line-height: 1.7; color: #9A8264; }
+.dr__avg { font-family: Georgia, serif; font-size: 14.5px; color: #A63030; width: 38px; text-align: right; }
+.dr__cnt { font-size: 11px; color: #9A8264; width: 40px; text-align: right; }
+.dr__note { margin: 10px 0 0; font-size: 11px; line-height: 1.7; color: #9A8264; }
 </style>

@@ -27,12 +27,12 @@ const iqrStyle = (b) => ({ left: `${pos(b.q1)}%`, width: `${Math.max(1.5, pos(b.
 
 <style scoped>
 .rsum { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.rsum__head { margin: 0 0 10px; font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 2px; color: #9A8264; }
+.rsum__head { margin: 0 0 10px; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: #9A8264; }
 .rsum__row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
-.rsum__genre { width: 64px; font-size: 12px; font-weight: 600; color: #2A1F14; text-align: right; }
+.rsum__genre { width: 64px; font-size: 13.5px; font-weight: 600; color: #2A1F14; text-align: right; }
 .rsum__track { position: relative; flex: 1; height: 16px; background: rgba(107, 78, 46, 0.08); border-radius: 3px; }
 .rsum__iqr { position: absolute; top: 3px; bottom: 3px; background: rgba(194, 65, 12, 0.35); border-radius: 2px; }
 .rsum__med { position: absolute; top: 1px; bottom: 1px; width: 2.5px; background: #A63030; transform: translateX(-50%); }
-.rsum__val { width: 52px; font-family: Georgia, serif; font-size: 12.5px; color: #8B4513; text-align: right; }
-.rsum__note { margin: 10px 0 0; font-size: 9.5px; line-height: 1.7; color: #9A8264; }
+.rsum__val { width: 52px; font-family: Georgia, serif; font-size: 14px; color: #8B4513; text-align: right; }
+.rsum__note { margin: 10px 0 0; font-size: 11px; line-height: 1.7; color: #9A8264; }
 </style>

@@ -21,12 +21,10 @@ const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
   await page.goto('http://localhost:8080/screen?room=rank', { waitUntil: 'networkidle2', timeout: 90000 })
   await sleep(3000)
 
-  // 滚到深度章节（弦图在下方）
-  await page.evaluate(() => {
-    const el = document.querySelector('.rr__deep')
-    if (el) el.scrollIntoView({ block: 'center' })
-  })
-  await sleep(1500)
+  // 单屏 Tab 版：点「创作网络」章，弦图在右侧深读格
+  const roomTabs = await page.$$('.rr__tab')
+  if (roomTabs[3]) await roomTabs[3].click()
+  await sleep(1800)
 
   const r = {}
   r.roomOk = await page.evaluate(() => !!document.querySelector('.rank-room'))
@@ -38,7 +36,7 @@ const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
   r.arcs = await page.evaluate(() => document.querySelectorAll('.gch__arc').length)
   r.labels = await page.evaluate(() =>
     [...document.querySelectorAll('.gch__label')].slice(0, 6).map((x) => x.textContent.trim()))
-  r.note = await page.evaluate(() => document.querySelector('.rr__deep .ac__note')?.textContent?.trim())
+  r.note = await page.evaluate(() => document.querySelector('.rr__cell--deep .ac__note')?.textContent?.trim())
 
   // 悬停一个弦带，看真实数字
   const rib = await page.$('.gch__ribbon')
@@ -55,7 +53,7 @@ const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 
   // tab 切到雷达再切回，确认不丢
   const tabs = await page.$$('.rr__switch-btn')
-  if (tabs[1]) { await tabs[1].click(); await sleep(900) }
+  if (tabs[2]) { await tabs[2].click(); await sleep(900) }
   r.radarAfterSwitch = await page.evaluate(() => !!document.querySelector('.gr__chart canvas'))
   if (tabs[0]) { await tabs[0].click(); await sleep(900) }
   r.chordBack = await page.evaluate(() => document.querySelectorAll('.gch__ribbon').length)

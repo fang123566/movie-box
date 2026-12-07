@@ -106,7 +106,7 @@ function buildOption() {
       data: decadesLabel.value,
       axisLine: { lineStyle: { color: U.grid } },
       axisTick: { show: false },
-      axisLabel: { color: U.text2, fontFamily: U.tech, fontSize: 12, margin: 10 },
+      axisLabel: { color: U.text2, fontFamily: U.tech, fontSize: 14, margin: 10 },
     },
     yAxis: {
       type: 'value',
@@ -121,7 +121,7 @@ function buildOption() {
       axisTick: { show: false },
       splitLine: { show: false },
       axisLabel: {
-        color: U.text2, fontFamily: U.tech, fontSize: 12,
+        color: U.text2, fontFamily: U.tech, fontSize: 14,
         interval: 0,        // 名次只有 6~8 条，全部标出来
         hideOverlap: false, // 否则 ECharts 仍会静默抽掉「第 3 名」这类中间刻度
         formatter: '第 {value} 名',
@@ -131,7 +131,7 @@ function buildOption() {
       trigger: 'axis',
       backgroundColor: 'rgba(19, 27, 45, 0.95)',
       borderColor: 'rgba(194, 65, 12, 0.3)',
-      textStyle: { color: '#4A3C2A', fontFamily: U.cn, fontSize: 14 },
+      textStyle: { color: '#4A3C2A', fontFamily: U.cn, fontSize: 16 },
       formatter: (ps) => {
         const d = decades.value[ps[0].dataIndex]
         const head = `${d} 年代`
@@ -164,7 +164,7 @@ function buildOption() {
         formatter: s.name,
         color: s.color,
         fontFamily: U.cn,
-        fontSize: 13,
+        fontSize: 15,
         fontWeight: 600,
       },
       labelLayout: { moveOverlap: 'shiftY' },
@@ -185,10 +185,10 @@ watch(option, (o) => set(o))
 .bump__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .bump__head-l { display: flex; align-items: center; gap: 8px; }
 .bump__head-bar { width: 3px; height: 13px; background: linear-gradient(to bottom, var(--u-cyan), transparent); box-shadow: 0 0 8px rgba(79, 209, 197, 0.6); }
-.bump__head-zh { font-size: 15px; font-weight: 700; letter-spacing: 1.5px; color: var(--u-text); }
-.bump__head-en { font-family: var(--u-font-tech); font-size: 11px; letter-spacing: 1.4px; color: rgba(125, 107, 82, 0.9); text-transform: uppercase; }
+.bump__head-zh { font-size: 17px; font-weight: 700; letter-spacing: 1.5px; color: var(--u-text); }
+.bump__head-en { font-family: var(--u-font-tech); font-size: 13px; letter-spacing: 1.4px; color: rgba(125, 107, 82, 0.9); text-transform: uppercase; }
 .bump__note {
-  font-size: 13px; color: var(--u-orange);
+  font-size: 15px; color: var(--u-orange);
   padding: 3px 10px;
   background: rgba(194, 65, 12, 0.08);
   border: 1px solid rgba(194, 65, 12, 0.3);
@@ -199,7 +199,7 @@ watch(option, (o) => set(o))
 
 .bump__body { position: relative; flex: 1; min-height: 0; margin-top: 4px; }
 .bump__chart { position: absolute; inset: 0; }
-.bump__empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--u-text-2); }
+.bump__empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; color: var(--u-text-2); }
 
-.bump__foot { flex: none; margin: 8px 0 0; font-size: 12.5px; color: rgba(125, 107, 82, 0.9); letter-spacing: .5px; }
+.bump__foot { flex: none; margin: 8px 0 0; font-size: 14.5px; color: rgba(125, 107, 82, 0.9); letter-spacing: .5px; }
 </style>

@@ -98,8 +98,8 @@ const voice = computed(() => polarizing.value.find((p) => p.movie_id === ui.voic
 .vr__top { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 14px; }
 .vr__donut { min-height: 0; }
 .vr__side { display: flex; flex-direction: column; min-height: 0; }
-.vr__side-head { margin: 0 0 8px; font-family: Georgia, serif; font-size: 13px; font-weight: 700; color: #2A1F14; }
-.vr__side-head span { font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 1.5px; color: #9A8264; font-weight: 400; margin-left: 6px; }
+.vr__side-head { margin: 0 0 8px; font-family: Georgia, serif; font-size: 14.5px; font-weight: 700; color: #2A1F14; }
+.vr__side-head span { font-family: 'Orbitron', sans-serif; font-size: 9.5px; letter-spacing: 1.5px; color: #9A8264; font-weight: 400; margin-left: 6px; }
 .vr__polar { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .vr__polar-row {
   display: flex;
@@ -123,10 +123,10 @@ const voice = computed(() => polarizing.value.find((p) => p.movie_id === ui.voic
   border: 1.5px solid rgba(107, 78, 46, 0.35);
   filter: sepia(0.2);
 }
-.vr__polar-title { width: 96px; min-width: 0; font-size: 11px; font-weight: 600; color: #2A1F14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vr__polar-title { width: 96px; min-width: 0; font-size: 12.5px; font-weight: 600; color: #2A1F14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vr__polar-bar { flex: 1; height: 8px; background: rgba(107, 78, 46, 0.1); border-radius: 4px; overflow: hidden; }
 .vr__polar-bar u { display: block; height: 100%; background: linear-gradient(90deg, #A67C2E, #A63030); border-radius: 4px; }
-.vr__polar-sd { width: 56px; font-family: Georgia, serif; font-size: 11px; color: #8B4513; text-align: right; }
+.vr__polar-sd { width: 56px; font-family: Georgia, serif; font-size: 12.5px; color: #8B4513; text-align: right; }
 
 .vr__quotes {
   flex: 0 0 auto;
@@ -138,21 +138,21 @@ const voice = computed(() => polarizing.value.find((p) => p.movie_id === ui.voic
   animation: vr-in 0.28s ease;
 }
 @keyframes vr-in { from { opacity: 0; transform: translateY(6px); } }
-.vr__quotes-title { margin: 0 0 6px; font-size: 11.5px; font-weight: 700; color: #A63030; }
-.vr__quotes-title span { font-weight: 400; font-size: 9.5px; color: #9A8264; margin-left: 6px; }
+.vr__quotes-title { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #A63030; }
+.vr__quotes-title span { font-weight: 400; font-size: 11px; color: #9A8264; margin-left: 6px; }
 .vr__quote {
   margin: 6px 0 0;
   padding: 7px 10px;
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.7;
   color: #6B5A43;
   border-left: 3px solid;
   background: rgba(107, 78, 46, 0.05);
 }
-.vr__quote b { display: block; font-size: 9.5px; margin-bottom: 2px; }
+.vr__quote b { display: block; font-size: 11px; margin-bottom: 2px; }
 .vr__quote.is-pos { border-color: #C2410C; }
 .vr__quote.is-pos b { color: #C2410C; }
 .vr__quote.is-neg { border-color: #0F766E; }
 .vr__quote.is-neg b { color: #0F766E; }
-.vr__hint { margin: 10px 0 0; font-size: 10.5px; color: #9A8264; letter-spacing: 1px; text-align: center; }
+.vr__hint { margin: 10px 0 0; font-size: 12px; color: #9A8264; letter-spacing: 1px; text-align: center; }
 </style>

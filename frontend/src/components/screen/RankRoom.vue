@@ -89,6 +89,7 @@
             </div>
             <div class="rr__deep-body">
               <GenreChord v-if="deepTab === 'chord'" :knowledge="knowledge" />
+              <KnowledgeSunburst v-else-if="deepTab === 'sunburst'" :knowledge="knowledge" @pick="onSankeyPick" />
               <GenreRadarPanel v-else :correlations="correlations" />
             </div>
           </div>
@@ -128,6 +129,7 @@ import DoubanPanel from './DoubanPanel.vue'
 import PosterRail from './PosterRail.vue'
 import GenreRadarPanel from './GenreRadarPanel.vue'
 import GenreChord from './GenreChord.vue'
+import KnowledgeSunburst from './KnowledgeSunburst.vue'
 import RollingNumber from './RollingNumber.vue'
 import RankWordCloud from './RankWordCloud.vue'
 import RankMoodRose from './RankMoodRose.vue'
@@ -165,6 +167,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 const deepTab = ref('chord')
 const deepTabs = [
   { key: 'chord', label: '合作弦图' },
+  { key: 'sunburst', label: '类型谱系' },
   { key: 'radar', label: '类型雷达' },
 ]
 
@@ -203,9 +206,9 @@ const railMovies = computed(() => {
   const all = props.movies || []
   if (!picked.value) return all
   const { kind, name } = picked.value
-  return kind === 'director'
-    ? all.filter((m) => String(m.director || '').trim() === name)
-    : all.filter((m) => (m.genres_zh || []).includes(name))
+  if (kind === 'director') return all.filter((m) => String(m.director || '').trim() === name)
+  if (kind === 'actor') return all.filter((m) => (m.cast || []).some((a) => String(a).trim() === name))
+  return all.filter((m) => (m.genres_zh || []).includes(name))
 })
 
 /* 点词云里的词 → 海报轨筛出标题/类型含该词的真片；
@@ -290,12 +293,12 @@ function clearFilter() {
 .rr__kicker {
   display: flex; align-items: center; gap: 9px; margin: 0;
   font-family: var(--u-font-tech, 'Orbitron'), sans-serif;
-  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
   color: #9A3412; font-weight: 700;
 }
-.rr__kicker-icon { font-size: 15px; letter-spacing: 0; }
+.rr__kicker-icon { font-size: 17px; letter-spacing: 0; }
 .rr__kicker-rule { flex: none; width: 26px; height: 1px; background: rgba(154, 52, 18, 0.5); }
-.rr__kicker-meta { color: rgba(107, 78, 46, 0.72); letter-spacing: 1px; font-size: 10px; white-space: nowrap; }
+.rr__kicker-meta { color: rgba(107, 78, 46, 0.72); letter-spacing: 1px; font-size: 12px; white-space: nowrap; }
 .rr__title {
   margin: 3px 0 0;
   font-family: var(--u-font-cn, 'Source Han Sans SC'), serif;
@@ -305,7 +308,7 @@ function clearFilter() {
 .rr__title small {
   display: inline-block; margin-left: 14px; vertical-align: middle;
   font-family: var(--u-font-tech, 'Orbitron'), sans-serif;
-  font-size: 11px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase;
+  font-size: 13px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase;
   color: rgba(122, 92, 48, 0.75);
 }
 .rr__masthead-side { display: flex; align-items: flex-end; gap: 24px; }
@@ -315,7 +318,7 @@ function clearFilter() {
   border-right: 1px solid rgba(139, 107, 71, 0.2);
 }
 .rr__stat:last-child { border-right: 0; padding-right: 0; }
-.rr__stat-label { font-size: 12.5px; letter-spacing: 1px; color: #6B5238; white-space: nowrap; }
+.rr__stat-label { font-size: 14.5px; letter-spacing: 1px; color: #6B5238; white-space: nowrap; }
 .rr__stat-num {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(26px, 2.4vw, 34px); font-weight: 700; line-height: 1;
@@ -344,16 +347,16 @@ function clearFilter() {
 }
 .rr__tab-no {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 13px; font-weight: 700; opacity: .72;
+  font-size: 15px; font-weight: 700; opacity: .72;
 }
-.rr__tab-zh { font-size: 14.5px; font-weight: 800; letter-spacing: 1px; color: #6B4A22; }
+.rr__tab-zh { font-size: 16.5px; font-weight: 800; letter-spacing: 1px; color: #6B4A22; }
 .rr__tab.is-on .rr__tab-zh { color: #FFF6E9; }
 .rr__tab-en {
   font-family: var(--u-font-tech, 'Orbitron'), sans-serif;
-  font-size: 9.5px; letter-spacing: 1.4px; opacity: .62;
+  font-size: 11.5px; letter-spacing: 1.4px; opacity: .62;
 }
 .rr__tab-hint {
-  margin-left: auto; font-size: 11.5px; letter-spacing: 1px;
+  margin-left: auto; font-size: 13.5px; letter-spacing: 1px;
   color: rgba(107, 78, 46, 0.58); white-space: nowrap;
 }
 
@@ -392,7 +395,7 @@ function clearFilter() {
 .rr__switch-btn {
   border: 1.3px solid rgba(139, 94, 28, .5); border-radius: 16px;
   padding: 4px 11px; cursor: pointer; font-family: inherit;
-  font-size: 12.5px; font-weight: 700; color: #6B4A22; background: rgba(255, 252, 244, .94);
+  font-size: 14.5px; font-weight: 700; color: #6B4A22; background: rgba(255, 252, 244, .94);
 }
 .rr__switch-btn.is-on { color: #FFF6E9; background: linear-gradient(160deg, #A0522D, #8B4513); border-color: #8B4513; }
 .rr__deep-body { flex: 1 1 0; min-height: 0; }
@@ -419,14 +422,14 @@ function clearFilter() {
   flex: none; display: flex; align-items: center; gap: 14px;
   padding: 0 4px 4px;
 }
-.rr__railbar-title { font-size: 13.5px; font-weight: 700; letter-spacing: .8px; color: #6B4A22; }
-.rr__railbar-title b { font-family: Georgia, serif; font-size: 17px; color: #9A3412; }
-.rr__railbar-hint { font-size: 11.5px; color: rgba(107, 78, 46, 0.58); }
+.rr__railbar-title { font-size: 15.5px; font-weight: 700; letter-spacing: .8px; color: #6B4A22; }
+.rr__railbar-title b { font-family: Georgia, serif; font-size: 19px; color: #9A3412; }
+.rr__railbar-hint { font-size: 13.5px; color: rgba(107, 78, 46, 0.58); }
 .rr__clear {
   margin-left: auto; padding: 3px 10px; cursor: pointer;
   border: 1px solid rgba(154, 52, 18, .42); border-radius: 16px;
   background: rgba(255, 252, 244, .9); color: #9A3412;
-  font-family: inherit; font-size: 12px; font-weight: 700;
+  font-family: inherit; font-size: 14px; font-weight: 700;
 }
 .rr__clear i { font-style: normal; margin: 0 3px; }
 .rr__railbar-body { flex: 1 1 auto; min-height: 0; }

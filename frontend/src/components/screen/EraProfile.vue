@@ -99,7 +99,7 @@ const option = computed(() => ({
     trigger: 'item',
     backgroundColor: 'rgba(253,250,244,.97)',
     borderColor: 'rgba(139,69,19,.35)',
-    textStyle: { color: U.text, fontSize: 12 },
+    textStyle: { color: U.text, fontSize: 14 },
     formatter: (p) => `${p.name} ${p.value} 部 · ${p.percent}%`,
   },
   series: [{
@@ -108,10 +108,10 @@ const option = computed(() => ({
     radius: ['16%', '68%'],
     center: ['50%', '50%'],
     minAngle: 4,
-    label: { show: true, color: '#4A3A28', fontSize: 10.5, formatter: '{b}' },
+    label: { show: true, color: '#4A3A28', fontSize: 12.5, formatter: '{b}' },
     labelLine: { length: 4, length2: 5, lineStyle: { color: 'rgba(107,78,46,.4)' } },
     itemStyle: { borderColor: '#FFFDF7', borderWidth: 2 },
-    emphasis: { scaleSize: 5, label: { fontSize: 12, fontWeight: 800 } },
+    emphasis: { scaleSize: 5, label: { fontSize: 14, fontWeight: 800 } },
     data: rows.value.map((r) => ({ name: r.name, value: r.value })),
   }],
 }))
@@ -132,34 +132,35 @@ watch(option, (o) => set(o))
 .erp__year b { font-size: clamp(38px, 4vw, 56px); font-weight: 700; }
 .erp__year span { font-size: .45em; margin-left: 1px; }
 .erp__summary { min-width: 0; }
-.erp__stat { margin: 0 0 5px; font-size: 12px; color: #5B4730; }
-.erp__stat b { font-family: Georgia, serif; font-size: 18px; color: #8B4513; }
-.erp__lead { margin: 0; font-size: 11.5px; line-height: 1.55; color: #6B5238; }
+.erp__stat { margin: 0 0 5px; font-size: 14px; color: #5B4730; }
+.erp__stat b { font-family: Georgia, serif; font-size: 20px; color: #8B4513; }
+.erp__lead { margin: 0; font-size: 13.5px; line-height: 1.55; color: #6B5238; }
 
 /* 玫瑰图 */
-.erp__chart-wrap { position: relative; flex: 1 1 auto; min-height: 0; }
+/* 字号调大后年代数字与海报行会吃掉高度，这里给玫瑰图留硬底线，避免被压成 0 */
+.erp__chart-wrap { position: relative; flex: 1 1 62px; min-height: 62px; }
 .erp__chart { position: absolute; inset: 0; }
-.erp__empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: #8B7355; }
+.erp__empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; color: #8B7355; }
 
 /* 三张真片海报：2:3 完整显示 */
 .erp__posters {
-  flex: none; padding-top: 8px;
+  flex: none; padding-top: 5px;
   border-top: 1px solid rgba(107, 78, 46, .16);
 }
-.erp__poster-title { margin: 0 0 7px; font-size: 11.5px; font-weight: 700; color: #6B5238; letter-spacing: .5px; }
+.erp__poster-title { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; color: #6B5238; letter-spacing: .5px; }
 .erp__posters-row { display: flex; gap: 8px; }
 .erp__poster {
   flex: 1 1 0; min-width: 0; text-decoration: none; color: #4A3A28;
 }
 .erp__poster img {
-  display: block; width: 100%; max-height: 122px; aspect-ratio: 2 / 3;
+  display: block; width: 100%; max-height: 74px; aspect-ratio: 2 / 3;
   object-fit: cover; object-position: center top;
   border: 1px solid rgba(107, 78, 46, .3); border-radius: 2px;
 }
 .erp__poster span {
-  display: block; margin-top: 4px; font-size: 10.5px; line-height: 1.3;
+  display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.3;
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 .erp__poster:hover span { color: #9A3412; text-decoration: underline; }
-.erp__none { margin: 4px 0 0; font-size: 11px; color: #8B7355; }
+.erp__none { margin: 4px 0 0; font-size: 13px; color: #8B7355; }
 </style>

@@ -113,16 +113,16 @@ const genreOf = (m) => (m.genres_zh || [])[0] || '电影'
   display: flex; align-items: baseline; gap: 9px; flex: none;
   padding-bottom: 5px; border-bottom: 1px solid rgba(58, 46, 32, 0.32);
 }
-.prail__zh { font-size: 14px; font-weight: 700; color: var(--u-text, #3A2E20); letter-spacing: 0.14em; }
+.prail__zh { font-size: 16px; font-weight: 700; color: var(--u-text, #3A2E20); letter-spacing: 0.14em; }
 .prail__en {
   font-family: var(--u-font-tech, "Orbitron"), sans-serif;
-  font-size: 10px; letter-spacing: 0.18em; color: rgba(125, 107, 82, 0.75);
+  font-size: 12px; letter-spacing: 0.18em; color: rgba(125, 107, 82, 0.75);
 }
-.prail__hint { margin-left: auto; font-size: 11.5px; color: rgba(125, 107, 82, 0.8); }
+.prail__hint { margin-left: auto; font-size: 13.5px; color: rgba(125, 107, 82, 0.8); }
 .prail__nav { display: flex; gap: 3px; margin-left: 6px; }
 .prail__nav button {
   width: 18px; height: 18px; display: grid; place-items: center;
-  font-size: 12px; line-height: 1; cursor: pointer; color: #6B4E2E;
+  font-size: 14px; line-height: 1; cursor: pointer; color: #6B4E2E;
   background: transparent; border: 1px solid rgba(107, 78, 46, 0.32); border-radius: 50%;
   transition: background 0.18s ease, color 0.18s ease;
 }
@@ -205,22 +205,22 @@ const genreOf = (m) => (m.genres_zh || [])[0] || '电影'
 .prail__mat img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .prail__noimg {
   position: absolute; inset: 0; display: grid; place-items: center;
-  font-family: "Kaiti SC", KaiTi, serif; font-style: normal; font-size: 13px; color: #6B4E2E;
+  font-family: "Kaiti SC", KaiTi, serif; font-style: normal; font-size: 15px; color: #6B4E2E;
 }
 /* 评分：小字压在右下角，不用彩色胶囊 */
 .prail__score {
   position: absolute; right: 4px; bottom: 3px;
   font-family: var(--u-font-tech, "Orbitron"), sans-serif;
-  font-size: 11.5px; font-weight: 800; color: #FFF6E9;
+  font-size: 13.5px; font-weight: 800; color: #FFF6E9;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
 }
 .prail__title {
-  max-width: 100%; font-size: 12px; line-height: 1.3; color: #4A3423; font-weight: 700;
+  max-width: 100%; font-size: 14px; line-height: 1.3; color: #4A3423; font-weight: 700;
   text-align: center;
   display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
 }
-.prail__meta { font-size: 10.5px; color: rgba(125, 107, 82, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.prail__empty { font-size: 13px; color: var(--u-text-2, #7D6B52); padding: 12px 4px; }
+.prail__meta { font-size: 12.5px; color: rgba(125, 107, 82, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prail__empty { font-size: 15px; color: var(--u-text-2, #7D6B52); padding: 12px 4px; }
 
 @media (prefers-reduced-motion: reduce) {
   .prail__card { animation: none; }

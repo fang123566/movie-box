@@ -70,7 +70,7 @@ const option = computed(() => ({
     trigger: 'item',
     backgroundColor: 'rgba(58,46,32,.92)',
     borderWidth: 0,
-    textStyle: { color: '#fff', fontFamily: FONT, fontSize: 12 },
+    textStyle: { color: '#fff', fontFamily: FONT, fontSize: 14 },
     formatter: (p) => {
       const d = p.data
       return `<b>${d.name}</b><br/>影片 ${d.value[0]} 部 · 均分 ${d.value[1]}<br/>平均 ${Number(d.value[2]).toLocaleString()} 人评价`
@@ -81,10 +81,10 @@ const option = computed(() => ({
     name: '影片数（部，对数）',
     nameLocation: 'middle', nameGap: 28,
     min: 5,
-    nameTextStyle: { color: U.text2, fontFamily: FONT, fontSize: 10 },
+    nameTextStyle: { color: U.text2, fontFamily: FONT, fontSize: 12 },
     splitLine: { lineStyle: { color: U.grid } },
     axisLine: { lineStyle: { color: 'rgba(154,96,40,.4)' } },
-    axisLabel: { color: U.text2, fontFamily: FONT, fontSize: 10 },
+    axisLabel: { color: U.text2, fontFamily: FONT, fontSize: 12 },
   },
   yAxis: {
     type: 'value',
@@ -92,10 +92,10 @@ const option = computed(() => ({
     nameLocation: 'middle', nameGap: 32,
     min: (v) => Math.floor((v.min - 0.4) * 2) / 2,
     max: (v) => Math.ceil((v.max + 0.3) * 2) / 2,
-    nameTextStyle: { color: U.text2, fontFamily: FONT, fontSize: 10 },
+    nameTextStyle: { color: U.text2, fontFamily: FONT, fontSize: 12 },
     splitLine: { lineStyle: { color: U.grid } },
     axisLine: { lineStyle: { color: 'rgba(154,96,40,.4)' } },
-    axisLabel: { color: U.text2, fontFamily: FONT, fontSize: 10 },
+    axisLabel: { color: U.text2, fontFamily: FONT, fontSize: 12 },
   },
   series: [{
     type: 'scatter',
@@ -111,13 +111,13 @@ const option = computed(() => ({
       distance: 6,
       color: U.text,
       fontFamily: FONT,
-      fontSize: 11,
+      fontSize: 13,
       fontWeight: 600,
       formatter: (p) => p.data.name,
     },
     emphasis: {
       itemStyle: { opacity: 1, borderColor: U.text, borderWidth: 1.5 },
-      label: { fontSize: 12.5 },
+      label: { fontSize: 14.5 },
     },
     markLine: {
       silent: true,
@@ -127,7 +127,7 @@ const option = computed(() => ({
         position: 'insideEndTop',
         color: U.gold,
         fontFamily: FONT,
-        fontSize: 9,
+        fontSize: 11,
         formatter: `平均 ${avgLine.value.toFixed(2)}`,
       },
       data: [{ yAxis: avgLine.value }],
@@ -143,9 +143,9 @@ const option = computed(() => ({
 .rg__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
 .rg__head-l { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .rg__bar { width: 4px; height: 15px; border-radius: 2px; background: var(--u-gold); }
-.rg__zh { font-size: 14.5px; font-weight: 700; color: var(--u-text); }
-.rg__en { font-family: var(--u-font-tech); font-size: 9px; letter-spacing: .16em; color: var(--u-text-2); }
-.rg__note { font-size: 11.5px; color: var(--u-gold); font-weight: 600; white-space: nowrap; }
+.rg__zh { font-size: 16.5px; font-weight: 700; color: var(--u-text); }
+.rg__en { font-family: var(--u-font-tech); font-size: 11px; letter-spacing: .16em; color: var(--u-text-2); }
+.rg__note { font-size: 13.5px; color: var(--u-gold); font-weight: 600; white-space: nowrap; }
 .rg__chart { flex: 1; min-height: 0; }
 
 .rg__legend {
@@ -154,7 +154,7 @@ const option = computed(() => ({
   gap: 16px;
   padding-top: 6px;
   border-top: 1px solid rgba(154, 96, 40, .16);
-  font-size: 10.5px;
+  font-size: 12.5px;
   color: var(--u-text-2);
 }
 .rg__legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }

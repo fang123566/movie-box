@@ -127,13 +127,13 @@ const pickedPoster = computed(() => {
 }
 .dsc__card-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .dsc__card b { font-family: Georgia, 'Songti SC', serif; font-size: 15px; color: #2A1F14; }
-.dsc__card > span { font-size: 10.5px; color: #9A8264; }
+.dsc__card > span { font-size: 12px; color: #9A8264; }
 .dsc__scores { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
-.dsc__scores i { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+.dsc__scores i { font-style: normal; font-size: 12.5px; padding: 2px 8px; border-radius: 10px; }
 .dsc__scores i.is-tmdb { background: rgba(15, 118, 110, 0.12); color: #0F766E; }
 .dsc__scores i.is-douban { background: rgba(194, 65, 12, 0.12); color: #C2410C; }
-.dsc__scores u { text-decoration: none; font-family: Georgia, serif; font-size: 14px; font-weight: 700; }
+.dsc__scores u { text-decoration: none; font-family: Georgia, serif; font-size: 15.5px; font-weight: 700; }
 .dsc__scores u.is-pos { color: #A63030; }
 .dsc__scores u.is-neg { color: #0F766E; }
-.dsc__hint { margin: 8px 0 0; font-size: 10.5px; color: #9A8264; letter-spacing: 1px; text-align: center; }
+.dsc__hint { margin: 8px 0 0; font-size: 12px; color: #9A8264; letter-spacing: 1px; text-align: center; }
 </style>

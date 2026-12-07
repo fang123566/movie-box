@@ -120,9 +120,9 @@ const yearDetail = computed(() => {
   border-radius: 2px;
   background: #FFFDF6;
 }
-.byc__detail-head { margin: 0 0 6px; font-size: 11px; font-weight: 700; color: #A63030; letter-spacing: 1px; }
-.byc__film { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed rgba(107, 78, 46, 0.2); font-size: 12px; }
+.byc__detail-head { margin: 0 0 6px; font-size: 12.5px; font-weight: 700; color: #A63030; letter-spacing: 1px; }
+.byc__film { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed rgba(107, 78, 46, 0.2); font-size: 13.5px; }
 .byc__film b { color: #2A1F14; font-weight: 600; }
 .byc__film span { font-family: Georgia, serif; color: #8B4513; }
-.byc__hint { margin: 8px 0 0; font-size: 10.5px; color: #9A8264; letter-spacing: 1px; text-align: center; }
+.byc__hint { margin: 8px 0 0; font-size: 12px; color: #9A8264; letter-spacing: 1px; text-align: center; }
 </style>

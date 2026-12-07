@@ -115,7 +115,7 @@ const rail = computed(() =>
 .front__kicker {
   margin: 2px 0 10px;
   font-family: 'Orbitron', sans-serif;
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 3px;
   color: #A63030;
 }
@@ -147,7 +147,7 @@ const rail = computed(() =>
   font-weight: 700;
   color: #2A1F14;
 }
-.front__toc-head i { font-family: 'Orbitron', sans-serif; font-style: normal; font-size: 8.5px; letter-spacing: 2.5px; color: #9A8264; }
+.front__toc-head i { font-family: 'Orbitron', sans-serif; font-style: normal; font-size: 10px; letter-spacing: 2.5px; color: #9A8264; }
 .front__toc-row {
   display: flex;
   align-items: baseline;
@@ -165,10 +165,10 @@ const rail = computed(() =>
 .front__toc-row:hover { background: rgba(166, 48, 48, 0.07); padding-left: 12px; }
 .front__toc-no { font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #A63030; width: 26px; }
 .front__toc-zh { font-family: Georgia, 'Songti SC', serif; font-size: 15.5px; font-weight: 700; color: #2A1F14; }
-.front__toc-en { font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 1.6px; color: #9A8264; }
+.front__toc-en { font-family: 'Orbitron', sans-serif; font-size: 9.5px; letter-spacing: 1.6px; color: #9A8264; }
 .front__toc-dots { flex: 1; border-bottom: 1px dotted rgba(107, 78, 46, 0.45); transform: translateY(-3px); }
-.front__toc-icon { font-size: 13px; }
-.front__toc-page { font-family: Georgia, serif; font-size: 13px; color: #8B4513; }
+.front__toc-icon { font-size: 14.5px; }
+.front__toc-page { font-family: Georgia, serif; font-size: 14.5px; color: #8B4513; }
 
 .front__kpis {
   display: grid;
@@ -185,7 +185,7 @@ const rail = computed(() =>
   background: #FFFDF6;
 }
 .front__kpi b { font-family: Georgia, serif; font-size: 19px; color: #A63030; }
-.front__kpi span { font-size: 10px; color: #8A7355; letter-spacing: 1px; }
+.front__kpi span { font-size: 11.5px; color: #8A7355; letter-spacing: 1px; }
 .front__caption {
   margin: 0;
   font-family: 'Orbitron', sans-serif;
@@ -195,5 +195,5 @@ const rail = computed(() =>
   text-align: center;
 }
 
-.front__hint { margin: 0; font-size: 10.5px; letter-spacing: 1.5px; color: #9A8264; text-align: right; }
+.front__hint { margin: 0; font-size: 12px; letter-spacing: 1.5px; color: #9A8264; text-align: right; }
 </style>

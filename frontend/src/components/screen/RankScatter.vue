@@ -61,13 +61,13 @@ function buildOption() {
     grid: { left: 8, right: 14, top: 34, bottom: 30, containLabel: true },
     legend: {
       top: 0, left: 0, itemWidth: 9, itemHeight: 9, itemGap: 10,
-      textStyle: { fontSize: 11, color: U.text2 },
+      textStyle: { fontSize: 13, color: U.text2 },
       data: model.value.series.map((s) => s.name),
     },
     tooltip: {
       trigger: 'item',
       backgroundColor: 'rgba(253,250,244,.97)', borderColor: 'rgba(139,69,19,.35)',
-      textStyle: { color: U.text, fontSize: 13, fontFamily: U.cn },
+      textStyle: { color: U.text, fontSize: 15, fontFamily: U.cn },
       formatter: (p) => {
         const m = p.data?.movie
         if (!m) return ''
@@ -76,14 +76,14 @@ function buildOption() {
     },
     xAxis: {
       type: 'log', name: '看过的人', nameLocation: 'middle', nameGap: 18,
-      nameTextStyle: { fontSize: 11, color: U.text2 },
-      axisLabel: { fontSize: 11, color: U.text2, formatter: (v) => v >= 10000 ? `${v / 10000}万` : v },
+      nameTextStyle: { fontSize: 13, color: U.text2 },
+      axisLabel: { fontSize: 13, color: U.text2, formatter: (v) => v >= 10000 ? `${v / 10000}万` : v },
       axisLine: { lineStyle: { color: U.grid } }, splitLine: { lineStyle: { color: 'rgba(107,78,46,0.08)' } },
     },
     yAxis: {
       type: 'value', min: 5, max: 10, name: '评分',
-      nameTextStyle: { fontSize: 11, color: U.text2 },
-      axisLabel: { fontSize: 11, color: U.text2 }, splitLine: { lineStyle: { color: 'rgba(107,78,46,0.08)' } },
+      nameTextStyle: { fontSize: 13, color: U.text2 },
+      axisLabel: { fontSize: 13, color: U.text2 }, splitLine: { lineStyle: { color: 'rgba(107,78,46,0.08)' } },
     },
     series: model.value.series.map((s) => ({
       name: s.name, type: 'scatter', data: s.data,
@@ -109,9 +109,9 @@ watch(option, (o) => set(o))
 .rsc__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rsc__head-l { display: flex; align-items: center; gap: 8px; }
 .rsc__head-bar { width: 3px; height: 13px; background: linear-gradient(to bottom, var(--u-orange), var(--u-cyan)); }
-.rsc__zh { font-size: 15px; font-weight: 700; letter-spacing: 1.4px; color: var(--u-text); }
-.rsc__en { font-family: var(--u-font-tech); font-size: 11px; letter-spacing: 1.2px; color: rgba(125,107,82,.9); }
-.rsc__hint { font-size: 11.5px; color: var(--u-text-2); white-space: nowrap; }
+.rsc__zh { font-size: 17px; font-weight: 700; letter-spacing: 1.4px; color: var(--u-text); }
+.rsc__en { font-family: var(--u-font-tech); font-size: 13px; letter-spacing: 1.2px; color: rgba(125,107,82,.9); }
+.rsc__hint { font-size: 13.5px; color: var(--u-text-2); white-space: nowrap; }
 .rsc__chart { flex: 1 1 auto; min-height: 0; }
-.rsc__empty { flex: 1; display: grid; place-items: center; font-size: 13px; color: var(--u-text-2); }
+.rsc__empty { flex: 1; display: grid; place-items: center; font-size: 15px; color: var(--u-text-2); }
 </style>

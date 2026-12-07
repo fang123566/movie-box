@@ -97,7 +97,7 @@ watch(option, (o) => set(o))
 
 <style scoped>
 .esc { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.esc__head { margin: 0 0 6px; font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 2px; color: #9A8264; }
+.esc__head { margin: 0 0 6px; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: #9A8264; }
 .esc__chart { flex: 1 1 auto; min-height: 0; }
-.esc__note { margin: 6px 0 0; font-size: 9.5px; color: #9A8264; }
+.esc__note { margin: 6px 0 0; font-size: 11px; color: #9A8264; }
 </style>

@@ -86,10 +86,10 @@ const posters = computed(() => chapterPosters(props.chapter, props.data))
 }
 .ch__titles { display: flex; flex-direction: column; gap: 3px; padding-top: 4px; }
 .ch__zh { margin: 0; font-family: Georgia, 'Songti SC', serif; font-size: 34px; line-height: 1.05; color: #2A1F14; }
-.ch__en { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 3px; color: #9A8264; }
+.ch__en { font-family: 'Orbitron', sans-serif; font-size: 10.5px; letter-spacing: 3px; color: #9A8264; }
 .ch__icon { margin-left: auto; font-size: 30px; filter: sepia(0.3); }
 
-.ch__lead { margin: 12px 0 0; font-size: 12.5px; line-height: 1.85; color: #6B5A43; }
+.ch__lead { margin: 12px 0 0; font-size: 14px; line-height: 1.85; color: #6B5A43; }
 
 .ch__stats {
   flex: 0 0 auto;
@@ -117,7 +117,7 @@ const posters = computed(() => chapterPosters(props.chapter, props.data))
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ch__stat span { font-size: 9.5px; color: #8A7355; letter-spacing: 0.5px; }
+.ch__stat span { font-size: 11px; color: #8A7355; letter-spacing: 0.5px; }
 
 .ch__list { flex: 1 1 auto; min-height: 0; margin-top: 12px; overflow: hidden; }
 .ch__rail { margin-top: 10px; }

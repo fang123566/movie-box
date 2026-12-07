@@ -515,8 +515,8 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   transition: background 0.2s ease;
 }
-.book__dot i { font-style: normal; font-family: 'Orbitron', sans-serif; font-size: 8px; color: #B89B6C; }
-.book__dot span { font-size: 10.5px; color: #D9CBB2; letter-spacing: 1px; }
+.book__dot i { font-style: normal; font-family: 'Orbitron', sans-serif; font-size: 9.5px; color: #B89B6C; }
+.book__dot span { font-size: 12px; color: #D9CBB2; letter-spacing: 1px; }
 .book__dot:hover { background: rgba(245, 234, 212, 0.12); }
 .book__dot.is-on { background: #A63030; }
 .book__dot.is-on i, .book__dot.is-on span { color: #FFF6E6; }
@@ -569,7 +569,7 @@ onBeforeUnmount(() => {
   border-radius: 2px;
   pointer-events: none;
 }
-.book-cover__kicker { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 0.34em; color: rgba(196, 164, 96, 0.85); }
+.book-cover__kicker { font-family: 'Orbitron', sans-serif; font-size: 10.5px; letter-spacing: 0.34em; color: rgba(196, 164, 96, 0.85); }
 .book-cover__title {
   font-family: Georgia, 'Noto Serif SC', serif;
   font-size: 44px;
@@ -581,13 +581,13 @@ onBeforeUnmount(() => {
 .book-cover__title em { font-style: normal; color: #C4A460; }
 .book-cover__sub {
   font-family: 'Noto Serif SC', 'Songti SC', 'Microsoft YaHei', serif;
-  font-size: 13px;
+  font-size: 14.5px;
   letter-spacing: 0.22em;
   color: rgba(232, 213, 168, 0.72);
 }
 .book-cover__hint {
   margin-top: 22px;
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.18em;
   color: rgba(232, 213, 168, 0.55);
   animation: book-hint-pulse 2.2s ease-in-out infinite;

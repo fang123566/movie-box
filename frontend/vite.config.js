@@ -11,10 +11,20 @@ export default defineConfig({
     include: [
       'echarts-wordcloud',
       'd3-scale-chromatic',
+      'd3-chord',
+      'd3-force',
+      'd3-hierarchy',
+      'd3-shape',
       'racing-bars',
       'swiper',
       'three',
       'three/examples/jsm/controls/OrbitControls.js',
+      // 年代流向页新增的两个开源库：预声明避免运行时重建依赖缓存
+      'vizzu',
+      '@visactor/vchart/esm/vchart-simple',
+      '@deck.gl/core',
+      '@deck.gl/layers',
+      '@deck.gl/aggregation-layers',
     ],
   },
   server: {

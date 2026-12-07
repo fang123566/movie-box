@@ -48,7 +48,7 @@ watch(() => props.option, (o) => set(o))
 }
 .mini--wide { grid-column: 1 / -1; }
 .mini__head { flex: 0 0 auto; display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
-.mini__kicker { font-family: 'Orbitron', sans-serif; font-size: 7px; letter-spacing: 1.4px; color: #A69072; }
-.mini__head b { font-family: Georgia, 'Songti SC', serif; font-size: 12px; font-weight: 600; color: #5C4A36; }
+.mini__kicker { font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 1.4px; color: #A69072; }
+.mini__head b { font-family: Georgia, 'Songti SC', serif; font-size: 13.5px; font-weight: 600; color: #5C4A36; }
 .mini__chart { flex: 1 1 auto; min-height: 0; width: 100%; }
 </style>

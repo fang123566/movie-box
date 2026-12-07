@@ -91,6 +91,6 @@ const picked = computed(() => items.value.find((r) => r.country === ui.region) |
 }
 @keyframes rs-in { from { opacity: 0; transform: translateY(6px); } }
 .rs__card b { font-family: Georgia, 'Songti SC', serif; font-size: 15px; color: #2A1F14; }
-.rs__card span { font-size: 10.5px; color: #9A8264; }
-.rs__hint { margin: 8px 0 0; font-size: 10.5px; color: #9A8264; letter-spacing: 1px; text-align: center; }
+.rs__card span { font-size: 12px; color: #9A8264; }
+.rs__hint { margin: 8px 0 0; font-size: 12px; color: #9A8264; letter-spacing: 1px; text-align: center; }
 </style>

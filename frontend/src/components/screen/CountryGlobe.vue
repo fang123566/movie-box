@@ -158,10 +158,21 @@ onMounted(() => {
     .atmosphereAltitude(0.17)
     .globeMaterial(new THREE.MeshPhongMaterial({
       color: 0xffffff,
-      shininess: 7,
+      shininess: 6,
+      specular: new THREE.Color(0x334455),
       transparent: true,
-      opacity: 0.94,
+      opacity: 1,
     }))
+    /* 双光源：主光模拟日照（暖白）、补光提亮背光面（冷蓝），球面立体又不死黑。
+       globe.gl 的 .lights() 接收真正的 THREE.Light 实例，不能传对象字面量。 */
+    .lights((() => {
+      const ambient = new THREE.AmbientLight(0x9fb4d0, 1.5)
+      const sun = new THREE.DirectionalLight(0xfff3d6, 2.2)
+      sun.position.set(1, 0.6, 1)
+      const fill = new THREE.DirectionalLight(0x6a86b8, 0.9)
+      fill.position.set(-1, -0.3, -0.6)
+      return [ambient, sun, fill]
+    })())
     .onPointHover((d) => {
       if (!d) { tip.on = false; return }
       tip.kind = 'place'; tip.name = d.name; tip.flag = '📍'
@@ -237,12 +248,12 @@ function resetView() {
 .cg__controls { position: absolute; left: 364px; bottom: 160px; z-index: 3; display: flex; gap: 8px; pointer-events: none; }
 .cg__ctl {
   pointer-events: auto; display: inline-flex; align-items: center; gap: 7px;
-  padding: 8px 14px; font-size: 11px; letter-spacing: .5px; color: #F6EFE3;
+  padding: 8px 14px; font-size: 13px; letter-spacing: .5px; color: #F6EFE3;
   background: rgba(9, 15, 30, .72); border: 1px solid rgba(232, 182, 90, .42);
   border-radius: 18px; backdrop-filter: blur(10px); cursor: pointer;
   transition: background .2s ease, border-color .2s ease, transform .2s ease;
 }
-.cg__ctl span { font-family: Georgia, serif; color: #E8B65A; font-size: 12px; }
+.cg__ctl span { font-family: Georgia, serif; color: #E8B65A; font-size: 14px; }
 .cg__ctl:hover { background: rgba(30, 42, 70, .88); border-color: rgba(232, 182, 90, .85); transform: translateY(-2px); }
 .cg__ctl[aria-pressed="true"] { background: rgba(232, 182, 90, .2); border-color: rgba(232, 182, 90, .75); }
 .cg__tip {
@@ -253,10 +264,10 @@ function resetView() {
 .cg__tip-head { display: flex; align-items: center; gap: 10px; padding-bottom: 9px; margin-bottom: 8px; border-bottom: 1px solid rgba(139, 115, 85, .25); }
 .cg__tip-flag { font-size: 26px; line-height: 1; }
 .cg__tip-title { display: flex; flex-direction: column; gap: 2px; }
-.cg__tip-title b { font-family: Georgia, 'Songti SC', serif; font-size: 15px; }
-.cg__tip-title small { font-size: 9px; letter-spacing: 1.5px; color: #9A8264; }
-.cg__tip-row { display: flex; justify-content: space-between; gap: 8px; margin: 5px 0; font-size: 10.5px; color: #7D6B52; }
+.cg__tip-title b { font-family: Georgia, 'Songti SC', serif; font-size: 17px; }
+.cg__tip-title small { font-size: 11px; letter-spacing: 1.5px; color: #9A8264; }
+.cg__tip-row { display: flex; justify-content: space-between; gap: 8px; margin: 5px 0; font-size: 12.5px; color: #7D6B52; }
 .cg__tip-row b { font-family: Georgia, serif; font-weight: 600; color: #8B4513; }
 @media (max-width: 1180px) { .cg__controls { left: 300px; bottom: 124px; } }
-@media (max-width: 900px) { .cg__controls { left: 22px; bottom: 132px; flex-wrap: wrap; } .cg__ctl { padding: 6px 10px; font-size: 10px; } }
+@media (max-width: 900px) { .cg__controls { left: 22px; bottom: 132px; flex-wrap: wrap; } .cg__ctl { padding: 6px 10px; font-size: 12px; } }
 </style>

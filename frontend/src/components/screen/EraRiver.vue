@@ -135,7 +135,7 @@ const option = computed(() => ({
     trigger: 'item',
     backgroundColor: 'rgba(253,250,244,.97)',
     borderColor: 'rgba(139,69,19,.35)',
-    textStyle: { color: U.text, fontSize: 13, fontFamily: U.cn },
+    textStyle: { color: U.text, fontSize: 15, fontFamily: U.cn },
     formatter: (p) => {
       const item = p?.data
       if (!Array.isArray(item)) return ''
@@ -148,7 +148,7 @@ const option = computed(() => ({
       type: 'time', left: 8, right: 92, top: 8, bottom: 8, splitNumber: 5,
     axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: false },
     axisLabel: {
-      color: U.text2, fontSize: 12.5, margin: 12,
+      color: U.text2, fontSize: 14.5, margin: 12,
       formatter: (v) => `${new Date(v).getFullYear()}s`,
     },
   },
@@ -263,11 +263,11 @@ onBeforeUnmount(stopTour)
 .erv__top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .erv__title { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .erv__bar { align-self: center; width: 3px; height: 16px; border-radius: 2px; background: linear-gradient(180deg, #A0522D, #9C7A47); }
-.erv__title span { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #6B4E2E; white-space: nowrap; }
-.erv__title em { font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-style: normal; font-size: 11px; letter-spacing: 1.8px; color: #A69072; white-space: nowrap; }
+.erv__title span { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #6B4E2E; white-space: nowrap; }
+.erv__title em { font-family: var(--u-font-tech, 'Orbitron'), sans-serif; font-style: normal; font-size: 13px; letter-spacing: 1.8px; color: #A69072; white-space: nowrap; }
 .erv__ctrl { display: flex; gap: 7px; flex: none; }
 .erv__mode, .erv__play {
-  padding: 5px 12px; cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 700;
+  padding: 5px 12px; cursor: pointer; font-family: inherit; font-size: 14.5px; font-weight: 700;
   color: #6B4A22; background: rgba(255, 252, 244, .94);
   border: 1.2px solid rgba(139, 94, 28, .42); border-radius: 16px;
   transition: transform .18s, background .18s, color .18s;
@@ -278,14 +278,14 @@ onBeforeUnmount(stopTour)
 .erv__legend::-webkit-scrollbar { display: none; }
 .erv__chip {
   flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
-  cursor: pointer; font-family: inherit; font-size: 12.5px; color: #6B5238;
+  cursor: pointer; font-family: inherit; font-size: 14.5px; color: #6B5238;
   background: rgba(255, 252, 244, .92); border: 1px solid rgba(139, 94, 28, .34); border-radius: 15px;
   transition: transform .18s, background .18s, color .18s;
 }
 .erv__chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--chip); }
 .erv__chip:hover { transform: translateY(-1px); }
 .erv__chip.is-on { color: #FFF6E9; background: linear-gradient(160deg, #A0522D, #8B4513); border-color: #8B4513; }
-.erv__reset { flex: none; padding: 4px 10px; cursor: pointer; font-family: inherit; font-size: 12px; color: #9A3412; background: rgba(255, 252, 244, .92); border: 1px solid rgba(154, 52, 18, .4); border-radius: 15px; }
+.erv__reset { flex: none; padding: 4px 10px; cursor: pointer; font-family: inherit; font-size: 14px; color: #9A3412; background: rgba(255, 252, 244, .92); border: 1px solid rgba(154, 52, 18, .4); border-radius: 15px; }
 .erv__stage { position: relative; flex: 1 1 auto; min-height: 0; }
 .erv__chart { position: absolute; inset: 0; }
 .erv__sheen {
@@ -297,7 +297,7 @@ onBeforeUnmount(stopTour)
 .erv__labels { position: absolute; inset: 0; pointer-events: none; }
 .erv__elabel {
   position: absolute; right: 10px; transform: translateY(-50%);
-  font-size: 12.5px; font-weight: 800; letter-spacing: .3px;
+  font-size: 14.5px; font-weight: 800; letter-spacing: .3px;
   padding: 1px 6px; border-radius: 9px;
   background: rgba(255, 253, 246, .92);
   border: 1px solid rgba(107, 78, 46, .16);
@@ -308,14 +308,14 @@ onBeforeUnmount(stopTour)
   transition: left .7s cubic-bezier(.2,.8,.2,1);
 }
 .erv__cursor b {
-  position: absolute; top: -2px; left: 6px; font-family: Georgia, serif; font-size: 13px;
+  position: absolute; top: -2px; left: 6px; font-family: Georgia, serif; font-size: 15px;
   color: #8B4513; background: rgba(255, 253, 246, .9); padding: 1px 5px; border-radius: 4px;
 }
 .erv__foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 7px; border-top: 1px solid rgba(107, 78, 46, .18); }
-.erv__caption { margin: 0; font-size: 13px; font-weight: 700; color: #9A3412; }
+.erv__caption { margin: 0; font-size: 15px; font-weight: 700; color: #9A3412; }
 .erv__decades { display: flex; gap: 4px; flex: none; }
 .erv__decades button {
-  padding: 3px 9px; cursor: pointer; font-family: Georgia, serif; font-size: 12.5px;
+  padding: 3px 9px; cursor: pointer; font-family: Georgia, serif; font-size: 14.5px;
   color: #7D6B52; background: transparent; border: 1px solid rgba(107, 78, 46, .22); border-radius: 12px;
 }
 .erv__decades button.is-on { color: #FFF6E9; background: #A0522D; border-color: #A0522D; }

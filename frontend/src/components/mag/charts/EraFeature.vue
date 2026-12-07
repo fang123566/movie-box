@@ -271,9 +271,9 @@ onBeforeUnmount(stopRace)
 <style scoped>
 .ef { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .ef__head { flex: 0 0 auto; display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
-.ef__kicker { font-family: 'Orbitron', sans-serif; font-size: 7px; letter-spacing: 1.6px; color: #A69072; }
-.ef__head b { font-family: Georgia, 'Songti SC', serif; font-size: 13px; font-weight: 600; color: #5C4A36; }
-.ef__hint { margin-left: auto; font-size: 8px; color: #A69072; }
+.ef__kicker { font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 1.6px; color: #A69072; }
+.ef__head b { font-family: Georgia, 'Songti SC', serif; font-size: 14.5px; font-weight: 600; color: #5C4A36; }
+.ef__hint { margin-left: auto; font-size: 9.5px; color: #A69072; }
 .ef__chart { flex: 1 1 auto; min-height: 0; width: 100%; }
 .ef__roles { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .ef__role {
@@ -284,6 +284,6 @@ onBeforeUnmount(stopRace)
 .ef__role:hover { border-color: #A63030; transform: translateY(-2px); }
 .ef__poster { display: block; width: 100%; height: 66px; background-color: #E4D7BC; background-size: cover; background-position: center; }
 .ef__rolemeta { display: flex; flex-direction: column; gap: 2px; padding: 5px 6px; min-width: 0; }
-.ef__rolemeta b { font-size: 9px; color: #3E3020; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ef__rolemeta em { font-style: normal; font-size: 8px; color: #9A8264; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ef__rolemeta b { font-size: 10.5px; color: #3E3020; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ef__rolemeta em { font-style: normal; font-size: 9.5px; color: #9A8264; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

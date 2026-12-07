@@ -74,7 +74,7 @@ defineProps({
   position: relative;
 }
 .rail__cell figcaption {
-  font-size: 8.5px;
+  font-size: 10px;
   color: #C9B896;
   white-space: nowrap;
   overflow: hidden;

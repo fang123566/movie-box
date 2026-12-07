@@ -111,7 +111,7 @@ watch(option, (o) => set(o))
 
 <style scoped>
 .dl { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.dl__head { margin: 0 0 8px; font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 2px; color: #9A8264; }
+.dl__head { margin: 0 0 8px; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: #9A8264; }
 .dl__chart { flex: 1 1 auto; min-height: 0; }
-.dl__note { margin: 8px 0 0; font-size: 9.5px; line-height: 1.7; color: #9A8264; }
+.dl__note { margin: 8px 0 0; font-size: 11px; line-height: 1.7; color: #9A8264; }
 </style>

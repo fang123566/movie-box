@@ -55,7 +55,7 @@ const stars = (r) => '★'.repeat(Math.round(Number(r) / 2)) || '—'
   align-items: baseline;
   gap: 10px;
 }
-.df__head span { font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 1.5px; color: #9A8264; font-weight: 400; }
+.df__head span { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 1.5px; color: #9A8264; font-weight: 400; }
 .df__grid {
   flex: 1 1 auto;
   min-height: 0;
@@ -81,9 +81,9 @@ const stars = (r) => '★'.repeat(Math.round(Number(r) / 2)) || '—'
   border: 1px solid rgba(107, 78, 46, 0.25);
   filter: sepia(0.2);
 }
-.df__card b { font-size: 12px; color: #2A1F14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.df__card b { font-size: 13.5px; color: #2A1F14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .df__meta { display: flex; align-items: center; justify-content: space-between; }
-.df__stars { text-decoration: none; color: #C2410C; font-size: 11px; letter-spacing: 1px; }
-.df__meta i { font-style: normal; font-family: Georgia, serif; font-size: 12px; color: #8B4513; }
-.df__empty { margin: 30px 0 0; text-align: center; font-size: 11.5px; color: #9A8264; letter-spacing: 1px; }
+.df__stars { text-decoration: none; color: #C2410C; font-size: 12.5px; letter-spacing: 1px; }
+.df__meta i { font-style: normal; font-family: Georgia, serif; font-size: 13.5px; color: #8B4513; }
+.df__empty { margin: 30px 0 0; text-align: center; font-size: 13px; color: #9A8264; letter-spacing: 1px; }
 </style>

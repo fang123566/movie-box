@@ -297,21 +297,21 @@ function nextTickReady() { Promise.resolve().then(onResize) }
 .gch__stage { position: relative; flex: 1 1 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
 /* viewBox 固定 460 正方形，取容器短边等比缩放居中，避免被 flex 拉成宽扁导致图形跑偏 */
 .gch__svg { width: 100%; height: 100%; max-width: min(100%, 68vh); max-height: 100%; overflow: visible; }
-.gch__empty { font-size: 13px; color: #8B7355; }
+.gch__empty { font-size: 15px; color: #8B7355; }
 .gch__ribbon { fill-opacity: 0.5; stroke: rgba(74,60,44,.22); stroke-width: .5; transition: fill-opacity .2s; cursor: pointer; }
 .gch__ribbon.is-dim { fill-opacity: 0.07; }
 .gch__ribbon.is-hot { fill-opacity: 0.82; stroke: #4A3C2C; stroke-width: .8; }
 .gch__arc { stroke: #FFFCF4; stroke-width: 1; cursor: pointer; transition: opacity .2s; }
 .gch__arc.is-pick { stroke: #2A1F14; stroke-width: 2; }
 .gch__arc.is-fade { opacity: .34; }
-.gch__label { font-size: 13px; font-family: 'Kaiti SC', KaiTi, Georgia, serif; font-weight: 700; pointer-events: none; }
+.gch__label { font-size: 15px; font-family: 'Kaiti SC', KaiTi, Georgia, serif; font-weight: 700; pointer-events: none; }
 .gch__tip {
   position: absolute; z-index: 5; pointer-events: none; white-space: pre-line;
-  max-width: 260px; padding: 8px 12px; font-size: 12px; line-height: 1.55;
+  max-width: 260px; padding: 8px 12px; font-size: 14px; line-height: 1.55;
   color: #FFF6E9; background: rgba(42, 31, 20, .94); border: 1px solid #A0522D;
   border-radius: 3px 9px 3px 9px; box-shadow: 0 6px 18px rgba(0,0,0,.2);
 }
-.gch__legend { flex: none; display: flex; align-items: center; gap: 16px; padding: 6px 0 0; font-size: 11.5px; color: #6F5C44; }
+.gch__legend { flex: none; display: flex; align-items: center; gap: 16px; padding: 6px 0 0; font-size: 13.5px; color: #6F5C44; }
 .gch__legend span { display: inline-flex; align-items: center; gap: 5px; }
 .gch__legend i { width: 8px; height: 8px; border-radius: 50%; }
 .gch__hint { margin-left: auto; color: #9A8264; }

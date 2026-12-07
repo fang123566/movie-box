@@ -92,11 +92,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .ac__titles { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .ac__kicker {
   font-family: "Orbitron", "Bahnschrift", sans-serif;
-  font-size: 8.5px; font-weight: 700; letter-spacing: .2em; color: #8B5E1C;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .2em; color: #8B5E1C;
 }
 .ac__title {
   font-family: "Kaiti SC", KaiTi, STKaiti, Georgia, serif;
-  font-size: 15px; font-weight: 700; color: #241B12; letter-spacing: .02em;
+  font-size: 17px; font-weight: 700; color: #241B12; letter-spacing: .02em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .ac.is-expanded .ac__title { font-size: 22px; }
@@ -104,7 +104,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .ac__tabs { display: inline-flex; gap: 3px; padding: 2px; border-radius: 20px; background: rgba(166, 124, 46, .14); }
 .ac__tab {
   border: 0; padding: 4px 9px; border-radius: 18px; cursor: pointer;
-  font-family: inherit; font-size: 9.5px; font-weight: 700; color: #6B4A22;
+  font-family: inherit; font-size: 11.5px; font-weight: 700; color: #6B4A22;
   background: none; white-space: nowrap;
 }
 .ac__tab.is-on { color: #FFF6E9; background: linear-gradient(160deg, #A0522D, #8B4513); }
@@ -112,7 +112,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .ac__expand {
   flex: none; border: 1.4px solid rgba(139, 94, 28, .6); border-radius: 20px;
   padding: 5px 11px; cursor: pointer; font-family: inherit;
-  font-size: 9.5px; font-weight: 700; color: #6B4A22;
+  font-size: 11.5px; font-weight: 700; color: #6B4A22;
   background: rgba(255, 252, 244, .92);
 }
 .ac__expand:hover { background: #FFF6DF; }
@@ -120,7 +120,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .ac__note {
   flex: none; margin: 6px 0 0; padding-left: 8px;
   border-left: 2px solid rgba(194, 65, 12, .55);
-  font-size: 10px; line-height: 1.4; color: #8B4513;
+  font-size: 12px; line-height: 1.4; color: #8B4513;
 }
 .ac__body { flex: 1 1 0; min-height: 0; margin-top: 7px; }
 .ac.is-expanded .ac__body { margin-top: 12px; }

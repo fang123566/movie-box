@@ -216,7 +216,7 @@ onBeforeUnmount(() => {
 .en__legend {
   position: absolute; left: 2px; bottom: 0;
   display: flex; align-items: center; gap: 10px;
-  font-size: 8px; color: #9A8264;
+  font-size: 9.5px; color: #9A8264;
 }
 .en__legend span { display: inline-flex; align-items: center; gap: 4px; }
 .en__legend i { width: 6px; height: 6px; border-radius: 50%; }
@@ -229,17 +229,17 @@ onBeforeUnmount(() => {
   border-left: 2px solid #A67C2E;
   box-shadow: 0 6px 18px rgba(58, 42, 26, 0.18);
 }
-.en__card-top { display: flex; align-items: center; justify-content: space-between; font-size: 8px; letter-spacing: 1px; }
-.en__card-top button { border: 0; background: none; cursor: pointer; font-size: 14px; line-height: 1; color: #9A8264; padding: 0 2px; }
-.en__card h4 { margin: 4px 0; font-family: Georgia, 'Songti SC', serif; font-size: 12px; font-weight: 400; color: #2A1F14; line-height: 1.3; }
-.en__stat { margin: 0 0 6px; font-size: 9px; color: #8A7355; }
-.en__stat b { font-family: Georgia, serif; font-size: 12px; color: #A63030; }
+.en__card-top { display: flex; align-items: center; justify-content: space-between; font-size: 9.5px; letter-spacing: 1px; }
+.en__card-top button { border: 0; background: none; cursor: pointer; font-size: 15.5px; line-height: 1; color: #9A8264; padding: 0 2px; }
+.en__card h4 { margin: 4px 0; font-family: Georgia, 'Songti SC', serif; font-size: 13.5px; font-weight: 400; color: #2A1F14; line-height: 1.3; }
+.en__stat { margin: 0 0 6px; font-size: 10.5px; color: #8A7355; }
+.en__stat b { font-family: Georgia, serif; font-size: 13.5px; color: #A63030; }
 .en__rel { border-top: 1px solid rgba(139, 115, 85, 0.22); padding-top: 5px; }
-.en__rel > span { font-size: 8px; letter-spacing: 1px; color: #A69072; }
-.en__rel-row { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 9px; color: #5C4A36; }
+.en__rel > span { font-size: 9.5px; letter-spacing: 1px; color: #A69072; }
+.en__rel-row { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 10.5px; color: #5C4A36; }
 .en__rel-row i { width: 5px; height: 5px; border-radius: 50%; flex: none; }
 .en__rel-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.en__rel-row em { font-style: normal; font-size: 8px; color: #9A8264; }
+.en__rel-row em { font-style: normal; font-size: 9.5px; color: #9A8264; }
 .en-fade-enter-active, .en-fade-leave-active { transition: opacity 0.18s ease; }
 .en-fade-enter-from, .en-fade-leave-to { opacity: 0; }
 </style>

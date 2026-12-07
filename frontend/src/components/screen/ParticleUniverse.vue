@@ -483,11 +483,11 @@ onBeforeUnmount(() => {
 .pu__tip-head { display: flex; align-items: center; gap: 9px; }
 .pu__tip-poster { width: 42px; height: 60px; object-fit: cover; border-radius: 3px; flex: none; background: #E4D7BC; }
 .pu__tip-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.pu__tip-body b { font-family: Georgia, 'Songti SC', serif; font-size: 14px; font-weight: 600; line-height: 1.3; }
-.pu__tip-body span { font-size: 11px; color: #8B4513; }
+.pu__tip-body b { font-family: Georgia, 'Songti SC', serif; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.pu__tip-body span { font-size: 13px; color: #8B4513; }
 .pu__tip-genre {
   margin-top: 8px; padding-top: 7px;
   border-top: 1px solid rgba(139, 115, 85, 0.22);
-  font-size: 10.5px; color: #7D6B52;
+  font-size: 12.5px; color: #7D6B52;
 }
 </style>

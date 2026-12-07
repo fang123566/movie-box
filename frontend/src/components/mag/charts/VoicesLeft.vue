@@ -35,7 +35,7 @@ const label = (k) => ({ positive: '好评', neutral: '中性', negative: '差评
 
 <style scoped>
 .vl { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.vl__head { margin: 0 0 10px; font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 2px; color: #9A8264; }
+.vl__head { margin: 0 0 10px; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: #9A8264; }
 .vl__buckets { display: flex; flex-direction: column; gap: 10px; }
 .vl__bucket {
   position: relative;
@@ -49,8 +49,8 @@ const label = (k) => ({ positive: '好评', neutral: '中性', negative: '差评
   background: #FFFDF6;
 }
 .vl__bucket b { font-family: Georgia, serif; font-size: 19px; color: #2A1F14; }
-.vl__bucket span { font-size: 11px; color: #6B5A43; }
-.vl__bucket u { text-decoration: none; font-family: Georgia, serif; font-size: 13px; }
+.vl__bucket span { font-size: 12.5px; color: #6B5A43; }
+.vl__bucket u { text-decoration: none; font-family: Georgia, serif; font-size: 14.5px; }
 .vl__bucket.is-positive u { color: #C2410C; }
 .vl__bucket.is-neutral u { color: #A67C2E; }
 .vl__bucket.is-negative u { color: #0F766E; }
@@ -60,7 +60,7 @@ const label = (k) => ({ positive: '好评', neutral: '中性', negative: '差评
 .is-neutral .vl__bucket-bar em { background: #A67C2E; }
 .is-negative .vl__bucket-bar em { background: #0F766E; }
 .vl__fact { margin-top: 16px; padding: 12px 14px; border-left: 3px solid #A63030; background: rgba(166, 48, 48, 0.05); }
-.vl__fact p { margin: 0; font-size: 11px; line-height: 1.85; color: #6B5A43; }
+.vl__fact p { margin: 0; font-size: 12.5px; line-height: 1.85; color: #6B5A43; }
 .vl__fact b { color: #A63030; font-family: Georgia, serif; }
-.vl__note { margin: auto 0 0; padding-top: 12px; font-size: 10.5px; color: #9A8264; letter-spacing: 0.5px; }
+.vl__note { margin: auto 0 0; padding-top: 12px; font-size: 12px; color: #9A8264; letter-spacing: 0.5px; }
 </style>

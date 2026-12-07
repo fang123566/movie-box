@@ -47,7 +47,7 @@ defineProps({
   justify-content: space-between;
   gap: 12px;
   font-family: 'Orbitron', sans-serif;
-  font-size: 8.5px;
+  font-size: 10px;
   letter-spacing: 2px;
   color: #8A7355;
   border-bottom: 1px solid rgba(107, 78, 46, 0.35);
@@ -72,13 +72,13 @@ defineProps({
   margin-top: 14px;
   padding-top: 9px;
   border-top: 1px solid rgba(139, 107, 71, 0.25);
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 0.14em;
   color: rgba(125, 107, 82, 0.75);
 }
 .shell__foot-no {
   font-family: Georgia, serif;
-  font-size: 13px;
+  font-size: 14.5px;
   color: #8B4513;
 }
 .shell--left .shell__foot-no { order: -1; margin-right: 10px; }

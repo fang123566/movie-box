@@ -44,16 +44,16 @@ const option = computed(() => ({
   textStyle: { fontFamily: FONT },
   tooltip: {
     backgroundColor: '#FFFCF4', borderColor: '#8B7355', borderWidth: 1,
-    textStyle: { color: '#3A2E20', fontSize: 11 },
+    textStyle: { color: '#3A2E20', fontSize: 13 },
   },
   legend: {
     bottom: 0, data: profiles.value.map((p) => p.genre),
-    textStyle: { color: '#6F5C44', fontSize: 9 }, itemWidth: 10, itemHeight: 8,
+    textStyle: { color: '#6F5C44', fontSize: 11 }, itemWidth: 10, itemHeight: 8,
   },
   radar: {
     indicator: DIMS.map((d) => ({ name: d.label, max: 100 })),
     radius: '60%', center: ['50%', '48%'],
-    axisName: { color: '#6F5C44', fontSize: 10 },
+    axisName: { color: '#6F5C44', fontSize: 12 },
     splitLine: { lineStyle: { color: 'rgba(154,96,40,.22)' } },
     splitArea: { areaStyle: { color: ['rgba(255,255,255,.38)', 'rgba(166,124,46,.05)'] } },
     axisLine: { lineStyle: { color: 'rgba(154,96,40,.3)' } },

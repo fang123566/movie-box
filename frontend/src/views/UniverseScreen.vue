@@ -43,6 +43,10 @@
         v-if="galaxyMode === 'globe' && globeView === 'earth'"
         :globe="globe"
       />
+      <DeckGlobe
+        v-else-if="galaxyMode === 'globe' && globeView === 'deck'"
+        :globe="globe"
+      />
       <FootprintMap
         v-else-if="galaxyMode === 'globe' && globeView === 'footprint'"
         :points="footprint?.points || []"
@@ -209,6 +213,7 @@ import gsap from 'gsap'
 import { api } from '../api'
 import ParticleUniverse from '../components/screen/ParticleUniverse.vue'
 import CountryGlobe from '../components/screen/CountryGlobe.vue'
+import DeckGlobe from '../components/screen/DeckGlobe.vue'
 import FootprintMap from '../components/screen/FootprintMap.vue'
 import GalaxyRoom from '../components/screen/GalaxyRoom.vue'
 import RankRoom from '../components/screen/RankRoom.vue'

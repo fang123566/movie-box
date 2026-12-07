@@ -31,7 +31,7 @@ const max = computed(() => Math.max(1, ...top.value.map((r) => r.movies)))
 
 <style scoped>
 .rb { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.rb__head { margin: 0 0 8px; font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 2px; color: #9A8264; }
+.rb__head { margin: 0 0 8px; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: #9A8264; }
 .rb__row {
   display: flex;
   align-items: center;
@@ -46,11 +46,11 @@ const max = computed(() => Math.max(1, ...top.value.map((r) => r.movies)))
 }
 .rb__row:hover, .rb__row.is-on { background: rgba(166, 48, 48, 0.07); }
 .rb__rank { font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #A63030; width: 18px; }
-.rb__country { width: 92px; min-width: 0; font-size: 12.5px; font-weight: 600; color: #2A1F14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rb__country { width: 92px; min-width: 0; font-size: 14px; font-weight: 600; color: #2A1F14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rb__bar { flex: 1; height: 10px; background: rgba(107, 78, 46, 0.1); border-radius: 4px; overflow: hidden; }
 .rb__bar u { display: block; height: 100%; background: linear-gradient(90deg, #C4A460, #A63030); border-radius: 4px; }
-.rb__meta { width: 108px; font-size: 10.5px; color: #6B5A43; text-align: right; }
+.rb__meta { width: 108px; font-size: 12px; color: #6B5A43; text-align: right; }
 .rb__meta b { font-family: Georgia, serif; color: #A63030; }
 .rb__meta i { font-style: normal; color: #9A8264; }
-.rb__note { margin: 10px 0 0; font-size: 9.5px; line-height: 1.7; color: #9A8264; }
+.rb__note { margin: 10px 0 0; font-size: 11px; line-height: 1.7; color: #9A8264; }
 </style>

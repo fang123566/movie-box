@@ -50,7 +50,7 @@ const yi = (usd) => (usd ? `$${(usd / 1e8).toFixed(2)}亿` : '—')
 
 <style scoped>
 .btl { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.btl__head { margin: 0 0 8px; font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 2px; color: #9A8264; }
+.btl__head { margin: 0 0 8px; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: #9A8264; }
 .btl__row {
   display: flex;
   align-items: center;
@@ -75,8 +75,8 @@ const yi = (usd) => (usd ? `$${(usd / 1e8).toFixed(2)}亿` : '—')
   filter: sepia(0.25);
 }
 .btl__main { display: flex; flex-direction: column; gap: 1px; width: 168px; min-width: 0; }
-.btl__main b { font-size: 12.5px; color: #2A1F14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.btl__main i { font-style: normal; font-size: 9.5px; color: #9A8264; }
+.btl__main b { font-size: 14px; color: #2A1F14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btl__main i { font-style: normal; font-size: 11px; color: #9A8264; }
 .btl__bar { flex: 1; height: 8px; background: rgba(107, 78, 46, 0.12); border-radius: 4px; overflow: hidden; }
 .btl__bar u {
   display: block;
@@ -85,7 +85,7 @@ const yi = (usd) => (usd ? `$${(usd / 1e8).toFixed(2)}亿` : '—')
   border-radius: 4px;
   transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.btl__rev { font-family: Georgia, serif; font-size: 12.5px; color: #8B4513; width: 76px; text-align: right; }
+.btl__rev { font-family: Georgia, serif; font-size: 14px; color: #8B4513; width: 76px; text-align: right; }
 
 .btl__card {
   margin-top: 12px;
@@ -101,6 +101,6 @@ const yi = (usd) => (usd ? `$${(usd / 1e8).toFixed(2)}亿` : '—')
 .btl__card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .btl__card-grid span { display: flex; flex-direction: column; gap: 2px; }
 .btl__card-grid b { font-family: Georgia, serif; font-size: 15px; color: #A63030; }
-.btl__card-grid i { font-style: normal; font-size: 9px; color: #8A7355; }
-.btl__empty { margin: 12px 0 0; font-size: 10.5px; color: #9A8264; letter-spacing: 1px; }
+.btl__card-grid i { font-style: normal; font-size: 10.5px; color: #8A7355; }
+.btl__empty { margin: 12px 0 0; font-size: 12px; color: #9A8264; letter-spacing: 1px; }
 </style>

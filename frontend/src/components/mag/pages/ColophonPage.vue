@@ -81,9 +81,9 @@ const sources = [
 
 <style scoped>
 .colo { display: flex; flex-direction: column; height: 100%; }
-.colo__kicker { margin: 2px 0 8px; font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 3px; color: #A63030; }
+.colo__kicker { margin: 2px 0 8px; font-family: 'Orbitron', sans-serif; font-size: 10.5px; letter-spacing: 3px; color: #A63030; }
 .colo__title { margin: 0 0 10px; font-family: Georgia, 'Songti SC', serif; font-size: 32px; color: #2A1F14; }
-.colo__lede { margin: 0; font-size: 12px; line-height: 1.9; color: #6B5A43; }
+.colo__lede { margin: 0; font-size: 13.5px; line-height: 1.9; color: #6B5A43; }
 
 .colo__grid {
   display: grid;
@@ -101,27 +101,27 @@ const sources = [
   background: #FFFDF6;
 }
 .colo__cell b { font-family: Georgia, serif; font-size: 22px; color: #A63030; }
-.colo__cell span { font-size: 10px; color: #8A7355; letter-spacing: 1px; }
+.colo__cell span { font-size: 11.5px; color: #8A7355; letter-spacing: 1px; }
 
 .colo__sources { margin-top: 22px; }
-.colo__src-head { margin: 0 0 6px; font-family: 'Orbitron', sans-serif; font-size: 8.5px; letter-spacing: 2.5px; color: #9A8264; }
+.colo__src-head { margin: 0 0 6px; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2.5px; color: #9A8264; }
 .colo__src {
   display: flex;
   gap: 12px;
   margin: 0;
   padding: 6px 0;
   border-bottom: 1px solid rgba(107, 78, 46, 0.15);
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .colo__src b { width: 76px; color: #2A1F14; font-family: Georgia, serif; }
 .colo__src span { color: #6B5A43; }
 
-.colo__note { margin: 18px 0 0; font-size: 10.5px; line-height: 1.8; color: #9A8264; }
+.colo__note { margin: 18px 0 0; font-size: 12px; line-height: 1.8; color: #9A8264; }
 .colo__copy {
   margin: auto 0 0;
   padding-top: 14px;
   font-family: Georgia, serif;
-  font-size: 12px;
+  font-size: 13.5px;
   letter-spacing: 2px;
   color: #8B4513;
 }
