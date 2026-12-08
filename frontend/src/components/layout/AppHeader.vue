@@ -46,7 +46,7 @@ const NAV = [
   // （点击即达、不跳转），只隐藏页脚。2026-10-19 浅色化后导航回到默认态。
   { to: '/screen', label: '影评洞察', icon: '📊' },
   // 采集流水线演示中心（同学贡献）：课程答辩展示数据流向的纯前端动画页。
-  { to: '/dashboard/crawl', label: '采集演示', icon: '📡' },
+  { to: '/dashboard/crawl', label: '数据流水线', icon: '📡' },
 ]
 
 function onNav(item) {

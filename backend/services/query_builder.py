@@ -844,7 +844,9 @@ def build_popular_query(m: float, c: float, size: int = 20) -> dict:
         "size": size,
         "query": {
             "function_score": {
-                "query": {"match_all": {}},
+                # 热门榜是「给大家看的片单」：没有海报的片（如刚入库的
+                # IMDb 纯评分记录）不该霸占展示位，真实票数仍保留在库里供分析。
+                "query": {"exists": {"field": "poster_url"}},
                 "functions": [{
                     "script_score": {
                         "script": {
@@ -931,7 +933,10 @@ def build_hall_posters(genre_size: int = 8, min_votes: int = 500) -> dict:
                 "aggs": {
                     "avg_rating": {"avg": {"field": "vote_average"}},
                     "rated": {
-                        "filter": {"range": {"vote_count": {"gte": min_votes}}},
+                        "filter": {"bool": {"filter": [
+                            {"range": {"vote_count": {"gte": min_votes}}},
+                            {"exists": {"field": "poster_url"}},
+                        ]}},
                         "aggs": {"best": {"top_hits": {
                             "size": 2,
                             "sort": [{"vote_average": "desc"}, {"vote_count": "desc"}],
@@ -939,7 +944,10 @@ def build_hall_posters(genre_size: int = 8, min_votes: int = 500) -> dict:
                         }}},
                     },
                     "grossing": {
-                        "filter": {"range": {"revenue": {"gt": 0}}},
+                        "filter": {"bool": {"filter": [
+                            {"range": {"revenue": {"gt": 0}}},
+                            {"exists": {"field": "poster_url"}},
+                        ]}},
                         "aggs": {"best": {"top_hits": {
                             "size": 2,
                             "sort": [{"revenue": "desc"}],

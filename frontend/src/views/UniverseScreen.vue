@@ -744,8 +744,11 @@ function toggleFs() {
   .room-nav__plate span, .room-nav__go { display: none; }
 }
 
-/* ---------- 第五间 · 数据年鉴：书壳填满舞台，不留玻璃面板的白边 ---------- */
-.stage-dock.is-book { left: 24px; right: 24px; }
+/* ---------- 第五间 · 数据年鉴：书壳填满舞台，不留玻璃面板的白边 ----------
+   年鉴房没有底部影评流，通用 stage-dock 却按 bottom:116px 给它留位，
+   白扔掉 100 多像素高度、书只能缩到 0.68。这里把下沿收到 12px，
+   舞台从 ~670px 涨到 ~770px，书按同一基准可放大到 ~0.82。 */
+.stage-dock.is-book { left: 24px; right: 24px; bottom: 12px; }
 .stage-dock.is-book > .book { flex: 1 1 auto; min-height: 0; width: 100%; }
 @media (max-width: 900px) {
   .stage-dock.is-book { left: 0; right: 0; top: 72px; bottom: 96px; }

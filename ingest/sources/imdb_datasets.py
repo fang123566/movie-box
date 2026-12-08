@@ -182,10 +182,12 @@ def download_dataset(
         headers["Range"] = f"bytes={done}-"
 
     kwargs: dict[str, Any] = {"timeout": 60.0, "follow_redirects": True}
-    if proxy.strip().lower() == "direct":
+    # CLI 的 --proxy 默认是 None（跟随系统），不能直接在 None 上调 .strip()
+    proxy = (proxy or "").strip()
+    if proxy.lower() == "direct":
         kwargs["trust_env"] = False
-    elif proxy.strip():
-        kwargs["proxy"] = proxy.strip()
+    elif proxy:
+        kwargs["proxy"] = proxy
 
     if progress:
         print(f"  [下载] {spec.filename}  约 {spec.size_mb} MB"

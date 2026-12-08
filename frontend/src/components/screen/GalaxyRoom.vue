@@ -13,6 +13,7 @@
         <button type="button" role="tab" :aria-selected="mode === 'galaxy'" :class="{ 'is-on': mode === 'galaxy' }" @click="$emit('update:mode', 'galaxy')">星系漫游</button>
         <button type="button" role="tab" :aria-selected="mode === 'network'" :class="{ 'is-on': mode === 'network' }" @click="$emit('update:mode', 'network')">类型关系</button>
         <button type="button" role="tab" :aria-selected="mode === 'globe'" :class="{ 'is-on': mode === 'globe' }" @click="$emit('update:mode', 'globe')">全球版图</button>
+        <button type="button" role="tab" :aria-selected="mode === 'gallery'" :class="{ 'is-on': mode === 'gallery' }" @click="$emit('update:mode', 'gallery')">海报长廊</button>
       </div>
 
       <!-- 全球版图的三种看法：globe.gl 地球 / deck.gl 3D 地球 / 平面足迹（原独立 /map 页收进这里） -->
@@ -24,14 +25,21 @@
 
       <template v-if="mode !== 'globe'">
       <header class="gm__masthead">
-        <div class="gm__kicker">影评洞察 · 第一章</div>
-        <h2 class="gm__title">一颗星，<br />一部电影</h2>
-        <p class="gm__lead">在片海里转一转。星星越暖，大家越喜欢；越大，讨论越热闹。</p>
-        <div class="gm__legend">
-          <span><i class="lg-dot lg-dot--warm" />暖色 = 高分</span>
-          <span><i class="lg-dot lg-dot--big" />大颗 = 热议</span>
-          <span><i class="lg-dot lg-dot--hub" />旋臂 = 类型</span>
-        </div>
+        <template v-if="mode === 'gallery'">
+          <div class="gm__kicker">影评洞察 · 第一章</div>
+          <h2 class="gm__title">走过，<br />这一排片海</h2>
+          <p class="gm__lead">滚动鼠标沿长廊往前走。两侧挂的都是真实海报，点一张就能看它的故事。</p>
+        </template>
+        <template v-else>
+          <div class="gm__kicker">影评洞察 · 第一章</div>
+          <h2 class="gm__title">一颗星，<br />一部电影</h2>
+          <p class="gm__lead">在片海里转一转。星星越暖，大家越喜欢；越大，讨论越热闹。</p>
+          <div class="gm__legend">
+            <span><i class="lg-dot lg-dot--warm" />暖色 = 高分</span>
+            <span><i class="lg-dot lg-dot--big" />大颗 = 热议</span>
+            <span><i class="lg-dot lg-dot--hub" />旋臂 = 类型</span>
+          </div>
+        </template>
       </header>
 
       <div class="gm__figures" v-if="stats">
@@ -161,7 +169,7 @@
       <div class="gm__gg-tip">{{ globeView === 'footprint' ? '拖动平移 · 滚轮缩放 · 点标记看影片' : '拖动旋转 · 滚轮缩放 · 悬停看真实数字' }}</div>
     </div>
 
-    <section v-else-if="mode === 'network'" class="gm__network">
+    <section v-else-if="mode === 'network'" class="gm__network" :class="{ 'is-tree': networkView === 'tree' }">
       <div class="gm__net-head">
         <div class="gm__net-kicker-row">
           <div class="gm__kicker">关系网 · 点击任一节点看它的故事</div>
@@ -184,8 +192,13 @@
       </div>
     </section>
 
+    <!-- ===== 海报长廊：滚动穿行的 3D 画廊，真实海报贴平面 ===== -->
+    <section v-else-if="mode === 'gallery'" class="gm__gallery">
+      <PosterGallery3D :movies="movies" @select="galleryPick = $event" />
+    </section>
+
     <!-- 此刻指向：无框横条，真实影片（星系模式=悬停的星；关系网模式=热门片入口） -->
-    <div class="gm__focus" v-if="focusMovie && mode !== 'globe'">
+    <div class="gm__focus" v-if="focusMovie && mode !== 'globe' && mode !== 'gallery'">
       <span class="gm__focus-label">{{ hovered ? '此刻指向' : '从这部开始' }}</span>
       <router-link :to="{ name: 'movie', params: { id: focusMovie.movie_id } }" class="gm__focus-link">
         <b>{{ focusMovie.title_zh || focusMovie.title }}</b>
@@ -203,6 +216,7 @@ import { computed, ref } from 'vue'
 import { geoOf } from './countryGeo'
 import SigmaGraph from './SigmaGraph.vue'
 import GenreRadialTree from './GenreRadialTree.vue'
+import PosterGallery3D from './PosterGallery3D.vue'
 import { toZh } from '../../utils/wordZhMap'
 
 const props = defineProps({
@@ -223,6 +237,8 @@ defineEmits(['update:mode', 'update:layout', 'update:colorMode', 'update:globeVi
 
 /* 类型关系两种看法：节点网（Sigma.js）/ 环形谱系树（D3 Radial Tidy Tree） */
 const networkView = ref('graph')
+/* 海报长廊：当前点选的真实影片（3D 组件把电影 emit 上来，底部焦点条可复用） */
+const galleryPick = ref(null)
 
 const layouts = [
   { id: 'sphere', zh: '球面' },
@@ -236,7 +252,7 @@ const fmtVotes = (v) => {
   return n >= 10000 ? `${(n / 10000).toFixed(1)} 万` : n.toLocaleString('zh-CN')
 }
 /* 未悬停时给一部真实热门片当入口 */
-const focusMovie = computed(() => props.hovered || [...props.movies].sort((a, b) => (b.votes || 0) - (a.votes || 0))[0] || null)
+const focusMovie = computed(() => props.hovered || galleryPick.value || [...props.movies].sort((a, b) => (b.votes || 0) - (a.votes || 0))[0] || null)
 
 /* ---------- 影评情绪：结论 + 真实分布 ---------- */
 const NAME = { positive: '好评', negative: '差评', unknown: '中性', neutral: '中性' }
@@ -558,11 +574,30 @@ const graphLead = computed(() => {
 }
 /* 环形谱系树要读细枝，压掉底层星点，不要两套星点叠在一起 */
 .gm__net-canvas.is-tree { background: rgba(8, 14, 28, 0.97); }
+/* 树是圆形，短边（高度）决定它能画多大。tree 模式把标题导语与底部数字条收紧，
+   把省下的高度全给 canvas —— 否则 canvas 仅 ~290px 高，圆树只能缩成一小团。 */
+.gm__network.is-tree .gm__net-head h3 { margin: 2px 0 2px; font-size: 22px; }
+.gm__network.is-tree .gm__net-lead { display: none; }
+.gm__network.is-tree .gm__net-foot { padding-top: 6px; gap: 16px; }
+.gm__network.is-tree .gm__net-foot .gm__fact small { display: none; }
+.gm__network.is-tree .gm__net-canvas { margin: 4px 0 4px; }
 .gm__net-foot { flex: none; display: flex; gap: 26px; padding: 10px 4px 0; border-top: 1px solid rgba(232, 182, 90, 0.24); }
 .gm__fact { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .gm__fact em { font-style: normal; font-size: 11px; letter-spacing: 1.6px; color: var(--gold); }
 .gm__fact b { font-family: Georgia, 'Songti SC', serif; font-size: 15px; font-weight: 400; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gm__fact small { font-size: 11.5px; color: var(--muted); }
+
+/* 海报长廊：铺满右侧主区，实心深底压住底层星点，pointer-events 交给 3D 画布 */
+.gm__gallery {
+  position: absolute;
+  right: 22px;
+  top: 58px;
+  bottom: 74px;
+  left: 386px;
+  min-width: 0;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(232, 182, 90, 0.18);
+}
 
 /* 此刻指向：底部无框横条 */
 .gm__focus {

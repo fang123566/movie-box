@@ -15,8 +15,8 @@
     </div>
 
     <div class="grt__stage">
-      <svg v-if="root" viewBox="0 0 720 720" class="grt__svg" role="img" aria-label="类型与影人环形谱系树">
-        <g :transform="`translate(360,360) rotate(${rotate}) scale(${zoom})`">
+      <svg v-if="root" viewBox="0 0 820 820" class="grt__svg" role="img" aria-label="类型与影人环形谱系树">
+        <g :transform="`translate(410,410) rotate(${rotate}) scale(${zoom})`">
           <path
             v-for="(l, i) in links"
             :key="'l' + i"
@@ -69,6 +69,8 @@ const props = defineProps({
 })
 
 const SIZE = 720
+// viewBox 用 820×820（中心 410），比原来的 720 多留 50px 边距给外圈标签：
+// 标签最远 = R + 10(偏移) + ~100(7个字) = 268+110 = 378 < 410，既不被裁又保持大树。
 const R = 268
 const COLOR = { root: '#8B7355', genre: '#A0522D', director: '#5B7A70', actor: '#85749A' }
 const zoom = ref(1)
@@ -189,8 +191,10 @@ const detail = computed(() => {
   color: #6B4A22; font-family: inherit; font-size: 13px; font-weight: 700;
 }
 .grt__tools button:hover { background: #FFF2D8; }
-.grt__stage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; }
-.grt__svg { width: 100%; height: 100%; max-width: min(100%, 62vh); max-height: 100%; overflow: visible; }
+.grt__stage { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+/* 树必须完整落在 canvas 内：尺寸严格跟随 stage，不再用 62vh 把它撑出容器
+   （关系网 canvas 实测仅 ~288px 高，62vh≈608px 会让标签飞到标题区被裁）。 */
+.grt__svg { width: 100%; height: 100%; max-width: 100%; max-height: 100%; overflow: hidden; aspect-ratio: 1 / 1; }
 .grt__link { fill: none; stroke: rgba(139,107,71,.36); stroke-width: 1.4; transition: stroke .2s, stroke-width .2s; }
 .grt__link.is-hot { stroke: #A0522D; stroke-width: 2.6; }
 .grt__node { cursor: pointer; transition: opacity .2s; }

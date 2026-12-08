@@ -57,3 +57,6 @@ data_lake/cache/warm_tmp/
 node_modules/
 frontend/dist/
 frontend/.vite/
+
+# 云服务器部署操作指引（给使用者看，非应用代码，不入库）
+DEPLOY_SERVER.md

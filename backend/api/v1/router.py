@@ -9,10 +9,11 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from backend.api.v1 import auth, character, douban, fun, health, img, insights, ratings, recommend, search, watchlist
+from backend.api.v1 import auth, character, douban, fun, health, img, insights, pipeline, ratings, recommend, search, watchlist
 
 api_router = APIRouter()
 api_router.include_router(health.router)
+api_router.include_router(pipeline.router, prefix="/pipeline", tags=["数据流水线"])
 api_router.include_router(auth.router, prefix="/auth", tags=["用户认证"])
 api_router.include_router(search.router, prefix="/search", tags=["混合检索"])
 api_router.include_router(douban.router, prefix="/douban", tags=["豆瓣数据源"])

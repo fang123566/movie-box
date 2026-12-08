@@ -101,6 +101,9 @@ function qs(params = {}) {
 }
 
 export const api = {
+  // ---- 数据流水线真实状态（ES 实数，取代旧前端假动画）----
+  pipelineStatus: () => request('/pipeline/status'),
+
   // ---- 混合检索 ----
   searchMovies: (body) => request('/search/movies', { method: 'POST', body }),
   searchReviews: (body) => request('/search/reviews', { method: 'POST', body }),
