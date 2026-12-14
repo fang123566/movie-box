@@ -82,6 +82,19 @@ const routes = [
     meta: { title: '项目说明' },
   },
   {
+    path: '/bigdata',
+    name: 'bigdata',
+    component: () => import('../views/BigDataScreen.vue'),
+    meta: { title: '电影大数据大屏', hideFooter: true },
+  },
+  {
+    path: '/bigdata/:section',
+    name: 'bigdata-detail',
+    component: () => import('../views/BigDataDetailView.vue'),
+    props: true,
+    meta: { title: '大数据详情' },
+  },
+  {
     // 影评洞察 = 四间展厅（口碑星图 / 口碑排名 / 年代流向 / 口碑分歧）。
     // 大厅选门进展厅，深链 /screen?room=galaxy|rank|flow|diverge 直达。
     // 保留导航栏，只隐藏站点页脚（本页自带影评流页脚）。
@@ -89,14 +102,6 @@ const routes = [
     name: 'screen',
     component: () => import('../views/UniverseScreen.vue'),
     meta: { title: '影评洞察', hideFooter: true },
-  },
-  {
-    // 采集流水线演示中心（同学贡献）：纯前端动画演示采集→解析→清洗→入库→检索，
-    // 不触发真实爬虫、不写库，用于课程答辩展示数据流向。
-    path: '/dashboard/crawl',
-    name: 'crawl-dashboard',
-    component: () => import('../views/CrawlDemoView.vue'),
-    meta: { title: '爬虫采集流水线演示中心', hideFooter: true },
   },
   // 未匹配路径回首页（检索平台没有 404 页的必要时不浪费一页）
   { path: '/:pathMatch(.*)*', redirect: '/' },

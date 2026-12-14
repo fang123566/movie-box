@@ -18,8 +18,9 @@ import { useHotkeys } from './composables/useHotkeys'
 // 快捷键要在 setup 同步区注册（内部用 onMounted/onUnmounted），
 // 不能塞进 onMounted 回调里 —— 那时已经没有活动实例可挂了。
 const route = useRoute()
-// 仅大屏页（/screen）隐藏页脚；导航栏全站常驻（meta.bare 已于 2026-10-19 废除）
+// 大屏路由可分别隐藏页脚与导航：影评洞察保留导航，采集总览使用沉浸式布局。
 const hideFooter = computed(() => !!route.meta?.hideFooter)
+const hideHeader = computed(() => !!route.meta?.hideHeader)
 
 useHotkeys()
 
@@ -28,7 +29,7 @@ onMounted(() => auth.init())
 
 <template>
   <div class="app-shell">
-    <AppHeader />
+    <AppHeader v-if="!hideHeader" />
     <main class="app-main">
       <router-view v-slot="{ Component }">
         <transition name="fade-up" mode="out-in">

@@ -19,6 +19,9 @@ const hot = ref([])
 const nowPlaying = ref([])
 const loading = ref(true)
 const err = ref('')
+const volumeStatus = ref(null)
+const volumeLoading = ref(true)
+const volumeError = ref('')
 
 onMounted(async () => {
   const jobs = [
@@ -28,10 +31,32 @@ onMounted(async () => {
     }).catch(() => {}),
     // 院线热映 Top 10：爬虫采集的榜单，按评分降序取前 10
     api.nowPlaying().then((d) => { nowPlaying.value = d?.items || [] }).catch(() => {}),
+    Promise.all([
+      api.searchMovies({ size: 1, with_facets: false }),
+      api.searchReviews({ size: 1, with_facets: false }),
+    ]).then(([movies, reviews]) => {
+      volumeStatus.value = {
+        movies: movies.meta.total,
+        reviews: reviews.meta.total,
+      }
+    }).catch((e) => {
+      volumeError.value = e?.message || '暂时无法读取数据总量'
+    }).finally(() => { volumeLoading.value = false }),
   ]
   await Promise.all(jobs)
   loading.value = false
 })
+
+const volumeMetrics = computed(() => {
+  if (!volumeStatus.value) return []
+  return [
+    { label: '影片', count: volumeStatus.value.movies },
+    { label: '影评', count: volumeStatus.value.reviews },
+  ]
+})
+
+const totalVolume = computed(() => volumeMetrics.value.reduce((sum, item) => sum + item.count, 0))
+const formatCount = (value) => value.toLocaleString('zh-CN')
 
 // 院线热映：按采集评分降序取前 10（评分缺失的沉底，按票数兜底）
 const nowTop = computed(() => {
@@ -72,7 +97,7 @@ function goMovie(m) {
       <HeroDiscs v-if="!loading && hot.length" :movies="hot" />
       <div class="hero__inner">
         <h1 class="hero__title">搜电影，也可以很好玩</h1>
-        <p class="hero__sub">影片与影评检索 · 口碑分析 · 随机盲盒 · 数据流水线</p>
+        <p class="hero__sub">影片与影评检索 · 口碑分析 · 随机盲盒</p>
 
         <div class="hero__searchrow">
           <GlobalSearch size="lg" />
@@ -88,6 +113,33 @@ function goMovie(m) {
     </section>
 
     <div class="container home__body">
+      <section class="home-volume" aria-labelledby="home-volume-title">
+        <div class="home-volume__lead">
+          <div class="home-volume__heading">
+            <div>
+              <p class="home-volume__eyebrow">MOVIE BOX · LIVE DATA</p>
+              <h2 id="home-volume-title">真实数据规模</h2>
+            </div>
+            <router-link class="home-volume__link" to="/bigdata">打开大数据大屏 →</router-link>
+          </div>
+          <div v-if="volumeLoading" class="home-volume__loading" aria-live="polite">正在读取实时数据…</div>
+          <div v-else-if="volumeError" class="home-volume__error" role="status">
+            数据总量暂不可用：{{ volumeError }}
+          </div>
+          <div v-else-if="volumeStatus" class="home-volume__total">
+            <strong>{{ formatCount(totalVolume) }}</strong>
+            <span>条影片与影评数据</span>
+          </div>
+          <p class="home-volume__note">数据来自 Elasticsearch 实时统计，不是演示数字</p>
+        </div>
+        <div v-if="volumeStatus" class="home-volume__metrics" aria-label="各类数据文档数">
+          <div v-for="item in volumeMetrics" :key="item.label" class="home-volume__metric">
+            <strong>{{ formatCount(item.count) }}</strong>
+            <span>{{ item.label }}</span>
+          </div>
+        </div>
+      </section>
+
       <!-- ===== 大家都在看（原首页内容，结构未改动） ===== -->
       <section class="block">
         <div class="block__head">

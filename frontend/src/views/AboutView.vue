@@ -4,14 +4,6 @@
 // 顶部天气剧场（WeatherScene）：点击切换 晴/夜/彩虹/雨，鼠标移动分层视差。
 import WeatherScene from '../components/about/WeatherScene.vue'
 
-const pipeline = [
-  { stage: '采集', desc: '5 个公开数据源（TMDB / IMDb Datasets / Wikidata / Wikipedia / Kaggle 影评集），只走官方 API 与公开数据集，断点续跑 + 原始响应落盘' },
-  { stage: '清洗融合', desc: '三级对齐主键（IMDb id > TMDB id > 片名+年份），字段优先级表明文可改，融合层不联网不碰库，可随时重跑' },
-  { stage: '索引', desc: 'Elasticsearch 8.15 + IK 中文分词，索引期细切 / 查询期粗切，别名 + 版本化物理索引，原子切换零停机' },
-  { stage: '分析', desc: '情感词典从语料归纳（对数似然比 + 文档频次收缩），主题按收缩 lift 排序，分析产物独立于主索引' },
-  { stage: '检索与发现', desc: 'FastAPI 异步后端 27 个接口，多面检索 / 影评洞察 / 三路推荐 / 趣味发现，限流·缓存·探针生产三件套' },
-]
-
 const sources = [
   { name: 'TMDB API', role: '海报 / 关键词 / 主演 / 热度', compliance: '官方 API，属性署名' },
   { name: 'IMDb Datasets', role: '评分与票数（10 分制基准）', compliance: '官方 TSV 公开数据集' },
@@ -57,20 +49,6 @@ const stack = [
         （Flask + SQL Server）的信息架构与棕灰主题视觉，底座全面升级为
         大数据技术栈，数据规模从百级扩展到 <strong>5 万级影评</strong>。
       </p>
-    </section>
-
-    <!-- 数据流水线 -->
-    <section class="about-section">
-      <h2 class="about-section__title">数据流水线</h2>
-      <ol class="pipeline">
-        <li v-for="(p, i) in pipeline" :key="p.stage" class="pipeline__item">
-          <span class="pipeline__num">{{ i + 1 }}</span>
-          <div>
-            <div class="pipeline__stage">{{ p.stage }}</div>
-            <div class="pipeline__desc">{{ p.desc }}</div>
-          </div>
-        </li>
-      </ol>
     </section>
 
     <!-- 数据来源 -->
@@ -156,28 +134,6 @@ const stack = [
   font-size: 12.5px;
   color: var(--primary-brown);
 }
-
-/* 流水线 */
-.pipeline { list-style: none; padding: 0; margin: 0; }
-.pipeline__item {
-  display: flex;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px dashed var(--border);
-  align-items: flex-start;
-}
-.pipeline__item:last-child { border-bottom: none; }
-.pipeline__num {
-  flex: none;
-  width: 26px; height: 26px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary-brown), var(--primary-gray));
-  color: #fff;
-  font-size: 13px; font-weight: 700;
-  display: grid; place-items: center;
-}
-.pipeline__stage { font-size: 14.5px; font-weight: 700; color: var(--text-main); }
-.pipeline__desc { font-size: 13px; color: var(--text-3); line-height: 1.7; margin-top: 2px; }
 
 /* 表格 */
 .about-table {
