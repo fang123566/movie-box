@@ -59,8 +59,17 @@ const option = computed(() => ({
     links: (props.flows?.links || []).map((l) => ({
       source: l.source, target: l.target, value: l.value,
     })),
-    emphasis: { focus: 'adjacency' },
-    label: { color: U.text, fontSize: 14 },
+    // ⭐ 63 个节点全开标签会竖着叠成一列（用户反馈重叠）：
+    // 默认全部隐藏，悬浮时才显示当前节点名；平时靠色带 + tooltip 读懂流向。
+    label: {
+      show: false,
+      color: U.text, fontSize: 12.5,
+      formatter: (p) => String(p.name).replace(/^(D-|G-|T-)/, ''),
+    },
+    emphasis: {
+      focus: 'adjacency',
+      label: { show: true, fontSize: 13, fontWeight: 'bold' },
+    },
     lineStyle: { color: 'gradient', opacity: 0.42, curveness: 0.5 },
   }],
 }))

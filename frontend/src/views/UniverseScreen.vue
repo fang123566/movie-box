@@ -89,13 +89,6 @@
         <button class="top-bar__btn" type="button" @click="toggleFs">⛶ 全屏</button>
       </header>
 
-      <!-- 大厅模式：悬浮导览图按钮（itomdev 汉堡钮位）。合盒阶段先不给导览图，
-           否则四间展厅会从地图里提前泄露；开封后才出现 -->
-      <button v-show="mode === 'house' && houseOpened" class="house-map-btn" type="button" @click="mapOpen = true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>
-        <span>导览图</span>
-      </button>
-
       <!-- ---- 02 中央图表剧场（Flourish 式动态图表） ---- -->
       <!-- 标签栏常驻可见（用户反馈：星系视图下上方看不到切换入口）：
            星系视图只显示标签、不显示图表面板；切到图表视图再展开面板 -->
@@ -103,18 +96,13 @@
            （原 16s 自动轮播停用：房间是"走进去"的，不该自己换房） -->
       <div v-show="mode === 'room'" class="stage-dock" :class="{ 'is-wide': !curView.left.length && !curView.right.length, 'is-book': view === 'annual' }" @pointerenter="hudHover = true" @pointerleave="hudHover = false">
         <div class="room-nav">
-          <!-- 回大厅按钮已移到页面左上角（见下方 .room-nav__back），此处仅留导览图 + 门牌 -->
-          <button class="room-nav__map" type="button" aria-label="打开导览图" title="导览图" @click="mapOpen = true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>
-          </button>
-
           <div class="room-nav__plate">
             <i class="room-nav__icon">{{ curView.icon }}</i>
             <b>{{ curView.zh }}</b>
           </div>
           <!-- 每个展厅相互独立：进展厅后只保留「回大厅」出口，不提供串门 / 门牌直达，
                避免在一个门里跳转到其他门的数据（用户 2026-10-22 要求做分离）；
-               换展厅请走「回大厅」或导览图 -->
+               换展厅请走「回大厅」 -->
         </div>
         <!-- 星图厅：3D 星系在底层透出，这里只放一张悬浮读图卡 + 右上情感分布卡 -->
         <GalaxyRoom
@@ -186,16 +174,6 @@
 
     <!-- 馆长洞察卡已收编进大厅底部（见 InsightHouse 内的 HallInsights），此处不再单独渲染 -->
 
-    <!-- 手绘导览图（itomdev MAP 面板）：大厅=传送地图，展厅=当前位置 + 回大厅 -->
-    <InsightMap
-      v-if="mapOpen"
-      :rooms="VIEWS"
-      :mode="mode"
-      :current="view"
-      @enter="onMapEnter"
-      @back="onMapBack"
-      @close="mapOpen = false"
-    />
   </div>
 </template>
 
@@ -221,7 +199,6 @@ import FlowRoom from '../components/screen/FlowRoom.vue'
 import DivergeRoom from '../components/screen/DivergeRoom.vue'
 import RollingNumber from '../components/screen/RollingNumber.vue'
 import InsightHouse from '../components/screen/InsightHouse.vue'
-import InsightMap from '../components/screen/InsightMap.vue'
 import MovieBackdrop from '../components/screen/MovieBackdrop.vue'
 // 第五间展厅：精装书数据年鉴，只在这间房里翻页（不再是 /screen 整页形态）
 import AnnualBook from '../components/screen/AnnualBook.vue'
@@ -319,14 +296,15 @@ watch(view, (v) => { if (v !== 'galaxy') hoveredMovie.value = null })
 /* house = 大厅（四扇门）；room = 展厅（图表 + 两翼面板）。
    每个展厅相互独立：进展厅后只能「回大厅」再进其他门，展厅内不提供跳到其他展厅的入口。 */
 const mode = ref('house')
-/* 是否已经开过电影盒子：合盒首屏不显示导览图，回大厅/深链返回时保持已开状态 */
+/* 是否已经开过电影盒子：合盒首屏先收起大厅内容，回大厅/深链返回时保持已开状态 */
 const houseOpened = ref(false)
 const roomIdx = computed(() => Math.max(0, VIEWS.findIndex((v) => v.key === view.value)))
 const curView = computed(() => VIEWS[roomIdx.value] || VIEWS[0])
 
 /* 数据展厅 = 可纵向滚动的长页（用户 2026-11-02："数据页面可以加长，不用固定页面大小"）。
    星图厅是 3D 全景，保持一屏不滚；大厅也保持一屏。 */
-const isScroll = computed(() => mode.value === 'room' && view.value !== 'galaxy' && view.value !== 'annual' && view.value !== 'rank' && view.value !== 'flow')
+// 2026-12-14 用户：flow 四栏单屏太挤 → 改回可滚动长页，每块给足空间（2×2 网格）
+const isScroll = computed(() => mode.value === 'room' && view.value !== 'galaxy' && view.value !== 'annual' && view.value !== 'rank')
 
 /* 切房/回大厅时把滚动位置归零，避免带着上一间展厅的滚动偏移进来 */
 function resetScroll() {
@@ -347,17 +325,6 @@ function backToHouse() {
   mode.value = 'house'
   resetScroll()
 }
-/* 导览图（itomdev MAP 面板）：大厅模式点房间=传送进门；展厅模式只回大厅 */
-const mapOpen = ref(false)
-function onMapEnter(key) {
-  mapOpen.value = false
-  enterRoom(key)
-}
-function onMapBack() {
-  mapOpen.value = false
-  backToHouse()
-}
-
 /* 展厅入场：从大厅推门进来，各区块错峰落位（与大厅的推近动画首尾相接） */
 function playRoomIntro() {
   nextTick(() => {
@@ -641,75 +608,6 @@ function toggleFs() {
 @media (max-width: 900px) {
   .room-nav__back { padding: 0 11px; font-size: 13px; height: 34px; }
   .top-bar__sub { display: none; }
-}
-
-/* 导览图圆钮（手绘纸质小圆牌，itomdev nav-btn 位） */
-.room-nav__map {
-  flex: none;
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  background: #FFFDF7;
-  border: 2px solid #3A2E20;
-  border-radius: 16px 240px 14px 250px / 250px 14px 240px 16px;
-  box-shadow: 3px 3px 0 rgba(74, 40, 20, 0.25);
-  transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.16s ease;
-}
-.room-nav__map svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: #4A2E16;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.room-nav__map:hover {
-  background: linear-gradient(160deg, #FFE9C9, #FFD9A0);
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 rgba(74, 40, 20, 0.3);
-}
-
-/* 大厅悬浮导览图按钮（顶栏左下常驻，进大厅就能看到"馆内地图"入口） */
-.house-map-btn {
-  position: absolute;
-  top: 84px;
-  left: auto;
-  right: 24px;
-  z-index: 40;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px 9px 14px;
-  font-size: 13.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #FFF6E9;
-  background: linear-gradient(160deg, #A0522D, #8B4513);
-  border: 2.2px solid #5C4326;
-  border-radius: 255px 16px 225px 16px / 16px 225px 16px 255px;
-  box-shadow: 0 4px 12px rgba(139, 69, 19, 0.34), 4px 4px 0 rgba(74, 40, 20, 0.28);
-  cursor: pointer;
-  transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.16s ease;
-}
-.house-map-btn svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.house-map-btn:hover {
-  background: linear-gradient(160deg, #B5651D, #A0522D);
-  transform: translate(2px, 2px);
-  box-shadow: 0 2px 8px rgba(139, 69, 19, 0.34), 1px 1px 0 rgba(74, 40, 20, 0.32);
-}
-@media (max-width: 900px) {
-  .house-map-btn { top: 78px; left: auto; right: 14px; padding: 8px 14px 8px 11px; font-size: 12.5px; }
 }
 
 .room-nav__plate { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }

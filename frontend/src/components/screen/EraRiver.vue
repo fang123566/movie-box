@@ -297,8 +297,8 @@ onBeforeUnmount(stopTour)
 .erv__labels { position: absolute; inset: 0; pointer-events: none; }
 .erv__elabel {
   position: absolute; right: 10px; transform: translateY(-50%);
-  font-size: 14.5px; font-weight: 800; letter-spacing: .3px;
-  padding: 1px 6px; border-radius: 9px;
+  font-size: 11.5px; font-weight: 800; letter-spacing: .2px;
+  padding: 1px 5px; border-radius: 8px; white-space: nowrap;
   background: rgba(255, 253, 246, .92);
   border: 1px solid rgba(107, 78, 46, .16);
 }
@@ -311,11 +311,24 @@ onBeforeUnmount(stopTour)
   position: absolute; top: -2px; left: 6px; font-family: Georgia, serif; font-size: 15px;
   color: #8B4513; background: rgba(255, 253, 246, .9); padding: 1px 5px; border-radius: 4px;
 }
-.erv__foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 7px; border-top: 1px solid rgba(107, 78, 46, .18); }
-.erv__caption { margin: 0; font-size: 15px; font-weight: 700; color: #9A3412; }
-.erv__decades { display: flex; gap: 4px; flex: none; }
+/* ⭐ 底栏：结论一句话 + 年代刻度。窄栏里结论必须让位，禁止 flex 把文字挤成竖排 */
+.erv__foot {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  padding-top: 6px; border-top: 1px solid rgba(107, 78, 46, .18);
+}
+.erv__caption {
+  flex: 1 1 auto; min-width: 0; margin: 0;
+  font-size: 13.5px; font-weight: 700; color: #9A3412;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* 年代刻度收进固定宽度横滚区，不再和结论抢空间 */
+.erv__decades {
+  flex: 0 0 auto; display: flex; gap: 4px; max-width: 54%;
+  overflow-x: auto; scrollbar-width: none;
+}
+.erv__decades::-webkit-scrollbar { display: none; }
 .erv__decades button {
-  padding: 3px 9px; cursor: pointer; font-family: Georgia, serif; font-size: 14.5px;
+  flex: none; padding: 3px 8px; cursor: pointer; font-family: Georgia, serif; font-size: 13px;
   color: #7D6B52; background: transparent; border: 1px solid rgba(107, 78, 46, .22); border-radius: 12px;
 }
 .erv__decades button.is-on { color: #FFF6E9; background: #A0522D; border-color: #A0522D; }

@@ -60,3 +60,10 @@ frontend/.vite/
 
 # 云服务器部署操作指引（给使用者看，非应用代码，不入库）
 DEPLOY_SERVER.md
+
+# 课程汇报 PPT 及大纲（仅本地交付，不上传 GitHub）
+PPT成品/
+课程汇报PPT大纲.md
+*.pptx
+.cache/
+.slidep/

@@ -92,6 +92,9 @@ services:
       - LLM_BASE_URL=${LLM_BASE_URL:-}
       - LLM_API_KEY=${LLM_API_KEY:-}
       - LLM_MODEL=${LLM_MODEL:-}
+      # 展厅/回归脚本会在几分钟内连续拉十几个看板接口；经 nginx 反代时
+      # 全部算同一容器 IP，默认 240/分钟会把快速逛展厅的用户打成 429。
+      - RATE_LIMIT_GENERAL_PER_MINUTE=600
       - TZ=Asia/Shanghai
     extra_hosts:
       - "host.docker.internal:host-gateway"

@@ -108,8 +108,8 @@ const option = computed(() => ({
     radius: ['16%', '68%'],
     center: ['50%', '50%'],
     minAngle: 4,
-    label: { show: true, color: '#4A3A28', fontSize: 12.5, formatter: '{b}' },
-    labelLine: { length: 4, length2: 5, lineStyle: { color: 'rgba(107,78,46,.4)' } },
+    label: { show: true, color: '#4A3A28', fontSize: 10.5, formatter: (p) => String(p.name).slice(0, 3) },
+    labelLine: { length: 3, length2: 3, lineStyle: { color: 'rgba(107,78,46,.4)' } },
     itemStyle: { borderColor: '#FFFDF7', borderWidth: 2 },
     emphasis: { scaleSize: 5, label: { fontSize: 14, fontWeight: 800 } },
     data: rows.value.map((r) => ({ name: r.name, value: r.value })),
@@ -123,18 +123,22 @@ watch(option, (o) => set(o))
 <style scoped>
 .erp { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 
-/* 年代数字 + 一句真解读 */
+/* ⭐ 年代数字 + 一句真解读：窄栏里左右排放不下，改为上下两行，杜绝文字竖排 */
 .erp__yearrow {
-  flex: none; display: flex; align-items: center; gap: 13px;
-  padding-bottom: 8px; border-bottom: 1px solid rgba(107, 78, 46, .16);
+  flex: none; display: flex; align-items: center; gap: 11px;
+  padding-bottom: 7px; border-bottom: 1px solid rgba(107, 78, 46, .16);
 }
-.erp__year { font-family: Georgia, serif; color: #A0522D; line-height: .85; white-space: nowrap; }
-.erp__year b { font-size: clamp(38px, 4vw, 56px); font-weight: 700; }
+.erp__year { font-family: Georgia, serif; color: #A0522D; line-height: .9; white-space: nowrap; flex: none; }
+.erp__year b { font-size: clamp(34px, 3.2vw, 46px); font-weight: 700; }
 .erp__year span { font-size: .45em; margin-left: 1px; }
-.erp__summary { min-width: 0; }
-.erp__stat { margin: 0 0 5px; font-size: 14px; color: #5B4730; }
-.erp__stat b { font-family: Georgia, serif; font-size: 20px; color: #8B4513; }
-.erp__lead { margin: 0; font-size: 13.5px; line-height: 1.55; color: #6B5238; }
+.erp__summary { min-width: 0; flex: 1 1 auto; }
+/* 窄栏里文字允许折成两行完整显示（之前竖排是被 flex 压成 1 字宽，不是换行本身的问题） */
+.erp__stat, .erp__lead {
+  margin: 0; overflow-wrap: break-word; word-break: break-all;
+}
+.erp__stat { font-size: 12.5px; color: #5B4730; line-height: 1.45; }
+.erp__stat b { font-family: Georgia, serif; font-size: 16px; color: #8B4513; }
+.erp__lead { margin-top: 2px; font-size: 12px; line-height: 1.4; color: #6B5238; }
 
 /* 玫瑰图 */
 /* 字号调大后年代数字与海报行会吃掉高度，这里给玫瑰图留硬底线，避免被压成 0 */

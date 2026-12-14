@@ -172,13 +172,16 @@ const railMovies = computed(() => {
 </script>
 
 <style scoped>
+/* 2026-12-14：改可滚动长页，根容器按内容自然撑高，不再锁 100vh */
 .frv {
   position: relative;
   z-index: 2;
-  height: 100%;
+  height: auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  gap: 18px;
+  padding-bottom: 8px;
   background: #FBF8F1;
 }
 
@@ -189,8 +192,8 @@ const railMovies = computed(() => {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  height: 88px;
-  padding: 0 8px 10px;
+  height: 92px;
+  padding: 0 8px 12px;
   border-bottom: 1px solid rgba(107, 78, 46, .22);
 }
 .frv__masthead-l { min-width: 0; }
@@ -222,20 +225,24 @@ const railMovies = computed(() => {
   line-height: 1; color: #8B4513; font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 三栏主舞台 ---------- */
+/* ---------- 2×2 主舞台：每块给足高度，不再四栏挤一行 ---------- */
 .frv__grid {
-  flex: 1 1 auto;
-  min-height: 0;
+  flex: none;
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(215px, .72fr) minmax(235px, .82fr) minmax(235px, .82fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 22px;
 }
 .frv__cell {
-  min-width: 0; min-height: 0;
+  min-width: 0; min-height: 420px;
   display: flex; flex-direction: column;
-  padding: 10px 18px 8px;
-  border-right: 1px solid rgba(107, 78, 46, .18);
+  padding: 14px 20px 12px;
+  border: 1px solid rgba(107, 78, 46, .16);
+  border-radius: 3px;
+  background: rgba(255, 253, 247, .6);
 }
-.frv__cell:last-child { border-right: 0; }
+/* 河流与数据叙事各独占整行，避免 2×2 网格留出右下空洞 */
+.frv__cell--river { grid-column: 1 / -1; min-height: 440px; }
+.frv__cell--narrative { grid-column: 1 / -1; min-height: 360px; }
 .frv__cell-head { flex: none; display: flex; align-items: baseline; gap: 9px; padding-bottom: 8px; }
 .frv__cell-no {
   font-family: Georgia, serif; font-size: 21px; font-weight: 700;
@@ -260,9 +267,9 @@ const railMovies = computed(() => {
 /* ---------- 底部胶片轨 ---------- */
 .frv__railbar {
   flex: none;
-  height: clamp(150px, 19vh, 184px);
+  height: clamp(170px, 20vh, 200px);
   display: flex; flex-direction: column;
-  padding: 7px 0 0;
+  padding: 8px 0 0;
   border-top: 1px solid rgba(107, 78, 46, .22);
 }
 .frv__railbar-head { flex: none; display: flex; align-items: baseline; gap: 10px; padding: 0 6px 4px; }
@@ -285,18 +292,14 @@ const railMovies = computed(() => {
 }
 
 @media (max-width: 1400px) {
-  .frv__grid { grid-template-columns: minmax(0, 1.3fr) minmax(190px, .7fr) minmax(205px, .8fr) minmax(205px, .8fr); }
-  .frv__cell { padding: 8px 12px 6px; }
+  .frv__cell { padding: 12px 16px 10px; }
   .frv__cell-en { display: none; }
   .frv__masthead-side { gap: 14px; }
 }
-@media (max-width: 1100px) {
-  .frv__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .frv__cell--river { grid-column: 1 / -1; }
-}
 @media (max-width: 900px) {
-  .frv__grid { grid-template-columns: 1fr; }
-  .frv__cell--river { grid-column: auto; }
+  .frv__grid { grid-template-columns: 1fr; gap: 14px; }
+  .frv__cell--river { grid-column: auto; min-height: 380px; }
+  .frv__cell { min-height: 360px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .frv__hero-river path { animation: none; }

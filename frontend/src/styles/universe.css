@@ -1288,9 +1288,9 @@ body.u-body-lock .app-main > * { flex: 1; min-height: 0; }
 }
 
 /* ==================================================================
-   2026-12-05「年代流向也要像数据大屏，不要纵向分布」：
-   与口碑页同级切回单屏模式。解除 is-scroll 给房间强制的 1620px，
-   舞台通栏、纸面铺满，四块内容（河流 / 剖面 / 地区 / 胶片）同屏可见。
+   2026-12-14 用户：「页面太满、都重叠了，可以不用固定页面长度」→
+   年代流向改回可滚动长页：解除单屏高压，舞台通栏铺纸，
+   四块内容走 2×2 网格，每块给足高度，不再硬挤在同一屏。
    ================================================================== */
 .dashboard-container.is-flow .stage-dock {
   left: 0;
@@ -1300,7 +1300,7 @@ body.u-body-lock .app-main > * { flex: 1; min-height: 0; }
   background: #FBF8F1;
 }
 .dashboard-container.is-flow .stage-panel--bare {
-  padding: 4px 30px 10px;
+  padding: 4px 30px 24px;
   background: #FBF8F1;
   border: 0;
   border-radius: 0;
@@ -1308,10 +1308,11 @@ body.u-body-lock .app-main > * { flex: 1; min-height: 0; }
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+/* 取消 .is-scroll 给 flow 的 1620px 下限与单屏 height:100%，交由内容自然撑高 */
 .dashboard-container.is-flow .stage-panel__inner,
 .dashboard-container.is-flow .stage-panel__inner > .frv {
   min-height: 0;
-  height: 100%;
+  height: auto;
 }
 .dashboard-container.is-flow .stage-panel__inner > .frv {
   z-index: 2;
@@ -1320,5 +1321,5 @@ body.u-body-lock .app-main > * { flex: 1; min-height: 0; }
 }
 @media (max-width: 900px) {
   .dashboard-container.is-flow .stage-dock { padding: 4px 0 0; }
-  .dashboard-container.is-flow .stage-panel--bare { padding: 4px 16px 8px; }
+  .dashboard-container.is-flow .stage-panel--bare { padding: 4px 16px 16px; }
 }
