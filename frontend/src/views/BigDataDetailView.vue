@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { api } from '../api'
 
 const props = defineProps({ section: { type: String, required: true } })
@@ -8,7 +8,7 @@ const detailConfig = {
   overview: { title: '索引数据总览', subtitle: '查看当前电影与影评索引的规模及数据口径。' },
   genre: { title: '影片类型详情', subtitle: '比较不同类型的收录规模与平均评分。' },
   decade: { title: '影片年代详情', subtitle: '按上映年代查看影片覆盖数量和评分均值。' },
-  sources: { title: '数据采集演示与溯源', subtitle: '模拟查看数据采集、清洗、去重与入库的完整过程。' },
+  sources: { title: '数据来源与溯源', subtitle: '查看数据从公开来源到检索索引的处理路径。' },
   matrix: { title: '类型 × 年代详情', subtitle: '逐类型查看各年代的影片收录量。' },
   sentiment: { title: '影评情感详情', subtitle: '查看已索引影评的好评、中评和差评构成。' },
   rating: { title: '影片评分详情', subtitle: '查看影片评分区间与样本数量分布。' },
@@ -32,30 +32,6 @@ const movieSampleAppliedQuery = ref('')
 const movieSamplesLoading = ref(false)
 const movieSamplesError = ref('')
 const moviePosterFailures = ref(new Set())
-const crawl = ref({
-  status: 'idle',
-  progress: 0,
-  requests: 0,
-  rawRecords: 0,
-  cleanRecords: 0,
-  indexedRecords: 0,
-})
-const crawlLogs = ref([])
-
-const crawlStages = [
-  { title: '连接数据源', detail: '检查 TMDB、IMDb 等公开数据源' },
-  { title: '抓取与解析', detail: '接收样例记录并解析字段' },
-  { title: '字段清洗', detail: '统一片名、年份、类型与评分' },
-  { title: '去重校验', detail: '按影片标识合并重复数据' },
-  { title: '写入索引', detail: '模拟批量写入 Elasticsearch' },
-]
-const crawlSources = [
-  { name: 'TMDB', detail: '影片资料与海报', records: 110, start: 8 },
-  { name: 'IMDb', detail: '评分与投票数', records: 72, start: 15 },
-  { name: 'Wikidata', detail: '导演、国家与实体关系', records: 40, start: 22 },
-  { name: 'Wikipedia', detail: '影片剧情摘要', records: 34, start: 29 },
-  { name: 'Kaggle', detail: '公开影评与情绪标签', records: 70, start: 36 },
-]
 
 const detail = computed(() => detailConfig[props.section] || null)
 const movies = computed(() => data.value?.movies)
@@ -101,31 +77,6 @@ const hasMoreMovieSamples = computed(() =>
   movieSampleQuery.value.trim() === movieSampleAppliedQuery.value
   && movieSampleMeta.value.page < movieSampleMeta.value.pages,
 )
-const crawlStageIndex = computed(() => {
-  const progress = crawl.value.progress
-  if (progress < 15) return 0
-  if (progress < 48) return 1
-  if (progress < 68) return 2
-  if (progress < 84) return 3
-  return 4
-})
-const crawlStatusLabel = computed(() => ({
-  idle: '等待启动',
-  running: '模拟运行中',
-  paused: '已暂停',
-  done: '本轮完成',
-}[crawl.value.status]))
-const crawlSourceRows = computed(() => crawlSources.map((source) => {
-  const progress = Math.max(0, Math.min(100, ((crawl.value.progress - source.start) / 12) * 100))
-  return {
-    ...source,
-    totalRecords: source.records,
-    progress,
-    records: Math.round(source.records * progress / 100),
-    status: progress === 0 ? '等待中' : progress === 100 ? '本轮完成' : '处理中',
-  }
-}))
-
 function formatCount(value) {
   return Number(value || 0).toLocaleString('zh-CN')
 }
@@ -211,77 +162,6 @@ async function loadMovieSamples(page = 1, append = false) {
   }
 }
 
-function addCrawlLog(message, type = 'info') {
-  crawlLogs.value.unshift({
-    id: `${Date.now()}-${crawlLogs.value.length}`,
-    time: new Date().toLocaleTimeString('zh-CN', { hour12: false }),
-    message,
-    type,
-  })
-  crawlLogs.value = crawlLogs.value.slice(0, 8)
-}
-
-function updateCrawlCounters() {
-  const progress = crawl.value.progress
-  const clamp = (value) => Math.max(0, Math.min(1, value))
-  crawl.value.requests = Math.round(24 * progress / 100)
-  crawl.value.rawRecords = Math.round(326 * progress / 100)
-  crawl.value.cleanRecords = Math.round(302 * clamp((progress - 40) / 42))
-  crawl.value.indexedRecords = Math.round(286 * clamp((progress - 80) / 20))
-}
-
-let crawlTimer
-function clearCrawlTimer() {
-  if (crawlTimer) {
-    window.clearInterval(crawlTimer)
-    crawlTimer = null
-  }
-}
-
-function resetCrawl() {
-  clearCrawlTimer()
-  crawl.value = {
-    status: 'idle',
-    progress: 0,
-    requests: 0,
-    rawRecords: 0,
-    cleanRecords: 0,
-    indexedRecords: 0,
-  }
-  crawlLogs.value = []
-}
-
-function startCrawl() {
-  if (crawl.value.status === 'running') return
-  if (crawl.value.status === 'done') resetCrawl()
-  if (crawl.value.status === 'paused') {
-    addCrawlLog('继续本轮模拟采集。')
-  } else {
-    addCrawlLog('模拟任务已启动；不会发起真实网络请求或写入索引。')
-    addCrawlLog(crawlStages[0].detail)
-  }
-  crawl.value.status = 'running'
-  crawlTimer = window.setInterval(() => {
-    const previousStage = crawlStageIndex.value
-    crawl.value.progress = Math.min(100, crawl.value.progress + 2)
-    updateCrawlCounters()
-    const nextStage = crawlStageIndex.value
-    if (nextStage !== previousStage) addCrawlLog(crawlStages[nextStage].detail)
-    if (crawl.value.progress >= 100) {
-      clearCrawlTimer()
-      crawl.value.status = 'done'
-      addCrawlLog('本轮模拟完成：326 条样例记录经清洗后，演示写入 286 条。', 'success')
-    }
-  }, 180)
-}
-
-function pauseCrawl() {
-  if (crawl.value.status !== 'running') return
-  clearCrawlTimer()
-  crawl.value.status = 'paused'
-  addCrawlLog('模拟任务已暂停，可继续或重置。', 'warning')
-}
-
 async function refreshPageData() {
   await Promise.all([loadData(), loadMovieSamples()])
 }
@@ -289,8 +169,6 @@ async function refreshPageData() {
 onMounted(() => {
   void refreshPageData()
 })
-onBeforeUnmount(clearCrawlTimer)
-watch(() => props.section, resetCrawl)
 </script>
 
 <template>
@@ -375,85 +253,8 @@ watch(() => props.section, resetCrawl)
         </section>
 
         <section v-else-if="section === 'sources'" class="detail-section">
-          <div class="section-title-row">
-            <div>
-              <h2>交互式模拟采集</h2>
-              <p class="section-explainer">演示从公开数据源到检索索引的采集过程，进度、请求量和记录数均为模拟数据。</p>
-            </div>
-            <span class="simulation-badge">SIMULATION ONLY</span>
-          </div>
-
-          <div class="crawl-console">
-            <div class="crawl-console-head">
-              <div>
-                <span class="crawl-status" :class="`status-${crawl.status}`">
-                  <i />{{ crawlStatusLabel }}
-                </span>
-                <strong>{{ crawlStages[crawlStageIndex].title }}</strong>
-                <small>{{ crawlStages[crawlStageIndex].detail }}</small>
-              </div>
-              <div class="crawl-controls">
-                <button type="button" class="crawl-button crawl-button--primary" :disabled="crawl.status === 'running'" @click="startCrawl">
-                  {{ crawl.status === 'paused' ? '继续演示' : crawl.status === 'done' ? '重新演示' : '开始模拟采集' }}
-                </button>
-                <button type="button" class="crawl-button" :disabled="crawl.status !== 'running'" @click="pauseCrawl">暂停</button>
-                <button type="button" class="crawl-button" @click="resetCrawl">重置</button>
-              </div>
-            </div>
-
-            <div class="crawl-progress-label">
-              <span>本轮流程进度</span><strong>{{ Math.round(crawl.progress) }}%</strong>
-            </div>
-            <div class="crawl-progress" role="progressbar" :aria-valuenow="Math.round(crawl.progress)" aria-valuemin="0" aria-valuemax="100">
-              <i :style="{ width: `${crawl.progress}%` }" />
-            </div>
-            <div class="crawl-stages">
-              <div
-                v-for="(stage, index) in crawlStages"
-                :key="stage.title"
-                class="crawl-stage"
-                :class="{
-                  'is-done': crawl.status === 'done' || index < crawlStageIndex,
-                  'is-active': (crawl.status === 'running' || crawl.status === 'paused') && index === crawlStageIndex,
-                }"
-              >
-                <i>{{ index + 1 }}</i><span>{{ stage.title }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="crawl-metrics">
-            <div><span>模拟请求</span><strong>{{ formatCount(crawl.requests) }}</strong><small>次</small></div>
-            <div><span>原始记录</span><strong>{{ formatCount(crawl.rawRecords) }}</strong><small>条</small></div>
-            <div><span>清洗后</span><strong>{{ formatCount(crawl.cleanRecords) }}</strong><small>条</small></div>
-            <div><span>模拟入库</span><strong>{{ formatCount(crawl.indexedRecords) }}</strong><small>条</small></div>
-          </div>
-
-          <div class="crawl-columns">
-            <section class="crawl-subpanel">
-              <header><h3>数据源采集进度</h3><span>本轮模拟</span></header>
-              <div v-for="item in crawlSourceRows" :key="item.name" class="crawl-source">
-                <div class="crawl-source-meta">
-                  <strong>{{ item.name }}</strong><span>{{ item.detail }}</span><small>{{ item.status }}</small>
-                </div>
-                <div class="crawl-source-track"><i :style="{ width: `${item.progress}%` }" /></div>
-                <div class="crawl-source-count"><span>{{ formatCount(item.records) }} / {{ formatCount(item.totalRecords) }} 条</span><span>{{ Math.round(item.progress) }}%</span></div>
-              </div>
-            </section>
-
-            <section class="crawl-subpanel crawl-log-panel">
-              <header><h3>过程事件流</h3><span>演示日志 · 非真实请求</span></header>
-              <div v-if="!crawlLogs.length" class="crawl-log-empty">点击“开始模拟采集”查看过程事件。</div>
-              <div v-for="item in crawlLogs" :key="item.id" class="crawl-log-entry" :class="`log-${item.type}`">
-                <time>{{ item.time }}</time><span>{{ item.message }}</span>
-              </div>
-            </section>
-          </div>
-
-          <p class="detail-note simulation-note">安全说明：此页面只在浏览器中运行演示动画，不会访问外部站点、触发真实爬虫或修改 Elasticsearch。下方影片档案样例来自当前索引，与模拟计数分开显示。</p>
-
-          <h2 class="source-heading">数据来源与处理链路</h2>
-          <p class="section-explainer">下方为平台的数据处理架构说明；链路为架构示意，不代表正在运行的真实采集任务。</p>
+          <h2>数据来源与溯源示意</h2>
+          <p class="section-explainer">以下为平台的数据处理架构说明，不代表正在运行的实时采集任务。</p>
           <div class="lineage-flow" aria-label="数据处理路径">
             <div class="lineage-step"><small>01 · SOURCE</small><strong>公开数据源</strong><span>影片资料、评分、影评与知识信息</span></div>
             <i aria-hidden="true">→</i>
@@ -658,9 +459,9 @@ watch(() => props.section, resetCrawl)
 .sentiment-row .tone-positive { background: var(--positive); }
 .sentiment-row .tone-neutral { background: var(--neutral); }
 .sentiment-row .tone-negative { background: var(--negative); }
-.section-title-row, .samples-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
-.section-title-row h2, .samples-heading h2 { margin-bottom: 0; }
-.simulation-badge, .sample-index-badge {
+.samples-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.samples-heading h2 { margin-bottom: 0; }
+.sample-index-badge {
   flex: none;
   padding: 6px 9px;
   border: 1px solid rgba(139, 69, 19, .22);
@@ -671,59 +472,7 @@ watch(() => props.section, resetCrawl)
   letter-spacing: .06em;
 }
 .sample-index-badge { font-family: inherit; font-size: 10px; }
-.crawl-console { margin-top: 16px; padding: 18px; border: 1px solid var(--border-strong); border-radius: 12px; background: linear-gradient(135deg, #fffdf9, #f8f2e9); }
-.crawl-console-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-.crawl-console-head > div:first-child { display: grid; justify-items: start; gap: 7px; }
-.crawl-console-head > div:first-child > strong { color: var(--dark-brown); font-size: 17px; }
-.crawl-console-head > div:first-child > small { color: var(--text-2); font-size: 12px; }
-.crawl-status { display: inline-flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 11px; }
-.crawl-status i { width: 7px; height: 7px; border-radius: 50%; background: #aaa; }
-.status-running i { background: #38895b; box-shadow: 0 0 0 4px rgba(56, 137, 91, .12); animation: crawl-pulse 1.2s ease-in-out infinite; }
-.status-paused i { background: #d08b52; }
-.status-done i { background: #38895b; }
-@keyframes crawl-pulse { 50% { box-shadow: 0 0 0 7px rgba(56, 137, 91, 0); } }
-.crawl-controls { display: flex; flex-wrap: wrap; gap: 7px; }
-.crawl-button { padding: 8px 11px; border: 1px solid var(--border-strong); border-radius: 7px; background: #fff; color: var(--dark-brown); font-size: 11px; cursor: pointer; }
-.crawl-button:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
-.crawl-button:disabled { opacity: .48; cursor: not-allowed; }
-.crawl-button--primary { border-color: var(--brand); background: var(--brand); color: #fff; }
-.crawl-button--primary:hover:not(:disabled) { background: var(--brand-2); color: #fff; }
-.crawl-progress-label { display: flex; justify-content: space-between; margin: 20px 0 7px; color: var(--text-2); font-size: 11px; }
-.crawl-progress-label strong { color: var(--brand); font-variant-numeric: tabular-nums; }
-.crawl-progress, .crawl-source-track { height: 7px; overflow: hidden; border-radius: 99px; background: #e9dfd1; }
-.crawl-progress > i, .crawl-source-track > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--brand), #d08b52); transition: width .2s linear; }
-.crawl-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-.crawl-stage { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--text-3); font-size: 10px; }
-.crawl-stage i { display: grid; width: 21px; height: 21px; flex: none; place-items: center; border: 1px solid var(--border-strong); border-radius: 50%; font-style: normal; font-size: 9px; }
-.crawl-stage.is-active { color: var(--brand); font-weight: 700; }
-.crawl-stage.is-active i, .crawl-stage.is-done i { border-color: var(--brand); background: var(--brand); color: #fff; }
-.crawl-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
-.crawl-metrics > div { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 5px; padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: #fff; }
-.crawl-metrics span { grid-column: 1 / -1; color: var(--text-2); font-size: 10px; }
-.crawl-metrics strong { color: var(--brand); font: 700 20px "Orbitron", sans-serif; font-variant-numeric: tabular-nums; }
-.crawl-metrics small { color: var(--text-3); font-size: 10px; }
-.crawl-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
-.crawl-subpanel { min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
-.crawl-subpanel > header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-.crawl-subpanel h3 { margin: 0; color: var(--dark-brown); font-size: 13px; }
-.crawl-subpanel > header > span { color: var(--text-3); font-size: 9px; }
-.crawl-source + .crawl-source { margin-top: 12px; }
-.crawl-source-meta { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: baseline; gap: 7px; margin-bottom: 5px; }
-.crawl-source-meta strong { color: var(--dark-brown); font-size: 11px; }
-.crawl-source-meta span, .crawl-source-meta small { color: var(--text-3); font-size: 9px; }
-.crawl-source-meta small { text-align: right; }
-.crawl-source-track { height: 5px; }
-.crawl-source-count { display: flex; justify-content: space-between; margin-top: 4px; color: var(--text-3); font-size: 9px; font-variant-numeric: tabular-nums; }
-.crawl-log-panel { max-height: 290px; overflow: auto; }
-.crawl-log-entry { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid rgba(216, 205, 184, .55); color: var(--text-2); font-size: 10px; line-height: 1.5; }
-.crawl-log-entry time { color: var(--text-3); font: 9px "Orbitron", sans-serif; }
-.crawl-log-entry.log-success span { color: #38895b; }
-.crawl-log-entry.log-warning span { color: #a76b32; }
-.crawl-log-empty { padding: 25px 0; color: var(--text-3); font-size: 11px; text-align: center; }
-.simulation-note { padding: 10px 12px; border-left: 3px solid var(--brand-2); background: rgba(210, 105, 30, .06); }
-.source-heading { margin-top: 28px; }
 .movie-samples-section { margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--border-strong); }
-.samples-heading { align-items: center; }
 .movie-sample-search { display: flex; gap: 8px; margin: 14px 0; }
 .movie-sample-search input { min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 7px; background: #fff; color: var(--text-main); font: inherit; font-size: 12px; }
 .movie-sample-search input:focus { outline: 2px solid rgba(139, 69, 19, .18); border-color: var(--brand); }
@@ -771,13 +520,7 @@ watch(() => props.section, resetCrawl)
   .source-row { font-size: 11px; }
   .source-row small { font-size: 10px; }
   .sentiment-row { grid-template-columns: 45px minmax(70px, 1fr) 50px 55px; gap: 7px; }
-  .crawl-console { padding: 13px; }
-  .crawl-console-head { align-items: flex-start; flex-direction: column; }
-  .crawl-stages { grid-template-columns: repeat(5, minmax(86px, 1fr)); overflow-x: auto; padding-bottom: 5px; }
-  .crawl-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .crawl-columns { grid-template-columns: 1fr; }
-  .crawl-source-meta { grid-template-columns: 67px minmax(0, 1fr) auto; }
-  .section-title-row, .samples-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .samples-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
   .movie-sample-grid { grid-template-columns: 1fr; }
   .movie-sample-card { grid-template-columns: 84px minmax(0, 1fr); }
   .movie-sample-poster { min-height: 122px; }

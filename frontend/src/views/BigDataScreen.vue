@@ -446,7 +446,7 @@ onBeforeUnmount(() => {
         <article class="data-panel flow-panel">
         <header class="panel-heading">
           <div><i class="panel-mark" />多源数据汇聚链路</div>
-          <router-link class="panel-open" :to="{ name: 'bigdata-detail', params: { section: 'sources' } }">模拟采集演示 →</router-link>
+          <router-link class="panel-open" :to="{ name: 'bigdata-detail', params: { section: 'sources' } }">溯源详情 →</router-link>
         </header>
 
         <div class="source-grid" aria-label="公开数据来源">
